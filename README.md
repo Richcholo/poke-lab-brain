@@ -7,6 +7,9 @@ An agent assembles the team; this is not an optimizer, simulator, or winning-tea
 playlist has been inventoried, but lesson review/distillation and coverage approval
 are **not complete**. See [delivery gaps](docs/delivery.md) before treating issue #1 as done.
 
+The user explicitly approved deferring playlist distillation and its workflow sign-off;
+that acceptance does not claim lesson coverage or authorize later transcript deletion.
+
 ## Install and connect
 
 Use Node.js 24 or later. From this repository:
@@ -101,7 +104,9 @@ Examples for `validate_team`:
 
 Coverage uses base species/form typing. A chart weakness may remain even when the supplied
 ability would grant a battle immunity; that ability is reported but not applied. Variable
-types and known special effectiveness moves are separated from fixed chart coverage.
+types, fixed/special damage, OHKO moves, and known special effectiveness moves are separated
+from ordinary chart coverage. Matching Mega Stone/Z-Crystal possession alone does not prove
+activation; uncertain activation stays unknown, while an unusable Mega Stone is inert.
 No coverage result proves a counter, safe switch, speed advantage, or victory.
 
 ## Challenge approval

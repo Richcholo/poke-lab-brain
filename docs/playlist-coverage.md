@@ -10,13 +10,17 @@ transcripts were generated, saved, or deleted. All rows have lesson timestamps a
 lesson-to-skill mappings **pending**. The shipped skills derive from the issue's workflow,
 not these unreviewed videos; titles alone provide no lesson authority.
 
-Availability keys:
-- **Listed**: title/duration visible; individual playback and captions not verified.
-- **Caption gap**: supplied video's watch page reported playable and an English automatic
-  caption track, but fetching that page-provided public timedtext URL returned no text.
-  This does not prove captions are absent for every client or permanently unavailable.
+The user explicitly approved deferring this slice and playlist workflow sign-off after
+the availability check. This is scope deferral only, not coverage or cleanup approval.
 
-| # | Video | Listed duration | Availability | Lesson timestamps / skill mapping |
+Availability check for **every row**: all 45 public watch pages reported player status
+`OK` and exposed caption tracks. Fetching each page-provided public English timedtext URL
+returned an empty response (45 checked, 45 empty, zero errors, zero transcripts saved).
+This verifies page-reported availability, not actual audiovisual playback. It does not
+prove captions are absent for every client or permanently unavailable. No protected-player
+workarounds were attempted. All 45 have a transcription-access gap in this environment.
+
+| # | Video | Listed duration | Inventory (caption gap for all) | Lesson timestamps / skill mapping |
 | --- | --- | --- | --- | --- |
 | 1 | [How to Build Bulky Offense in Competitive Pokemon Singles](https://www.youtube.com/watch?v=dl1Muam7C4M) | 24:12 | Listed | Pending |
 | 2 | [How to Invest EVs in Competitive Pokemon](https://www.youtube.com/watch?v=reJIwtQ_WX8) | 22:48 | Listed | Pending |
@@ -29,7 +33,7 @@ Availability keys:
 | 9 | [How to Teambuild with Frail Pokemon](https://www.youtube.com/watch?v=kjv9gueEOew) | 10:51 | Listed | Pending |
 | 10 | [18 Things EVERY Team Needs in Competitive Pokemon Singles](https://www.youtube.com/watch?v=NLaXDGKPc68) | 27:14 | Listed | Pending |
 | 11 | [The #1 Team Building Mistake in Competitive Pokemon](https://www.youtube.com/watch?v=VJUQxKDEu88) | 18:57 | Listed | Pending |
-| 12 | [How to Build Hyper Offense in Gen 9 OU](https://www.youtube.com/watch?v=bfEUaNM5jW4) | 13:45 | Caption gap | Pending |
+| 12 | [How to Build Hyper Offense in Gen 9 OU](https://www.youtube.com/watch?v=bfEUaNM5jW4) | 13:45 | Listed | Pending |
 | 13 | [Top 5 Team Building Mistakes in Gen 9 OU](https://www.youtube.com/watch?v=AYD5Uc7_Qhs) | 11:31 | Listed | Pending |
 | 14 | [How to Build ANTISTALL Teams in Gen 9 OU](https://www.youtube.com/watch?v=EI_prbCvADo) | 14:17 | Listed | Pending |
 | 15 | [You NEED to Understand Playstyles in Competitive Pokemon](https://www.youtube.com/watch?v=__d2mlyfjdQ) | 11:49 | Listed | Pending |

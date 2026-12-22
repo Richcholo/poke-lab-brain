@@ -1,6 +1,6 @@
 import {result, type Member} from './contracts.js';
 import {loadChallenge, challengeLimitations} from './challenge.js';
-import {dex, id, learnset, supported} from './mechanics.js';
+import {banTables, dex, id, learnset, supported} from './mechanics.js';
 
 type Finding = {code: string; message: string; memberIndex?: number};
 type Check = Finding & {status: 'pass' | 'fail' | 'unknown'};
@@ -61,9 +61,11 @@ export async function validateTeam({roster}: {roster: Member[]}) {
     if (species.requiredMove) check(!member.moves ? 'unknown' : member.moves.some(move => id(move) === id(species.requiredMove)) ? 'pass' : 'fail', 'FORM_MOVE', `Form requires ${species.requiredMove}.`);
     if (species.requiredTeraType && member.teraType) check(id(member.teraType) === id(species.requiredTeraType) ? 'pass' : 'fail', 'FORM_TERA', `Form requires Tera ${species.requiredTeraType}.`);
     const gimmicks = new Set<string>();
-    if (species.isMega || item.megaStone) gimmicks.add('mega');
+    const applicableMegaStone = Object.keys(item.megaStone ?? {}).some(name => id(name) === id(species.baseSpecies));
+    if (species.isMega) gimmicks.add('mega');
+    else if (applicableMegaStone) check('unknown', 'GIMMICK_ACTIVATION', 'A matching Mega Stone can be held without activating it; activation intent and mechanics are not established.');
     if (species.isPrimal || item.isPrimalOrb) check('unknown', 'PRIMAL_MECHANICS', 'Primal activation and interactions are not modeled.');
-    if (item.zMove || item.zMoveType) gimmicks.add('zmove');
+    if (item.zMove || item.zMoveType) check('unknown', 'GIMMICK_ACTIVATION', 'Holding a Z-Crystal does not establish activation intent or complete Z-Move compatibility.');
     if (species.forme === 'Gmax') gimmicks.add('dynamax');
     // A Tera type alone describes a plan; an explicit empty list disallows that plan.
     if (member.teraType) gimmicks.add('tera');
@@ -72,7 +74,7 @@ export async function validateTeam({roster}: {roster: Member[]}) {
       else if (!profile.gimmicks.includes(gimmick as NonNullable<typeof profile.gimmicks>[number])) check('fail', 'GIMMICK_DISABLED', `${gimmick} is disabled.`);
       else check('unknown', 'GIMMICK_MECHANICS', `${gimmick} is declared, but activation and interactions are not fully checked.`);
     }
-    if (species.battleOnly || item.forcedForme || item.megaStone) check('unknown', 'BATTLE_FORM_COMPATIBILITY', 'Battle transformation/forced-form requirements need additional verification.');
+    if (species.battleOnly || item.forcedForme || applicableMegaStone) check('unknown', 'BATTLE_FORM_COMPATIBILITY', 'Battle transformation/forced-form requirements need additional verification.');
     const allowed = new Map((await learnset(species)).map(move => [move.id, move.sources]));
     const direct = await dex.learnsets.get(species.name);
     if (direct.eventOnly) check('unknown', 'EVENT_COMPATIBILITY', 'Event-only species constraints are not fully modeled.');
@@ -92,7 +94,7 @@ export async function validateTeam({roster}: {roster: Member[]}) {
       if (move.id.startsWith('hiddenpower') || ['terablast', 'terastarstorm'].includes(move.id)) check('unknown', 'CONDITIONAL_MOVE', `${move.name} depends on IVs or battle state not fully modeled.`);
     }
     for (const [kind, banned] of Object.entries(profile.bans)) {
-      const table = kind === 'species' ? dex.species : kind === 'moves' ? dex.moves : kind === 'items' ? dex.items : dex.abilities;
+      const table = banTables[kind as keyof typeof banTables];
       const values = kind === 'species' ? [species.name, species.baseSpecies] : kind === 'moves' ? member.moves ?? [] : [kind === 'items' ? member.item : member.ability];
       for (const value of values) if (value && banned.some(name => table.get(name).id === table.get(value).id)) check('fail', `BANNED_${kind.toUpperCase()}`, `Explicit ${kind} restriction forbids ${value}.`);
     }

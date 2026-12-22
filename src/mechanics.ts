@@ -3,6 +3,7 @@ import {baselineLimitations, result, type Source} from './contracts.js';
 
 export const dex = Dex.forGen(9);
 export const id = toID;
+export const banTables = {species: dex.species, moves: dex.moves, items: dex.items, abilities: dex.abilities};
 export const mechanicsSource: Source = {
   url: 'https://www.npmjs.com/package/@pkmn/dex/v/0.11.3',
   retrievedAt: '2026-12-22T16:06:30.527Z',

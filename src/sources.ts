@@ -128,12 +128,20 @@ export async function getUsage(args: {format: string; month?: string; rating?: n
   const month = args.month ?? date.toISOString().slice(0, 7);
   const rating = args.rating ?? 0;
   const fetched = await retrieve(`https://www.smogon.com/stats/${month}/${args.format}-${rating}.txt`, text => {
-    if (!/Total battles:\s*\d+/.test(text) || !/Pokemon\s*\|\s*Usage %/.test(text)) throw new Error('Malformed usage table');
-    const rows = text.split('\n').filter(line => /^\s*\|\s*\d+\s*\|/.test(line)).map(line => {
+    const lines = text.trim().split(/\r?\n/).map(line => line.trim());
+    const battles = /^Total battles:\s*(\d+)\s*$/m.exec(text);
+    const border = /^\+[-+ ]+\+$/;
+    const table = lines.filter(line => line.startsWith('|'));
+    if (!battles || !/Pokemon\s*\|\s*Usage %/.test(table[0] ?? '') ||
+      lines.filter(line => border.test(line)).length !== 3 || !border.test(lines.at(-1) ?? '')) throw new Error('Malformed or incomplete usage table');
+    const rows = table.slice(1).map((line, index) => {
       const fields = line.split('|').map(s => s.trim());
+      if (fields.length !== 9 || fields[0] !== '' || fields[8] !== '' ||
+        !/^\d+$/.test(fields[1]!) || Number(fields[1]) !== index + 1 || !/^\d+(?:\.\d+)?%$/.test(fields[3]!) || !/^\d+$/.test(fields[4]!)) throw new Error('Malformed usage row');
       const row = {rank: Number(fields[1]), species: fields[2]!, usagePercent: Number(fields[3]?.replace('%', '')), rawCount: Number(fields[4])};
       return z.strictObject({rank: z.number().int().positive(), species: z.string().min(1).max(100), usagePercent: z.number().min(0).max(100), rawCount: z.number().int().nonnegative()}).parse(row);
     });
+    if ((Number(battles[1]) > 0) !== (rows.length > 0)) throw new Error('Usage rows inconsistent with battle count');
     return rows;
   }, args.format);
   return result({format: args.format, month, rating, statistics: fetched.data?.slice(0, args.limit) ?? [], total: fetched.data?.length ?? null},

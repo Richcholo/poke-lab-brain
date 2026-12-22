@@ -31,8 +31,8 @@ function coverage(roster: Member[]) {
       const move = dex.moves.get(name);
       if (!supported(move) || move.isZ || move.isMax) { unresolved.push({memberIndex, message: `Unsupported selectable move: ${name}`}); continue; }
       if (move.category === 'Status') continue;
-      if (conditional.has(move.id) || move.id.startsWith('hiddenpower') || exceptions.has(move.id) || move.ignoreImmunity) {
-        conditionalMoves.push({memberIndex, move: move.name, nominalType: move.type, reason: 'Variable type or special effectiveness/immunity rule; excluded from fixed chart coverage.'});
+      if (conditional.has(move.id) || move.id.startsWith('hiddenpower') || exceptions.has(move.id) || move.ignoreImmunity || move.damage || move.ohko || move.basePower === 0) {
+        conditionalMoves.push({memberIndex, move: move.name, nominalType: move.type, reason: 'Variable type, special damage, effectiveness, or immunity rule; excluded from fixed chart coverage.'});
       } else damagingMoves.push({memberIndex, move: move.name, type: move.type});
     }
   }

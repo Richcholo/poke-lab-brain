@@ -13,7 +13,8 @@ test('agent completes research, approved challenge, validation, and structural c
     if (url.includes('/sets/')) return res.end(JSON.stringify({Pikachu: {Example: {moves: ['Thunderbolt'], ability: 'Static'}}}));
     if (url.includes('/teams/')) return res.end(JSON.stringify([{name: 'Fixture', data: Array.from({length: 6}, () => ({species: 'Pikachu', moves: ['Thunderbolt']}))}]));
     assert.equal(url, 'https://www.smogon.com/stats/2026-11/gen9ou-1500.txt');
-    res.end('Total battles: 100\n| Rank | Pokemon | Usage % | Raw | % | Real | % |\n| 1 | Pikachu | 10.00% | 10 | 10% | 10 | 10% |\n');
+    const border = '+ ---- + ------------------ + --------- + ------ + ------- + ------ + ------- +';
+    res.end(`Total battles: 100\n${border}\n| Rank | Pokemon | Usage % | Raw | % | Real | % |\n${border}\n| 1 | Pikachu | 10.00% | 10 | 10% | 10 | 10% |\n${border}\n`);
   });
   const client = await connect(t, {root, upstream});
   const {tools} = await client.listTools();

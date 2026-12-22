@@ -20,3 +20,11 @@ test('coverage reports dual-type chart multipliers and immunities, not ability-a
   assert.equal(matchup.data.playerIntoOpponent[0].chartPressures[0].multiplier, 4);
   assert.match(matchup.limitations.join(' '), /not.*(counter|safe switch)/i);
 });
+
+test('fixed and special damage moves are not ordinary super-effective matchup pressures', async t => {
+  const client = await connect(t);
+  const response = await call(client, 'evaluate_matchup', {player: [{species: 'Machamp', moves: ['Seismic Toss', 'Counter', 'Fissure']}], opponent: [{species: 'Tyranitar'}]});
+  assert.deepEqual(response.data.playerIntoOpponent[0].chartPressures, []);
+  assert.deepEqual(response.data.player.damagingTypes, []);
+  assert.equal(response.data.player.conditionalMoves.length, 3);
+});

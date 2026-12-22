@@ -43,3 +43,20 @@ test('validation distinguishes supported pass, hard failures, and incomplete unk
   assert.equal(aliasBan.status, 'fail');
   assert.ok(aliasBan.errors.some(f => f.code === 'BANNED_MOVES'));
 });
+
+test('holding an unusable Mega Stone is not activation or an item ban', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'poke-inert-item-'));
+  t.after(() => rm(root, {recursive: true, force: true}));
+  await writeFile(join(root, 'challenge.md'), `---\n${JSON.stringify({schemaVersion: 1, teamSize: 6, levelCap: 100, duplicatePolicy: 'allow', bans: {species: [], moves: [], items: [], abilities: []}, gimmicks: [], unresolved: [], preferences: []})}\n---\n`);
+  const client = await connect(t, {root});
+  const roster = Array.from({length: 6}, () => structuredClone(full));
+  roster[0].item = 'Charizardite X';
+  const response = await call(client, 'validate_team', {roster});
+  assert.equal(response.data.status, 'pass');
+  assert.ok(!response.data.errors.some(f => f.code === 'GIMMICK_DISABLED'));
+  roster[0].item = 'Electrium Z';
+  const crystal = await call(client, 'validate_team', {roster});
+  assert.equal(crystal.data.status, 'unknown');
+  assert.equal(crystal.data.errors.length, 0);
+  assert.ok(crystal.data.unresolved.some(f => f.code === 'GIMMICK_ACTIVATION'));
+});

@@ -2,6 +2,8 @@
 
 Parent: [Spec: agent-first competitive 6v6 singles MCP builder](https://github.com/Richcholo/poke-lab-brain/issues/1).
 This implementation is a working server delivery, **not completion of the full parent**.
+The user explicitly approved deferring #8 and playlist sign-off in #9 after the 45-caption
+availability check. That accepts this server delivery scope, not completed lesson coverage.
 
 | Slice | Delivered evidence | Remaining limitation |
 | --- | --- | --- |
@@ -29,12 +31,30 @@ This implementation is a working server delivery, **not completion of the full p
 - Dependency audit after exact pins: no reported vulnerabilities (`npm audit`).
 - No transcripts generated or deleted. Archive inputs remain untouched and ignored.
   Existing untracked agent instructions/docs are user material and are not included in
-  implementation commits. No push or issue closure is performed.
+  implementation commits. Issue closure is not performed.
 
-## Blocking follow-up
+## Accepted deferred follow-up
 
 Obtain accessible timestamped review material for the inventoried playlist. Review every
 accessible video, preserve lesson-to-skill citations/exclusions, and ask for coverage and
-any scope-gap acceptance. Only then request separate approval for generated transcript
-deletion. The initial supplied video's public caption URL returned no text; the other
-44 videos are explicitly **unreviewed**, not falsely classified as inaccessible.
+any remaining scope-gap acceptance. Only then request separate approval for generated transcript
+deletion. Public watch pages for all 45 videos reported player status OK and caption
+tracks, but all 45 page-provided English caption URLs returned empty text in this
+environment. All remain substantively **unreviewed**; this is a caption-access gap, not
+a claim that the videos themselves are unavailable.
+
+## Post-commit review
+
+Reviewed from user-confirmed baseline `0a5c7e0` on two independent axes:
+
+- **Standards:** no hard violations; one optional repeated category-selection expression.
+  Replaced it with one shared four-entry ban table map.
+- **Spec:** three implementation defects: inert Mega Stones treated as activation,
+  fixed/special damage treated as ordinary effectiveness pressure, and malformed usage
+  tables treated/cached as empty evidence. Each was reproduced red through stdio, fixed,
+  and covered by regression tests. Crystal possession also remains unknown rather than
+  being falsely treated as activation. Malformed tables now require complete structure,
+  consistent battle count, and valid ranked rows before caching.
+- **Deferred:** playlist lesson coverage remains explicitly accepted follow-up, not a
+  repaired or passed acceptance item. The workflow skill scenarios are document inspection,
+  not independent model-quality evaluation.

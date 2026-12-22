@@ -4,7 +4,7 @@ import {join, resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {z} from 'zod';
 import {baselineLimitations, name, result, type Source} from './contracts.js';
-import {dex, mechanicsSource, supported} from './mechanics.js';
+import {banTables, mechanicsSource, supported} from './mechanics.js';
 import {createHash} from 'node:crypto';
 
 const list = z.array(name).max(200);
@@ -45,7 +45,7 @@ export async function loadChallenge() {
     const profile = parseProfile(text);
     const unresolved = [...profile.unresolved];
     for (const [kind, names] of Object.entries(profile.bans)) {
-      const table = kind === 'species' ? dex.species : kind === 'moves' ? dex.moves : kind === 'items' ? dex.items : dex.abilities;
+      const table = banTables[kind as keyof typeof banTables];
       for (const name of names) if (!supported(table.get(name))) unresolved.push(`Unrecognized ${kind} ban: ${name}; use explicit canonical names, not categories.`);
     }
     if (profile.gimmicks === undefined) unresolved.push('Active challenge must declare gimmicks; [] enables none.');

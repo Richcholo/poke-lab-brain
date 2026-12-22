@@ -73,3 +73,23 @@ test('canonical pkmn endpoint follows only its exact verified GitHub Pages mirro
   assert.equal(response.sources[0].url, 'https://data.pkmn.cc/sets/gen9ou.json');
   assert.deepEqual(visited, ['https://data.pkmn.cc/sets/gen9ou.json', 'https://pkmn.github.io/smogon/data/sets/gen9ou.json']);
 });
+
+test('usage rejects incomplete/corrupted positive-battle tables, while complete zero-battle tables are empty', async t => {
+  let body;
+  const border = '+ ---- + ------------------ + --------- + ------ + ------- + ------ + ------- +';
+  const header = `${border}\n| Rank | Pokemon | Usage % | Raw | % | Real | % |\n${border}`;
+  const upstream = await fixture(t, (_url, res) => res.end(body));
+  const client = await connect(t, {upstream});
+  const broken = [
+    'Total battles: 100\n| Rank | Pokemon | Usage % | Raw | % | Real | % |',
+    `Total battles: 100\n${header}\n${border}`,
+    `Total battles: 100\n${header}\n| X | Pikachu | 10% | 10 | 10% | 10 | 10% |\n${border}`,
+    `Total battles: 100\n${header}\n| 1 | Pikachu | 10% | 10`,
+  ];
+  for (const [index, text] of broken.entries()) {
+    body = text;
+    assert.equal((await call(client, 'get_usage', {format: `gen9bad${index}`, month: '2026-11'})).status, 'unavailable');
+  }
+  body = `Total battles: 0\n${header}\n${border}`;
+  assert.equal((await call(client, 'get_usage', {format: 'gen9empty', month: '2026-11'})).status, 'empty');
+});
