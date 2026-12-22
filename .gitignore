@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.cache/
+transcripts/
+*.transcript.*
+*.zip
+challenge.md
+challenge.md.*
+coverage/

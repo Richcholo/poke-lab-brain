@@ -1,0 +1,57 @@
+# Source verification and attribution
+
+Verified during implementation on 2026-12-23 (local date; acquisition timestamps use UTC).
+These checks establish endpoint suitability, not an official Smogon API or blanket
+permission to republish copyrighted content.
+
+| Source | Verified coverage / suitability | Terms and attribution |
+| --- | --- | --- |
+| [`@pkmn/dex`](https://www.npmjs.com/package/@pkmn/dex/v/0.11.3) | Pinned species/forms, stats, abilities, items, moves, type chart, and asynchronous learnsets; no full legality validator | MIT package; derives from Pokémon Showdown, MIT; see notices below |
+| [`/sets/FORMAT.json`](https://data.pkmn.cc/sets/gen9nationaldex.json) | Named source templates; alternatives can be arrays even for EVs/items/moves. Values may be elided. No guarantee all slash combinations are valid | Sets/analyses are © Smogon and contributors; fetched on demand with attribution, not bundled or licensed as our code |
+| [`/teams/FORMAT.json`](https://data.pkmn.cc/teams/gen9nationaldex.json) | Curated sample-team data; six-member source rosters; names/authors can be inaccurate, defaults elided. References identify this source/index, not original posts | Smogon/contributor source material via pkmn; preserve source fields, including happiness/Hidden Power type, rather than inventing defaults |
+| [Smogon monthly stats](https://www.smogon.com/stats/) | Monthly `FORMAT-RATING.txt` tables; rank, species, usage percent, raw count. Live 2026-11 National Dex table verified | Aggregate statistics described as public domain by pkmn; attribute Smogon statistics project |
+| [YouTube playlist](https://www.youtube.com/playlist?list=PL57P8Xu1wTD2I15pQyEEuHNNejvuRAex-) | 45 listed videos inventoried; caption fetch for supplied video returned no text; substantive lessons not verified | Link metadata/own summaries only. No transcript redistribution or access-control circumvention |
+
+Primary documentation:
+
+- [pkmn source/API disclaimer and data rights](https://github.com/pkmn/smogon/blob/main/README.md)
+- [Canonical API](https://github.com/pkmn/smogon/blob/main/API.md)
+- [Set representation and combination limitations](https://github.com/pkmn/smogon/blob/main/data/sets/index.md)
+- [Team schema, field elision, and attribution limitations](https://github.com/pkmn/smogon/blob/main/data/teams/index.md)
+- [Smogon credits and copyright notice](https://www.smogon.com/credits)
+- [Showdown license](https://github.com/smogon/pokemon-showdown/blob/master/LICENSE)
+- [pkmn/smogon code license](https://github.com/pkmn/smogon/blob/main/LICENSE) — code MIT does **not** license Smogon set/analysis content.
+
+No general forum crawler, unsupported Smogon API promise, or bundled copyrighted set corpus
+is introduced. Local on-demand use with attribution is the intended scope; redistribution
+of source content requires the relevant rights-holder's permission. These sources can
+change or disappear, in which case the server reports an availability gap.
+
+The canonical pkmn domain currently returns 301 redirects to
+`https://pkmn.github.io/smogon/data/sets/FORMAT.json` and the corresponding teams path.
+Live verification established those exact targets. The server always requests canonical
+URLs first, permits only their matching mirror path, records canonical provenance, and
+refuses any second/other redirect. Do not replace this with unrestricted redirect following.
+
+## MIT notices for mechanics dependencies
+
+Copyright (c) 2020-2026 pkmn contributors — [pkmn/ps license](https://github.com/pkmn/ps/blob/main/LICENSE).
+Copyright (c) 2011-2026 Guangcong Luo and other contributors, http://pokemonshowdown.com/
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

@@ -1,0 +1,45 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {writeFile} from 'node:fs/promises';
+import {join} from 'node:path';
+import {connect, call} from './client.mjs';
+import {mkdtemp, rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+
+const zero = {hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0};
+const full = {species: 'Pikachu', ability: 'Static', item: '', level: 100, nature: 'Timid',
+  evs: zero, ivs: {...zero, hp: 31, spa: 31, spe: 31}, moves: ['Thunderbolt']};
+
+test('validation distinguishes supported pass, hard failures, and incomplete unknown without inventing stats', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'poke-validation-'));
+  t.after(() => rm(root, {recursive: true, force: true}));
+  const client = await connect(t, {root});
+  const roster = Array.from({length: 6}, () => structuredClone(full));
+  const check = async roster => (await call(client, 'validate_team', {roster})).data;
+  assert.equal((await check(roster)).status, 'pass');
+  const incomplete = await check(Array.from({length: 6}, () => ({species: 'Pikachu'})));
+  assert.equal(incomplete.status, 'unknown');
+  assert.ok(incomplete.unresolved.some(f => f.code === 'MISSING_SET_DATA' && f.memberIndex === 0));
+  const broken = structuredClone(roster);
+  broken[0].ability = 'Levitate';
+  broken[1].moves = ['Roar of Time'];
+  broken[2].evs = {hp: 252, atk: 252, spe: 252};
+  broken[3].ivs.hp = 32;
+  broken[4].level = 101;
+  const bad = await check(broken);
+  assert.equal(bad.status, 'fail');
+  for (const code of ['ABILITY_INCOMPATIBLE', 'MOVE_INCOMPATIBLE', 'EV_BUDGET', 'IV_BOUNDS', 'LEVEL_BOUNDS']) assert.ok(bad.errors.some(f => f.code === code), code);
+  assert.equal((await check(roster.slice(0, 5))).status, 'fail');
+  const historical = structuredClone(roster);
+  historical[0].moves = ['Hidden Power Ice'];
+  assert.equal((await check(historical)).status, 'unknown');
+  await writeFile(join(root, 'challenge.md'), `---\n${JSON.stringify({schemaVersion: 1, teamSize: 6, levelCap: 100, duplicatePolicy: 'forbid', bans: {species: [], moves: [], items: [], abilities: []}, gimmicks: [], unresolved: ['Only legendary species'], preferences: ['Prefer Pikachu']})}\n---\n`);
+  const challenge = await check(roster);
+  assert.equal(challenge.status, 'fail');
+  assert.ok(challenge.errors.some(f => f.code === 'DUPLICATE_SPECIES'));
+  assert.ok(challenge.unresolved.some(f => f.code === 'CHALLENGE_UNRESOLVED'));
+  await writeFile(join(root, 'challenge.md'), `---\n${JSON.stringify({schemaVersion: 1, teamSize: 6, levelCap: 100, duplicatePolicy: 'allow', bans: {species: [], moves: ['tbolt'], items: [], abilities: []}, gimmicks: [], unresolved: [], preferences: []})}\n---\n`);
+  const aliasBan = await check(roster);
+  assert.equal(aliasBan.status, 'fail');
+  assert.ok(aliasBan.errors.some(f => f.code === 'BANNED_MOVES'));
+});
