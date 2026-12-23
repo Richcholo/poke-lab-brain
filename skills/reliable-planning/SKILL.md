@@ -1,6 +1,6 @@
 ---
 name: reliable-planning
-description: Test or revise a singles team, justify EV or gimmick choices, compare risky plans, or evaluate evidence for an unfamiliar competitive idea.
+description: Test or revise a singles team, prioritize declared gimmick users, compare risky plans, or evaluate evidence for an unfamiliar competitive idea.
 ---
 
 # Reliable planning
@@ -22,23 +22,14 @@ for a different response; this workflow neither models nor verifies bot exploita
 
 ## Benchmarks
 
-Start with role-focused investment or an attributed compatible set; customize only for
-a named important interaction. Record the target, opponent assumptions, intended outcome,
-and what is lost elsewhere. A precise-looking spread is not evidence of quality.
+Use [stat benchmarks](../stat-benchmarks/SKILL.md) for EV/nature choices, numerical
+thresholds, or modifier-order claims. That skill owns assumptions, external calculation
+checks, and allocation tradeoffs; an exact-looking spread is not evidence by itself.
 
-- Check the resulting stats at the actual level, nature, EVs, and IVs. Integer thresholds
-  and repeated entry/recoil/healing costs can matter, but blanket HP shortcuts can fail.
-- Speed needs a relevant target and modifier assumptions. Bulk depends on HP and the
-  relevant defense; a rough product is not a damage formula. Additive investment and
-  multiplicative effects are different, and base stats are not final invested stats.
-- Verify special rules, exclusions, and calculation order before combining effects.
-  A modifier applied before a floor need not stack as expected. Use a separately verified
-  reference/calculator for exact survival, damage, or speed claims: this MCP server does
-  not calculate these. Otherwise leave the numerical benchmark unverified.
-- For declared gimmicks, prioritize choices that define the progress plan. Then evaluate
-  likely users and rare contingencies in the completed team. Recheck the original role
-  after transformation and expose competing demands on a limited shared resource.
-  Missing relevant gimmick settings stay unresolved; do not silently import Tera advice.
+For declared gimmicks, prioritize choices that define the progress plan. Then evaluate
+likely users and rare contingencies in the completed team. Recheck the original role
+after transformation and expose competing demands on a limited shared resource.
+Missing relevant gimmick settings stay unresolved; do not silently import Tera advice.
 
 ## Risk
 

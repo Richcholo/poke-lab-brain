@@ -4,7 +4,7 @@ Local stdio MCP tools for evidence-grounded competitive 6v6 singles team buildin
 An agent assembles the team; this is not an optimizer, simulator, or winning-team guarantee.
 
 **Delivery status:** the server and deterministic workflow are implemented. All 45 playlist
-machine transcripts have been substantively reviewed and distilled into four focused
+machine transcripts have been substantively reviewed and distilled into six focused
 skills. This is **ASR-text review, not audiovisual verification**. The user approved the
 documented gaps and the 45 raw ASR files were removed; see the [coverage ledger](docs/playlist-coverage.md)
 and [delivery gaps](docs/delivery.md) before treating issue #1 as done.
@@ -46,8 +46,10 @@ The research workflow reaches the focused reasoning skills as needed:
 | --- | --- |
 | [Team structure](skills/team-structure/SKILL.md) | Progress plan, archetype, pacing, support engines |
 | [Roles and synergy](skills/roles-synergy/SKILL.md) | Partners, entry routes, set/item choices, realistic role compression |
-| [Coverage and matchups](skills/coverage-matchups/SKILL.md) | Conditional threat responses, immunities, hazards, matchup tradeoffs |
-| [Reliable planning](skills/reliable-planning/SKILL.md) | Benchmarks, risk, evidence, testing and revision |
+| [Coverage and matchups](skills/coverage-matchups/SKILL.md) | Conditional threat responses, immunities, utility audit, matchup tradeoffs |
+| [Hazard planning](skills/hazard-planning/SKILL.md) | Setters, removal denial/rebuilding, useful item loss, own-side control and Web sequencing |
+| [Stat benchmarks](skills/stat-benchmarks/SKILL.md) | EV/nature tradeoffs, Speed/survival/damage assumptions and modifier verification |
+| [Reliable planning](skills/reliable-planning/SKILL.md) | Gimmick priorities, risk, evidence, testing and revision |
 
 These are Markdown skills: explicitly supply the appropriate repository file to your
 agent, or install them using your client's documented skill mechanism. Preserve the

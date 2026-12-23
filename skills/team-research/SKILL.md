@@ -33,7 +33,9 @@ description: Build or audit a competitive six-member singles roster using attrib
    Explain chart gaps alongside ability/conditional-effect limitations. A type advantage
    is not proof of a counter, safe switch, damage range, speed order, or victory. Requests
    for bot exploitation or measured win rates exceed this server's evidence.
-7. For EV/gimmick benchmarks, risk comparisons, or testing/revisions, use
+7. For hazard engines or own-side control, use [hazard planning](../hazard-planning/SKILL.md).
+   For EV/nature or numerical thresholds, use [stat benchmarks](../stat-benchmarks/SKILL.md).
+   For gimmick priorities, risk comparisons, or testing/revisions, use
    [reliable planning](../reliable-planning/SKILL.md). Exact calculations require separate
    verified support; these tools do not supply damage rolls, speed order, or test results.
 8. Return six members with a short plan, source-linked rationale, concrete changes, and

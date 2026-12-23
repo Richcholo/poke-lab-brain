@@ -37,12 +37,9 @@ and hazards describe support engines; ask how the whole team actually functions.
   the same wall is insufficient if it recovers freely or turns the interaction into setup.
 - **Varied threats:** different attackers demand different answers; one may find the
   opening while others make useful trades or supply utility.
-- **Hazard attrition:** connect setting, keeping hazards relevant, reaching protected
-  targets with item removal, and tolerating hazards on your own side. Knowing the moves
-  does not establish that the chosen sets can execute this sequence.
-  If the setter is disposable or the team cannot spare rebuilding turns, identify
-  how removal is denied. Check whether your own clearing/swapping method erases the
-  investment; resolve any conflict or label it unresolved.
+- **Hazard attrition:** use [hazard planning](../hazard-planning/SKILL.md) to connect
+  setting, preservation/rebuilding, useful item loss and own-side entry control. Judge
+  whether that cycle advances this team's progress within its survival budget.
 - **Field support:** compare the beneficiaries' gains with setter/slot/item costs, field
   disruption, and benefits granted to the opponent. Incidental support need not become
   a dedicated six-member engine.

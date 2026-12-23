@@ -43,7 +43,7 @@ detailed reviews also map supporting lessons to the other destinations below.
 | # | Video | Listed duration | Timestamped review / principal lesson | Distilled skill section |
 | --- | --- | --- | --- | --- |
 | 1 | [How to Build Bulky Offense in Competitive Pokemon Singles](https://www.youtube.com/watch?v=dl1Muam7C4M) | 24:12 | [05:28–11:02: progress core before patches](lessons/01-09.md) | [Structure: plan](../skills/team-structure/SKILL.md#plan) |
-| 2 | [How to Invest EVs in Competitive Pokemon](https://www.youtube.com/watch?v=reJIwtQ_WX8) | 22:48 | [03:39–19:34: role-relevant stat thresholds](lessons/01-09.md) | [Planning: benchmarks](../skills/reliable-planning/SKILL.md#benchmarks) |
+| 2 | [How to Invest EVs in Competitive Pokemon](https://www.youtube.com/watch?v=reJIwtQ_WX8) | 22:48 | [03:39–19:34: role-relevant stat thresholds](lessons/01-09.md) | [Stats: choose the right check](../skills/stat-benchmarks/SKILL.md#choose-the-right-check) |
 | 3 | [10 MAJOR Noob Traps in Competitive Pokemon](https://www.youtube.com/watch?v=WgiekLjcB_0) | 29:40 | [00:52–20:56: reliability and opportunity cost](lessons/01-09.md) | [Planning: risk](../skills/reliable-planning/SKILL.md#risk) |
 | 4 | [How to Tell if a Pokemon Is Competitively Viable](https://www.youtube.com/watch?v=hgpdmOTo-u0) | 22:42 | [03:03–13:49: investigate and compare a niche; tail anomaly](lessons/01-09.md) | [Roles: compression and overlap](../skills/roles-synergy/SKILL.md#compression-and-overlap) |
 | 5 | [How to Build Around Defensive Pokemon](https://www.youtube.com/watch?v=6W3CsdWIGEM) | 10:35 | [00:00–09:58: which progress-maker does the anchor enable?](lessons/01-09.md) | [Roles: partners](../skills/roles-synergy/SKILL.md#partners) |
@@ -65,32 +65,32 @@ detailed reviews also map supporting lessons to the other destinations below.
 | 21 | [How To Use The Top 5 Pokemon in OU](https://www.youtube.com/watch?v=Ts9UCbonNWo) | 19:52 | [00:14–19:40: distinct set jobs and support budgets; tail anomaly](lessons/19-27.md) | [Roles: compression and overlap](../skills/roles-synergy/SKILL.md#compression-and-overlap) |
 | 22 | [Picking the Right Items in Competitive Pokemon](https://www.youtube.com/watch?v=RZKm0WHiQPI) | 11:47 | [00:45–11:32: restriction, activation and team support costs](lessons/19-27.md) | [Roles: set resources](../skills/roles-synergy/SKILL.md#set-resources) |
 | 23 | [How to Beat Hyper Offense in OU](https://www.youtube.com/watch?v=ybtWW6siIYE) | 9:23 | [00:06–09:14: layered anti-setup responses with failure conditions](lessons/19-27.md) | [Coverage: threat responses](../skills/coverage-matchups/SKILL.md#threat-responses) |
-| 24 | [How to Invest EVs in Competitive Pokemon](https://www.youtube.com/watch?v=e--xQTnlYlY) | 13:23 | [00:27–13:21: relevant benchmarks versus needless precision](lessons/19-27.md) | [Planning: benchmarks](../skills/reliable-planning/SKILL.md#benchmarks) |
+| 24 | [How to Invest EVs in Competitive Pokemon](https://www.youtube.com/watch?v=e--xQTnlYlY) | 13:23 | [00:27–13:21: relevant benchmarks versus needless precision](lessons/19-27.md) | [Stats: choose the right check](../skills/stat-benchmarks/SKILL.md#choose-the-right-check) |
 | 25 | [The 8 Steps to Team Build in Competitive Pokemon](https://www.youtube.com/watch?v=IdOrvB15zr4) | 28:29 | [00:19–13:20, 27:02–28:28: core, support, audit and iteration](lessons/19-27.md) | [Structure: plan](../skills/team-structure/SKILL.md#plan) |
 | 26 | [5 Ways to Cut Corners in Competitive Pokemon Team Building](https://www.youtube.com/watch?v=ystLp8KwWhA) | 13:13 | [01:30–13:05: omissions need concrete compensation](lessons/19-27.md) | [Coverage: threat responses](../skills/coverage-matchups/SKILL.md#threat-responses) |
 | 27 | [You Only Need to Know These 3 Playstyles in Competitive Pokemon](https://www.youtube.com/watch?v=Aaw_4AhOYCo) | 12:00 | [00:00–11:59: preservation, sacrifice and endurance](lessons/19-27.md) | [Structure: pacing](../skills/team-structure/SKILL.md#pacing) |
 | 28 | [How to Build Balance in Competitive Pokemon Singles](https://www.youtube.com/watch?v=NbWRTuwVhsY) | 16:30 | [00:26–15:54: repeatable roles, progress and testing](lessons/28-36.md) | [Structure: plan](../skills/team-structure/SKILL.md#plan) |
-| 29 | [Guide to Bulky Hazard Stack in OU](https://www.youtube.com/watch?v=0TacQO78p_Q) | 30:49 | [00:10–27:48: sustained hazards, targeted item loss and own resilience](lessons/28-36.md) | [Coverage: immunities and hazards](../skills/coverage-matchups/SKILL.md#immunities-and-hazards) |
+| 29 | [Guide to Bulky Hazard Stack in OU](https://www.youtube.com/watch?v=0TacQO78p_Q) | 30:49 | [00:10–27:48: sustained hazards, targeted item loss and own resilience](lessons/28-36.md) | [Hazards: build the cycle](../skills/hazard-planning/SKILL.md#build-the-cycle) |
 | 30 | [How to Build with Inconsistent Pokemon](https://www.youtube.com/watch?v=pAbulvTVVWM) | 11:35 | [00:00–10:44: role-specific reliability and repeatable support](lessons/28-36.md) | [Roles: role contracts](../skills/roles-synergy/SKILL.md#role-contracts) |
 | 31 | [Should You EVER Use Outclassed Pokemon?](https://www.youtube.com/watch?v=dlEShSbFXwE) | 14:32 | [00:42–14:31: role-relative comparison and conditional niche value](lessons/28-36.md) | [Roles: compression and overlap](../skills/roles-synergy/SKILL.md#compression-and-overlap) |
 | 32 | [Top 5 Low Tiers that are GREAT in OU (and Why)](https://www.youtube.com/watch?v=wWukjuyiX5M) | 17:21 | [00:36–17:20: specialist bundles, limits and support](lessons/28-36.md) | [Roles: role contracts](../skills/roles-synergy/SKILL.md#role-contracts) |
 | 33 | [Is Stacking Types Bad in Competitive Pokemon?](https://www.youtube.com/watch?v=xsDtQ2wabaE) | 11:31 | [00:00–11:22: useful offensive overlap versus defensive slot cost](lessons/28-36.md) | [Roles: compression and overlap](../skills/roles-synergy/SKILL.md#compression-and-overlap) |
 | 34 | [How to Overcome the Worst Matchup in SV OU](https://www.youtube.com/watch?v=SuAAflvl2NA) | 18:20 | [00:00–18:19: patch a bad pairing without surrendering the field](lessons/28-36.md) | [Coverage: matchup costs](../skills/coverage-matchups/SKILL.md#matchup-costs) |
 | 35 | [Ranking Every Weather in SV OU](https://www.youtube.com/watch?v=Uus1OTBsJtc) | 10:10 | [00:00–09:56: compare full field packages, not a timeless ranking](lessons/28-36.md) | [Structure: progress engines](../skills/team-structure/SKILL.md#progress-engines) |
-| 36 | [How Multipliers Work in Pokemon](https://www.youtube.com/watch?v=64HFTXd1Cac) | 14:19 | [00:00–13:21: distinguish calculation stages and allocation goals](lessons/28-36.md) | [Planning: benchmarks](../skills/reliable-planning/SKILL.md#benchmarks) |
+| 36 | [How Multipliers Work in Pokemon](https://www.youtube.com/watch?v=64HFTXd1Cac) | 14:19 | [00:00–13:21: distinguish calculation stages and allocation goals](lessons/28-36.md) | [Stats: verify the calculation](../skills/stat-benchmarks/SKILL.md#verify-the-calculation) |
 | 37 | [Guide to Probability in Competitive Pokemon](https://www.youtube.com/watch?v=FHDTUbURDew) | 20:37 | [01:37–20:20: complete event sequences, assumptions and consequence](lessons/37-45.md) | [Planning: risk](../skills/reliable-planning/SKILL.md#risk) |
-| 38 | [Guide to Offensive Hazard Stack in OU](https://www.youtube.com/watch?v=cRvYtWiRp4Q) | 29:25 | [00:00–26:58: action budgets, removal denial and useful item loss](lessons/37-45.md) | [Structure: progress engines](../skills/team-structure/SKILL.md#progress-engines) |
+| 38 | [Guide to Offensive Hazard Stack in OU](https://www.youtube.com/watch?v=cRvYtWiRp4Q) | 29:25 | [00:00–26:58: action budgets, removal denial and useful item loss](lessons/37-45.md) | [Hazards: build the cycle](../skills/hazard-planning/SKILL.md#build-the-cycle) |
 | 39 | [How to Build UNSTOPPABLE Teams in Competitive Pokemon Singles](https://www.youtube.com/watch?v=QZU6YTkZZdA) | 28:29 | [00:00–28:08: enabled progress within the support survival budget](lessons/37-45.md) | [Structure: progress engines](../skills/team-structure/SKILL.md#progress-engines) |
 | 40 | [Should New Competitive Pokemon Players Try to Teambuild?](https://www.youtube.com/watch?v=y_q1eTKGKqE) | 13:26 | [00:00–13:06: user goals, baselines and interpretable learning](lessons/37-45.md) | [Planning: evidence](../skills/reliable-planning/SKILL.md#evidence) |
 | 41 | [Ranking Every Priority Pokemon in OU](https://www.youtube.com/watch?v=l-gx9uFwJUk) | 28:45 | [00:00–28:33: defined roles, power, conditions and threat environment](lessons/37-45.md) | [Coverage: threat responses](../skills/coverage-matchups/SKILL.md#threat-responses) |
-| 42 | [How to Build and Play Sticky Web in OU](https://www.youtube.com/watch?v=ItB-tJIC-kk) | 22:55 | [00:00–22:54: support, bypasses and matchup-specific sequencing](lessons/37-45.md) | [Structure: progress engines](../skills/team-structure/SKILL.md#progress-engines) |
+| 42 | [How to Build and Play Sticky Web in OU](https://www.youtube.com/watch?v=ItB-tJIC-kk) | 22:55 | [00:00–22:54: support, bypasses and matchup-specific sequencing](lessons/37-45.md) | [Hazards: adapt the sequence](../skills/hazard-planning/SKILL.md#adapt-the-sequence) |
 | 43 | [What is Cheese in Competitive Pokemon (and How to Beat It)](https://www.youtube.com/watch?v=pqXvIyZBKao) | 13:25 | [00:00–13:13: failure modes and broad disruption over rigid scripts](lessons/37-45.md) | [Coverage: matchup costs](../skills/coverage-matchups/SKILL.md#matchup-costs) |
-| 44 | [The Tera Mechanic That NOBODY Understands](https://www.youtube.com/watch?v=RdGvqIqjfCA) | 11:28 | [00:00–11:14: exceptions, calculation order and verification](lessons/37-45.md) | [Planning: benchmarks](../skills/reliable-planning/SKILL.md#benchmarks) |
+| 44 | [The Tera Mechanic That NOBODY Understands](https://www.youtube.com/watch?v=RdGvqIqjfCA) | 11:28 | [00:00–11:14: exceptions, calculation order and verification](lessons/37-45.md) | [Stats: verify the calculation](../skills/stat-benchmarks/SKILL.md#verify-the-calculation) |
 | 45 | [How to Use Choice Items in Competitive Pokemon](https://www.youtube.com/watch?v=x7Sl8NTsjfg) | 16:34 | [00:00–16:19: move-lock costs, entries and exit support](lessons/37-45.md) | [Roles: set resources](../skills/roles-synergy/SKILL.md#set-resources) |
 
 ## Distillation decisions
 
-The four substantial reasoning topics justify independent invocation. The existing
+The six substantial reasoning topics justify independent invocation. The existing
 [team-research](../skills/team-research/SKILL.md) skill keeps the MCP workflow and routes
 to them only when needed. [Challenge management](../skills/challenge-management/SKILL.md)
 remains issue-derived, not falsely attributed to the playlist.
@@ -101,6 +101,15 @@ remains issue-derived, not falsely attributed to the playlist.
 | roles-synergy | Role contracts; Partners; Compression and overlap; Set resources |
 | coverage-matchups | Structural evidence; Threat responses; Immunities and hazards; Matchup costs |
 | reliable-planning | Evidence; Benchmarks; Risk; Testing |
+| hazard-planning | Establish the objective; Build the cycle; Protect your entries; Adapt the sequence; Return and validate |
+| stat-benchmarks | Freeze the question; Choose the right check; Verify the calculation; Compare and return |
+
+On the user's request for additional populated skills, detailed hazard-cycle and numerical
+benchmark procedures were extracted into the two latter skills. The original four-topic
+mapping vocabulary in the retained lesson reviews is historical; structure, coverage and
+planning now route these branches to their dedicated owners. Old section anchors remain
+valid, with operative pointers rather than duplicate procedures. Gimmick resource priority
+remains in reliable planning; exact calculations belong in stat benchmarks.
 
 Apparent contradictions are retained as conditional questions: archetype taxonomies
 differ, defensive redundancy can be useful, surprise sometimes has value, and offensive

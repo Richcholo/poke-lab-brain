@@ -1,6 +1,6 @@
 ---
 name: coverage-matchups
-description: Audit singles team threats, shared weaknesses, immunities, hazard plans, or opponent matchups without confusing a type chart with battle counterplay.
+description: Audit singles team threats, shared weaknesses, immunities, missing utility, or opponent matchups without confusing a type chart with battle counterplay.
 ---
 
 # Coverage and matchups
@@ -39,10 +39,9 @@ An immunity can deny positioning as well as damage, but must be real under the s
 mechanics and available when needed. Temporary protection or a shared transformation
 is not indefinite coverage; reserve it explicitly and identify the new hole it creates.
 
-Separate setting hazards, keeping them relevant, and controlling your own entry burden.
-For a no-removal or item-based plan, explain switching frequency, item-loss exposure,
-prevention, and what happens when the alternative fails. A spin-blocking type alone
-does not show the member survives or pressures the actual remover.
+For hazard-engine design or own-side control, use
+[hazard planning](../hazard-planning/SKILL.md). Bring its conditional entry/resource
+requirements into this threat audit rather than treating a move or type as a filled role.
 
 ## Utility audit
 

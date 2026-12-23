@@ -15,7 +15,7 @@ approved cleanup. The 45 raw ASR files were removed; audiovisual verification re
 | #5 Challenge/rules | Approval-gated fixed-target CLI, machine-readable Markdown, get_ruleset, default/malformed/ambiguous handling | Agent/operator is responsible for obtaining genuine human approval |
 | #6 Validation | Stable findings; six-member/numeric/ban/duplicate/identifier/ability/form checks; limited direct-source combinations | Full historical/event/hidden-ability/gimmick compatibility stays unknown, never official AG legality |
 | #7 Coverage/matchups | Deterministic base chart, dual types/immunities, damaging-move coverage, conditional caveats | Abilities/items/battle-state effects not applied; no damage/speed/win claims |
-| #8 Playlist skills | 45/45 ASR-text reviews; timestamped lessons/exclusions; four reasoning skills plus two workflow skills; scenario/citation checks; explicit coverage/gap approval and verified removal of 45 raw transcripts | ASR-only scope explicitly accepted; audiovisual, visual-only, exact-mechanics/name/timing gaps remain disclosed, not resolved |
+| #8 Playlist skills | 45/45 ASR-text reviews; timestamped lessons/exclusions; six reasoning skills plus two workflow skills; scenario/citation checks; explicit coverage/gap approval and verified removal of 45 raw transcripts | ASR-only scope explicitly accepted; audiovisual, visual-only, exact-mechanics/name/timing gaps remain disclosed, not resolved |
 | #9 Complete workflow | Real stdio fixture-backed acceptance, live smoke command, installation/contracts/source docs; playlist scope accepted and cleanup audited | Issue closure not performed; no claim of full audiovisual verification or current competitive validity |
 
 ## Verification record
@@ -119,3 +119,30 @@ three status logs outside dependency/model environments. `git ls-files` filtered
 transcript/caption paths returned no matches. No new raw source was generated, and no
 deletion was needed. The earlier scope-specific cleanup approval remains unchanged;
 audio, metadata, models, environments and unrelated user files were preserved.
+
+## Additional populated skills
+
+At the user's request, added [hazard planning](../skills/hazard-planning/SKILL.md) and
+[stat benchmarks](../skills/stat-benchmarks/SKILL.md), bringing the current total to
+eight skills (six reasoning, two workflow). Both contain executable decision checklists,
+failure branches, completion/output criteria, and timestamped lesson attribution.
+Detailed procedures moved out of the original skills; routing, README discovery and
+the coverage index were updated. Old section anchors remain valid.
+
+The [additional walkthrough](skill-scenarios.md#additional-skill-walkthrough) covers 32
+document scenarios, including six new hazard/stat cases. No server logic, dependency,
+or test seam changed; the existing document checks discover both new skill directories.
+The earlier continuation and independent-review records above are historical, not
+claims that those reviews covered these new files. Current verification follows below.
+
+| Check | Result |
+| --- | --- |
+| `npm run typecheck` | PASS, exit 0. |
+| `node --test test/skills.test.mjs` | PASS, 2/2; discovers both new skills and resolves their citations/local links. |
+| `npm test` | PASS, 15/15, including build, strict schemas and stdio workflow. |
+| `git diff --check` | PASS, exit 0; existing Windows line-ending conversion warnings only. |
+| Recursive hidden/ignored workspace scan and Git tracked-path scan | PASS, zero raw ASR/transcript/caption matches; no generation or deletion performed. |
+
+No standalone lint/frontmatter validator is configured. Live-source smoke and fresh
+audio/video verification were not performed; this is skill-only, retained-review-grounded
+work. User-approved ASR-only gaps and the original cleanup record remain unchanged.

@@ -32,6 +32,12 @@ in `test/skills.test.mjs` check inventory mappings and local references, not les
 | A super-effective coverage move is automatically called stronger | Keep actual output unverified until a compatible calculation supports it; compare the displaced main attack or utility move |
 | Another boost or layer is always called progress | Identify a meaningful marginal outcome, the opponent's reply, and the remaining support window; compare acting immediately |
 | One observed switch is called a deterministic bot exploit | Separate observed action, documented policy, and inferred intent; retain runtime/state uncertainty and a fallback for another response; no bot-model or exploit-verification claim |
+| A removal user clears its own team's irreplaceable hazard investment | Hazard planning compares the resulting position, preservation/rebuilding and an alternative line rather than marking removal an unconditional improvement |
+| Several item-removal users always draw the same harmless recipient | Hazard planning requires pressure on that recipient and a route to the intended protected target; move count does not establish progress |
+| A Web team faces slow opponents that ignore its speed plan | Hazard planning compares attacking/utility or preserving the setter instead of following a mandatory setup script |
+| A copied spread lacks level, IVs and its original target | Stat benchmarks asks only for outcome-relevant missing inputs or presents labeled cases; it does not call the spread verified |
+| An item boosts a defense, so all spare EVs must go there | Stat benchmarks compares complete allocations for the named survival job, preserving both-sided needs and costs elsewhere |
+| An exact modifier combo relies on an unavailable calculator or unseen quiz answer | Stat benchmarks retains an unverified claim, checks exclusions/order when supported, and returns the missing verification rather than a formula invented from ASR |
 
 ## Framework propagation audit
 
@@ -49,17 +55,19 @@ that ledger and its detailed reviews remain the source of lesson citations/exclu
 | Partner entries, defensive anchors, transitions and Choice exits/scouting (5, 9, 14, 20–22, 32, 45) | [Roles: Partners](../skills/roles-synergy/SKILL.md#partners), [Set resources](../skills/roles-synergy/SKILL.md#set-resources) | Entry, exit, repeatability and useful item-loss recipients retained; no guaranteed safe handoff. |
 | Role-relative niches, overlap and compression (4, 13, 19, 21, 30–33, 38) | [Roles: Role contracts](../skills/roles-synergy/SKILL.md#role-contracts), [Compression and overlap](../skills/roles-synergy/SKILL.md#compression-and-overlap) | Primary jobs versus bonuses and replacement costs retained; action/health conflict now explicit. |
 | Field support, setters, beneficiaries and bypasses (6, 12, 22, 35, 42–43) | [Structure: Progress engines](../skills/team-structure/SKILL.md#progress-engines) | Whole-package costs, opposing benefits and matchup-specific alternatives; no timeless weather ranking or compulsory Web turn. |
-| Hazards, targeted item loss, removal denial and own-side burden (8, 14, 16, 25–26, 29, 38, 42) | [Coverage: Immunities and hazards](../skills/coverage-matchups/SKILL.md#immunities-and-hazards); structure owns engine viability | Rebuilding/clearing conflict now explicit; roles owns whether setters retain resources for other duties. |
+| Hazards, targeted item loss, removal denial and own-side burden (8, 14, 16, 25–26, 29, 38, 42) | [Hazard planning](../skills/hazard-planning/SKILL.md); structure owns engine viability | Preservation/rebuilding, control conflicts, entry tolerance and Web contingencies have one detailed owner; roles still owns competing set duties. |
 | Threat sequences, immunity value and conditional omissions (3, 8, 10, 13, 16, 23, 26, 34, 41, 43) | [Coverage: Threat responses](../skills/coverage-matchups/SKILL.md#threat-responses), [Utility audit](../skills/coverage-matchups/SKILL.md#utility-audit) | All eighteen row-10 prompts now explicit; priority power/conditions/order, status, and damage-vs-chart distinction retained without quotas. |
 | Durable defense, disruption and specialist matchup costs (14, 23, 29–30, 34, 39, 43) | [Coverage: Matchup costs](../skills/coverage-matchups/SKILL.md#matchup-costs) | Recovery, resource depletion and whole-team response lines, not an auto-win specialist. |
-| EVs, multipliers, calculation stages and gimmick priorities (2, 7, 17, 24, 36, 44) | [Planning: Benchmarks](../skills/reliable-planning/SKILL.md#benchmarks) | Named interactions, actual level/stats, shared-resource conflict and external verification; no ASR-derived formulas/spreads. |
+| EVs, multipliers and calculation stages (2, 24, 36, 44) | [Stat benchmarks](../skills/stat-benchmarks/SKILL.md) | Named interactions, concrete inputs, reproducible external checks and allocation costs; no ASR-derived formulas/spreads. |
+| Gimmick priorities (7, 17) | [Planning: Benchmarks](../skills/reliable-planning/SKILL.md#benchmarks) | Plan-defining users before contingencies; competing shared-resource demands remain distinct from numerical verification. |
 | Reliability, lures, setup cost and probability (3, 6, 19, 30–31, 36–39, 43) | [Planning: Risk](../skills/reliable-planning/SKILL.md#risk) | Complete event models and opportunity costs; marginal setup benefit now explicit; surprise remains conditional rather than banned. |
 | New-field hypotheses, learning goals, baselines and diagnosis (4, 18–19, 25, 28, 35, 40, 42) | [Planning: Evidence/Testing](../skills/reliable-planning/SKILL.md#evidence) | Attributed examples and one-change tests; no invented results or numerical game-count gate. |
 | Rules, source provenance, missing visuals and opponent-policy uncertainty | [Team research](../skills/team-research/SKILL.md); [Challenge management](../skills/challenge-management/SKILL.md); [Planning: Evidence](../skills/reliable-planning/SKILL.md#evidence) | Issue-derived boundaries stay distinct from playlist lessons. No verified bot-AI policy occurs in the retained reviews; human predictions/rigid-script discussions do not establish one. |
 
-The two workflow skills retain tool orchestration and approved challenge edits; the four
-reasoning skills own separate decisions. No additional skill or mechanics catalogue was
-needed. Species rankings, unseen demonstrations, exact sets/calculations, promotion and
+The two workflow skills retain tool orchestration and approved challenge edits. The
+initial audit covered four reasoning skills; the user's subsequent request expanded
+them to six by extracting detailed hazard and stat procedures rather than adding another
+mechanics catalogue. Species rankings, unseen demonstrations, exact sets/calculations, promotion and
 historical absolutes remain excluded for the per-video reasons already recorded.
 
 ## Execution record
@@ -93,3 +101,19 @@ engines; Roles: Compression and overlap; Coverage: Utility audit (two cases); Pl
 Risk; and Planning: Evidence. This continuation walkthrough was performed by the
 implementation agent, not a new independent behavioral benchmark. The earlier 20/20
 independent inspection remains a separate historical record.
+
+## Additional skill walkthrough
+
+2026-12-23: after the user's request to populate more skills, the implementation agent
+walked all **32 scenarios** against the eight current skill files: **32/32 supported by
+document branches**, not automated agent-execution passes. Original anchors still route
+to their new owners, preserving existing links. The six added scenarios map to hazard
+planning (Build the cycle / Protect your entries / Adapt the sequence) and stat benchmarks
+(Freeze the question / Choose the right check / Verify the calculation), respectively.
+The three earlier hazard/EV cases now reach those same dedicated procedures; action-budget
+role conflicts remain in roles-synergy, and general risk/bot uncertainty in reliable planning.
+
+Grounding was checked against retained reviews: rows 29/38/42 for the hazard cycle and
+rows 2/24/36/44 for numerical benchmarks, plus row 26's conditional hazard omissions.
+No transcript was regenerated, and no accepted media/ASR/mechanics gap was resolved by
+this extraction. The earlier independent 20-scenario review remains historical only.
