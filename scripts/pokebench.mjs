@@ -38,8 +38,8 @@ export async function benchmark() {
   const lock = JSON.parse(await readFile(new URL('../package-lock.json', import.meta.url), 'utf8'));
   for (const [name, version] of Object.entries(manifest.versions)) assert.equal(lock.packages[`node_modules/${name}`].version, version);
   await mkdir(resolve(root, 'reports'), {recursive: true});
-  const inputFiles = [...await inputs('test'), ...await inputs('src'), 'scripts/pokebench.mjs',
-    'scripts/benchmark-reporter.mjs', 'benchmarks/pokebench.json', 'package-lock.json'].sort();
+  const inputFiles = [...await inputs('test'), ...await inputs('src'), ...await inputs('benchmarks'), 'scripts/pokebench.mjs',
+    'scripts/benchmark-reporter.mjs', 'package-lock.json'].sort();
   const inputDigest = createHash('sha256');
   for (const file of inputFiles) inputDigest.update(file).update('\0').update(await readFile(resolve(root, file))).update('\0');
   const cases = [];
@@ -53,13 +53,14 @@ export async function benchmark() {
         '--test-reporter=./scripts/benchmark-reporter.mjs', `--test-name-pattern=^${entry.id}(?:[: ]|$)`, entry.file],
       {cwd: root, env: {...process.env, POKE_LAB_TOOL_PROFILE: manifest.profile, POKEBENCH_CAPTURE: capture,
         NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ''} --import=${pathToFileURL(resolve(root, 'test/offline.mjs')).href}`.trim()}, encoding: 'utf8', timeout: 120_000});
+      let captured;
+      try { captured = await readFile(capture, 'utf8'); } finally { await unlink(capture); }
       const results = normalizedResults(child.stdout ?? '');
-      const engineResults = (await readFile(capture, 'utf8')).trim().split(/\r?\n/).filter(Boolean)
+      const engineResults = captured.trim().split(/\r?\n/).filter(Boolean)
         .map(line => {
           const {name, result} = JSON.parse(line);
           return normalizeEvidence({name, isError: Boolean(result.isError), data: result.structuredContent ?? result.content});
         });
-      await unlink(capture);
       runs.push({passed: child.status === 0 && engineResults.length > 0 && results.some(row => row.type === 'test:pass' && !row.skipped && row.name.startsWith(entry.id)) &&
         !results.some(row => row.type === 'test:fail' || row.todo), results, calls: engineResults.length,
         evidenceHash: createHash('sha256').update(JSON.stringify(engineResults)).digest('hex')});
@@ -72,7 +73,8 @@ export async function benchmark() {
   // shortcut: release certification awaits reviewed profiles, A/B replay and live routing; wire their attestations before release.
   const report = {schemaVersion: 1, versions: manifest.versions, inputDigest: inputDigest.digest('hex'), profile: manifest.profile, network: 'denied',
     review: manifest.review, deterministicPassed: cases.every(entry => entry.passed), releaseReady: false,
-    blockers: ['Independent review of expected results is pending.', 'Reviewed production OU/National Dex snapshots and separate live routing evidence are required.'], cases};
+    blockers: ['Independent review of expected results is pending.', 'A pinned isolated v1/v2 replay with reviewed canonical adapters is required.',
+      'Reviewed production OU/National Dex snapshots and separate live routing evidence are required.'], cases};
   await writeFile(resolve(root, 'reports/pokebench.json'), `${JSON.stringify(report, null, 2)}\n`, {mode: 0o600});
   return report;
 }

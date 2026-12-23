@@ -305,6 +305,9 @@ a green regression run alone is not a reviewed release or a measured v1/v2 gain.
 The [pinned A/B record](benchmarks/v1-v2.json) distinguishes unsupported v1 features
 from the unrecorded replay; the [case manifest](benchmarks/pokebench.json) names the
 versioned inputs and independent reference basis for each selector.
+The [calculation reference](benchmarks/calculation-reference.json) works PB04–PB06
+from separately implemented, checksummed simulator source; it is not reviewer sign-off
+or an independent mechanics dataset. All benchmark records contribute to the input digest.
 Live skill routing is a separate model/configuration-dependent eight-of-eight target;
 see [routing scenarios](docs/skill-scenarios.md). Publish no raw traces.
 

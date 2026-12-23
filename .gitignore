@@ -45,13 +45,19 @@ transcripts/
 /.codex/config.toml
 /.claude/settings.local.json
 /.gemini/settings.json
+/.gemini/config/mcp_config.json
 /.cursor/mcp.json
 /.vscode/mcp.json
 /.kiro/settings/mcp.json
 /.pi/mcp.json
 /.roo/mcp.json
-/.continue/mcpServers/poke-lab-brain.json
+/.continue/mcpServers/
+/.devin/mcp_config.json
 /.devin/mcp_config.local.json
+/.warp/.mcp.json
+/.factory/mcp.json
+/kilo.json
+/.kilo/kilo.json
 
 # Maintainer instructions; the shipped team-building skills live in skills/
 /AGENTS.md

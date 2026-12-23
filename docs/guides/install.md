@@ -87,6 +87,12 @@ npm run verify
 These checks are deterministic and need no live network. `npm run smoke` additionally checks
 live sources over HTTPS; run it only when you have network access.
 
+`npm run verify` includes the offline benchmark. To rerun only PokeBench, use
+`npm run benchmark`; it runs PB01–PB12 twice and writes ignored `reports/pokebench.json`.
+A zero exit status establishes deterministic regressions, not release certification.
+Inspect `releaseReady` and `blockers`; an unrecorded A/B replay or live routing run
+cannot be inferred from a passing offline run.
+
 The first real MCP check happens after connecting your client: see
 [connect a client](connect.md) and ask for `search_knowledge` with
 `{"kind":"pokemon","query":"Pikachu"}`.

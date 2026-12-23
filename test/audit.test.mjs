@@ -213,3 +213,28 @@ test('threat-side entry hazards stay unknown when adapter omits attacker transit
   assert.ok(row.unresolved.some(item => item.code === 'THREAT_STATE_UNRESOLVED'));
   assert.ok(row.evidence.filter(item => item.memberIndex !== undefined).every(item => item.evidence.every(value => value.kind !== 'response')));
 });
+
+test('a Speed tie cannot turn unsupported recovery into a certified conditional response', async t => {
+  const records = scenarioProfile({field: {}, threat: {...pikachu, moves: ['Tackle']}, move: 'Tackle', entry: 'switch'});
+  const {client} = await workspace(t, records);
+  const result = await audit(client, {roster: Array(6).fill({...pikachu, moves: ['Recover']}), scope: {format: 'gen9ou'}});
+  const row = result.data.profiles[0].rows[0];
+  assert.equal(row.verdict, 'unknown');
+  const evidence = row.evidence.find(item => item.memberIndex === 0).evidence;
+  assert.equal(evidence.find(item => item.kind === 'response-order').calculation.data.order, 'tie');
+  const response = evidence.find(item => item.kind === 'response').calculation;
+  assert.equal(response.status, 'unresolved');
+  assert.ok(response.data.calc_breakdown.unresolved.includes('Status and OHKO moves are unsupported'));
+});
+
+test('explicit challenge scope with unresolved approved rules needs context even with an opponent', async t => {
+  const {root, client} = await workspace(t, profiles);
+  const profile = {schemaVersion: 1, teamSize: 6, levelCap: 100, duplicatePolicy: 'allow',
+    bans: {species: [], moves: [], items: [], abilities: []}, gimmicks: [],
+    unresolved: ['Synthetic challenge restriction still needs an explicit species list.'], preferences: []};
+  await writeFile(join(root, 'challenge.md'), `---\n${JSON.stringify(profile)}\n---\nSynthetic approved challenge.\n`);
+  const result = await audit(client, {opponent: [{...blastoise, moves: ['Surf']}], scope: {challenge: true}});
+  assert.equal(result.status, 'needs_context');
+  assert.deepEqual(result.data.profiles.map(profile => profile.id), ['opponent']);
+  assert.ok(result.data.legality.unresolved.some(item => item.code === 'CHALLENGE_UNRESOLVED'));
+});

@@ -37,14 +37,14 @@ function unresolved(evaluation: TeamEvaluation) {
     !evaluation.profiles.length || evaluation.profiles.some(profile => !profile.rows.length || profile.unresolved.length > 0 ||
       profile.rows.some(row => row.verdict === 'unknown' || row.unresolved.length > 0) || profile.bottlenecks.some(row => row.verdict === 'unknown'));
 }
-function mechanics(row?: MatchupRow) {
+function mechanics(row?: MatchupRow, memberIndices?: number[]) {
   const metrics: Record<string, number> = {};
   for (const entry of row?.evidence ?? []) {
     const member = entry as {memberIndex?: number; evidence?: {kind: string; move?: string; calculation?: {status: string; data: {margin?: number; hpAfterHit?: number[]; hpAfterSecondHit?: number[]}};
       order?: {status: string; data: {margin?: number}}}[]};
     if (member.memberIndex === undefined || !member.evidence) continue;
     for (const evidence of member.evidence) {
-      const key = `member-${member.memberIndex}.${evidence.kind.startsWith('response') ? `response-${evidence.move}` : evidence.kind}`;
+      const key = `member-${memberIndices?.[member.memberIndex] ?? member.memberIndex}.${evidence.kind.startsWith('response') ? `response-${evidence.move}` : evidence.kind}`;
       if (evidence.order?.status === 'ok' && Number.isFinite(evidence.order.data.margin)) metrics[`${key}.speedMargin`] = evidence.order.data.margin!;
       if (evidence.kind === 'response-order' && evidence.calculation?.status === 'ok' && Number.isFinite(evidence.calculation.data.margin)) metrics[`${key}.speedMargin`] = evidence.calculation.data.margin!;
       if (evidence.kind.startsWith('response') || evidence.calculation?.status !== 'ok') continue;
@@ -57,12 +57,12 @@ function mechanics(row?: MatchupRow) {
   }
   return metrics;
 }
-function comparison(base: TeamEvaluation, proposed: TeamEvaluation) {
+function comparison(base: TeamEvaluation, proposed: TeamEvaluation, memberIndices?: number[]) {
   const before = rows(base), after = rows(proposed);
   const identitiesMatch = !before.duplicate && !after.duplicate && before.map.size === after.map.size && [...before.map.keys()].every(key => after.map.has(key));
   const rowChanges = [...new Set([...before.map.keys(), ...after.map.keys()])].sort().map(id => {
     const a = before.map.get(id), b = after.map.get(id);
-    const mechanical = Object.fromEntries(Object.entries(changes(mechanics(a), mechanics(b))).filter(([, value]) => value.change !== 0));
+    const mechanical = Object.fromEntries(Object.entries(changes(mechanics(a), mechanics(b, memberIndices))).filter(([, value]) => value.change !== 0));
     return {id, profileId: b?.profileId ?? a!.profileId, threatId: b?.threatId ?? a!.threatId, scenarioId: b?.scenarioId ?? a!.scenarioId,
       before: a ? {verdict: a.verdict, metrics: a.metrics} : null, after: b ? {verdict: b.verdict, metrics: b.metrics} : null,
       verdictChanged: a?.verdict !== b?.verdict, metrics: changes(a?.metrics ?? {}, b?.metrics ?? {}), mechanics: mechanical,
@@ -132,6 +132,8 @@ function removed(base: Member[], components: Component[]) {
 export async function ablate(input: z.infer<typeof ablateSchema>): Promise<object> {
   const args = ablateSchema.parse(input), base = await resolveTeam(args.base);
   const run = await session(base, args.scope);
+  const compare = (evaluation: TeamEvaluation, selected: Component[]) => comparison(run.baseline, evaluation,
+    base.flatMap((_, index) => selected.some(component => component.kind === 'member' && component.memberIndex === index) ? [] : [index]));
   const components: Component[] = [];
   for (const [memberIndex, member] of base.entries()) {
     if (args.components.includes('members')) components.push({kind: 'member', memberIndex});
@@ -152,13 +154,13 @@ export async function ablate(input: z.infer<typeof ablateSchema>): Promise<objec
     const evaluation = await run.evaluate(roster);
     cache.set(key, evaluation);
     evaluationCount++;
-    const delta = comparison(run.baseline, evaluation);
+    const delta = compare(evaluation, selected);
     let interaction: object | undefined;
     if (selected.length === 2) {
       const singles = selected.map(component => cache.get(canonical(removed(base, [component]))));
       const [first, second] = singles;
       if (first && second) {
-        const a = comparison(run.baseline, first), b = comparison(run.baseline, second);
+        const a = compare(first, [selected[0]!]), b = compare(second, [selected[1]!]);
         interaction = {metrics: Object.fromEntries(Object.entries(delta.metrics).filter(([name]) => a.metrics[name] && b.metrics[name])
           .map(([name, value]) => [name, value.change - a.metrics[name]!.change - b.metrics[name]!.change])),
           rows: delta.rows.flatMap(row => {

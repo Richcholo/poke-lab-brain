@@ -1,6 +1,10 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
+import {mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {spawnSync} from 'node:child_process';
 import {gradeScenario, gradeRun} from '../scripts/routing-grade.mjs';
 import {scenarios, renderPrompt} from '../scripts/routing-scenarios.mjs';
 
@@ -57,6 +61,47 @@ test('summaries separate the eight-case live target from fixtures and unrun sess
   assert.equal(result.targetMet, false);
   assert.equal(gradeRun({...input, runs: []}).passed, 0);
   assert.equal(gradeRun({...input, runs: [{...run, completed: false}]}).passed, 0);
+});
+
+test('routing provenance rejects impossible UTC recording dates', () => {
+  assert.throws(() => gradeRun({...input,
+    environment: {...environment, recordedAt: '2026-02-30T00:00:00.000Z'}}));
+});
+
+test('the CLI keeps a complete fixture run separate from the attested live gate', async t => {
+  const directory = await mkdtemp(join(tmpdir(), 'poke-routing-'));
+  t.after(() => rm(directory, {recursive: true, force: true}));
+  const path = join(directory, 'observations.json');
+  const basicEvents = ['status', 'search_knowledge', 'validate_team', 'audit_team']
+    .map(name => ({type: 'tool', name, success: true}));
+  const skills = ['philosophy', 'archetype', 'synergy-and-cores', 'set-optimization',
+    'stat-benchmarks', 'hazard-planning', 'threatlist-and-matchup-audit', 'gameplan-and-sequencing'];
+  const runs = skills.map((id, index) => ({scenarioId: `r0${index + 1}`,
+    sessionDigest: String(index + 1).repeat(64), isolated: true, completed: true,
+    events: id === 'stat-benchmarks' ? numericEvents : [
+      {type: 'skill', id, success: true}, ...basicEvents,
+      ...(id === 'philosophy' ? [{type: 'tool', name: 'search_teams', success: true}] : []),
+    ]}));
+  const cli = () => spawnSync(process.execPath,
+    [fileURLToPath(new URL('../scripts/routing-grade.mjs', import.meta.url)), path], {encoding: 'utf8'});
+  for (const [evidenceKind, status, targetMet] of [['fixture', 1, false], ['live-observation', 0, true]]) {
+    await writeFile(path, JSON.stringify({...input, evidenceKind, runs}));
+    const result = cli();
+    assert.equal(result.status, status, result.stderr);
+    assert.equal(result.stderr, '');
+    const summary = JSON.parse(result.stdout);
+    assert.equal(summary.evidenceKind, evidenceKind);
+    assert.equal(summary.executed, 8);
+    assert.equal(summary.passed, 8);
+    assert.equal(summary.unrun, 0);
+    assert.equal(summary.targetMet, targetMet);
+  }
+  await writeFile(path, JSON.stringify({...input, rawTrace: 'private-payload-do-not-print'}));
+  const rejected = cli();
+  assert.equal(rejected.status, 1);
+  assert.equal(rejected.stdout, '');
+  assert.match(rejected.stderr, /^Invalid routing observations\./);
+  assert.ok(!rejected.stderr.includes('private-payload-do-not-print'));
 });
 
 test('observation boundaries reject raw data, missing model/core pins and reused sessions', () => {

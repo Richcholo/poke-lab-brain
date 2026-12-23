@@ -185,14 +185,13 @@ async function matchup(roster: Member[], threatId: string, scenario: Scenario, p
       }
       const first = order.data.order === 'attacker';
       const tie = order.data.order === 'tie';
-      const hitsBefore = scenario.entry === 'revenge' ? (first ? 0 : 1) : first ? 1 : 2;
+      const hitsBefore = scenario.entry === 'revenge' ? (first || tie ? 0 : 1) : first || tie ? 1 : 2;
       let responseHP = hitsBefore === 0 ? [incomingData.entry.hpAfterEntry]
         : hitsBefore === 1 ? incomingData.hpAfterHit : incomingData.hpAfterSecondHit;
       if (scenario.entry === 'repeated') {
         if (!first) { memberOutcomes.push('unknown'); continue; }
         responseHP = survival;
       }
-      if (tie) { memberOutcomes.push('conditional'); continue; }
       const states: Verdict[] = [];
       for (const health of [...new Set(responseHP)].sort((a, b) => a - b)) {
         if (health === 0) { states.push('exposed'); continue; }
@@ -204,7 +203,7 @@ async function matchup(roster: Member[], threatId: string, scenario: Scenario, p
         else if (scenario.entry === 'revenge' && first && impossible(out.ko.ohko) && certain(incomingData.ko.ohko)) states.push('exposed');
         else states.push('conditional');
       }
-      memberOutcomes.push(!states.length || states.includes('unknown') ? 'unknown' : states.every(verdict => verdict === 'covered') ? 'covered'
+      memberOutcomes.push(!states.length || states.includes('unknown') ? 'unknown' : !tie && states.every(verdict => verdict === 'covered') ? 'covered'
         : states.every(verdict => verdict === 'exposed') ? 'exposed' : 'conditional');
     }
     const verdict = memberOutcomes.includes('covered') ? 'covered' : memberOutcomes.includes('conditional') ? 'conditional'
@@ -309,8 +308,8 @@ export async function evaluateTeam(roster: Member[], scope?: Scope): Promise<Tea
     }
     if (profiles.every(profile => !profile.rows.length)) status = 'unavailable';
   }
-  if (selected?.challenge && (!ctx.challenge?.active || ctx.challenge.error)) {
-    status = 'needs_context'; unresolved.push(finding('CHALLENGE_UNAVAILABLE', 'Explicit challenge scope requires readable approved rules.'));
+  if (selected?.challenge && (!ctx.challenge?.active || ctx.challenge.error || ctx.challenge.profile.unresolved.length)) {
+    status = 'needs_context'; unresolved.push(finding('CHALLENGE_UNAVAILABLE', 'Explicit challenge scope requires readable, fully resolved approved rules.'));
   }
   const metrics: Record<string, number> = {...counts(profiles.flatMap(profile => profile.rows)), profiles: profiles.length};
   for (const role of ['hazards', 'hazardControl', 'recovery', 'priority', 'setupDenial']) metrics[`declared.${role}`] = teamOptions(roster).filter(option => option.role === role).length;

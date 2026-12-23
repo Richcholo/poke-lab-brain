@@ -6,7 +6,7 @@ and speaks MCP over stdin/stdout; diagnostics go to stderr.
 
 ## Universal stdio settings
 
-Every client ultimately needs these four values:
+Every client ultimately needs these settings:
 
 | Setting | Value |
 | --- | --- |
@@ -405,8 +405,9 @@ It reads the pinned local dex and does not need the network. Next call
 For live usage research, use `{"kind":"usage","format":"gen9ou"}`, or follow
 [team research](research.md).
 Set `POKE_LAB_TOOL_PROFILE` in the server environment to `core` (default) or `full`.
-Core advertises six tools and calls the registered `damage`, `speed`, and `ev_benchmark`
-calculators through `poke_module`; full also advertises those three directly. Use
+Core advertises six tools and calls registered deeper tools through `poke_module`.
+Full also advertises `damage`, `speed`, `ev_benchmark`, `slots`, `ablate`, `what_if`,
+`optimize`, and `verify` directly, with identical contracts and behavior. Use
 `poke_module` to list, describe, and call registered tools; old tool names are errors.
 
 Common problems:

@@ -122,6 +122,20 @@ test('PB12: redundant answers have a literal minus-30 pair interaction, not a we
   assert.equal(output.weakest, undefined);
 });
 
+test('member ablation does not compare surviving members with the removed member after reindexing', async t => {
+  const {client} = await setup(t);
+  const roster = [electric, ...Array.from({length: 5}, () => structuredClone(fish))];
+  const output = (await call(client, 'ablate', {base: roster, scope: {opponent}, components: ['members'], max_evals: 1})).data;
+  const probe = output.probes[0];
+  assert.deepEqual(probe.components, [{kind: 'member', memberIndex: 0}]);
+  assert.ok(probe.delta.rows.length > 0);
+  for (const row of probe.delta.rows) {
+    assert.deepEqual(row.mechanics, {}, 'unchanged survivors do not gain or lose Speed or survival HP');
+    assert.deepEqual(row.speedCrossings, []);
+    assert.deepEqual(row.survivalCrossings, []);
+  }
+});
+
 test('PB12: optimizer ties are deterministic and budgets count distinct candidates', async t => {
   const {client} = await setup(t);
   const roster = Array.from({length: 6}, () => structuredClone(fish));

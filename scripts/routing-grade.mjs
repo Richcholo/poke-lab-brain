@@ -59,7 +59,9 @@ export function gradeRun(input) {
       typeof env.repoCommit !== 'string' || !/^[a-f0-9]{40}$/.test(env.repoCommit) ||
       !['skillDigest', 'coreConfigDigest', 'evidenceDigest', 'scenarioDigest'].every(key => digest(env[key])) ||
       typeof env.recordedAt !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(env.recordedAt) ||
-      !Number.isFinite(Date.parse(env.recordedAt))) throw new Error('Record the pinned model, core profile and reproducible environment');
+      !Number.isFinite(Date.parse(env.recordedAt)) || new Date(env.recordedAt).toISOString() !== env.recordedAt) {
+    throw new Error('Record the pinned model, core profile and reproducible environment');
+  }
   if (!Array.isArray(input.runs) || input.runs.length > 8) throw new Error('Expected at most eight isolated sessions');
   const seenScenarios = new Set();
   const seenSessions = new Set();

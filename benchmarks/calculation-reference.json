@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "basis": "Worked arithmetic derived from the separately implemented, locked @pkmn/sim@0.11.3 simulator source, not poke-lab-brain or @smogon/calc outputs. This is a reference basis, not a reviewer attestation, live battle result, or independent mechanics dataset.",
+  "inputs": "The explicit PB04, PB05 and PB06 inputs in test/calculation.test.mjs. No omitted state or general unsupported mechanics are certified by this reference.",
+  "sourceRoot": "node_modules/@pkmn/sim/build/cjs/",
+  "sources": [
+    {"file": "sim/battle.js", "sha256": "981be00673a9fe74d23f75f612072e40892b8d1fa83abfaa15bd35c612335a54", "reference": "comparePriority, statModify, randomizer"},
+    {"file": "sim/battle-actions.js", "sha256": "8225c1abd777731fdc1a1261f854838aa4e20fc760325488c0d4ff4ec2711e24", "reference": "getDamage, modifyDamage"},
+    {"file": "sim/pokemon.js", "sha256": "64210fe7d0628e1c63d4645d0ad9a42e2b50f4e68da1045fa897e902819a39c1", "reference": "getActionSpeed, damage, heal"},
+    {"file": "data/pokedex.js", "sha256": "9bfb7ab595a12fd2efae1acc0c632650327cf3d7530469aea6a88f4cdb73fa6a", "reference": "mew, diglett baseStats and types"},
+    {"file": "data/typechart.js", "sha256": "18eddbdfcea9afb5fa32d5f43a0942f2da899edec591b73ba3c8ff2f05965fd3", "reference": "Normal and Rock against Psychic; Fighting against Ground: neutral"},
+    {"file": "data/moves.js", "sha256": "1844f683107707c0a563aaf5e02677c13d764783f6f944cb8891e5d9af0d7323", "reference": "tackle, bodypress, quickattack, stealthrock, tailwind, trickroom"},
+    {"file": "data/items.js", "sha256": "90aa3bf4267b31daf81a62b942881957db377342c2035aaa69fb12e57009e566", "reference": "choicescarf.onModifySpe, leftovers.onResidual"},
+    {"file": "data/conditions.js", "sha256": "82f4e1b379c4d710b244d072a5007495eadd43d87f670dbd902efa1e57beb638", "reference": "par.onModifySpe"},
+    {"file": "data/natures.js", "sha256": "b9b64d984f9380954b2c90484f4f236f379ef2ad24f50d6f23f6d56b2ee54327", "reference": "serious, brave"}
+  ],
+  "common": [
+    "At level 100 with IV 31, neutral non-HP stat = 2*base + 36 + floor(EV/4); HP = 2*base + 141 + floor(EV/4). Mew has base 100 in every stat, hence 236 non-HP stats and 341 HP at zero EVs. Diglett has base 10 HP and 25 Defense, hence 161 HP and 86 Defense.",
+    "For these noncritical, unboosted neutral hits with no STAB or other modifiers, pre-random damage B = floor(floor(42*power*offense/defense)/50)+2. Each roll is floor(B*r/100), r=85..100. Tackle power is 40; Body Press power is 80 and uses the user's Defense as offense."
+  ],
+  "PB04": {
+    "derivation": [
+      "Mew's neutral Tackle into Mew gives B=floor(floor(42*40*236/236)/50)+2=35.",
+      "At 60 current HP, after-hit HP is 60 minus each listed roll. Two independent hits have 256 ordered pairs; only (29,29), the three (29,30), and the three (30,29) pairs fail to reach 60: 249/256 KO by the second hit.",
+      "No roll reaches 60, so OHKO is 0/1. Nine of the sixteen rolls reach 32, so OHKO at 32 HP is 9/16; every two-hit sum reaches 32."
+    ],
+    "rolls": [29, 30, 30, 30, 31, 31, 31, 32, 32, 32, 33, 33, 33, 34, 34, 35],
+    "hpAfterHitAt60": [31, 30, 30, 30, 29, 29, 29, 28, 28, 28, 27, 27, 27, 26, 26, 25]
+  },
+  "PB05": {
+    "minimumEV": {"two_hit_ko_at_70_HP": 180, "ohko_at_37_HP": 236, "diglett_survive_one_body_press": 104, "two_hit_ko_after_stealth_rock_and_leftovers": 68},
+    "derivation": [
+      "For 70 HP, Attack EV 180 gives Attack 281, B=42 and minimum damage 35: 35+35=70. EV 176 gives Attack 280, B=41 and minimum 34: 68<70. The neutral formula is monotonic; intermediate EVs through 179 have the same stat as EV 176.",
+      "For 37 HP, Attack EV 236 gives Attack 295, B=44 and minimum 37. EV 232 gives Attack 294, B=43 and minimum 36. Thus 236 is the first EV that guarantees OHKO.",
+      "Mew Body Press into Diglett gives B=floor(floor(42*80*236/86)/50)+2=186. Only the 100% roll reaches 186. Diglett HP EV 100 gives HP 186 (1/16 OHKO); EV 104 gives HP 187 (0/1 OHKO). EVs 101..103 do not raise HP.",
+      "Neutral Stealth Rock removes floor(341/8)=42 from 85 current HP, leaving 43. Leftovers restores floor(341/16)=21 after the first surviving hit, so two hits must total at least 64. Attack EV 68 gives Attack 253, B=38 and minimum 32: 64 reaches the target. EV 64 gives Attack 252, B=37 and minimum 31: 62 fails. At zero Attack EV, the PB04 roll multiplicities give 137 of 256 ordered sums reaching 64.",
+      "The separate budget fixture already allocates 252+252+6=510 EVs outside Attack, so its maximum legal Attack EV is zero. Unsupported multi-hit input remains unresolved by contract, not by this arithmetic."
+    ]
+  },
+  "PB06": {
+    "derivation": [
+      "Both zero-EV neutral Mew have Speed 236: tie, margin 0. Brave lowers Speed to floor(236*90/100)=212. Quick Attack priority 1 exceeds Tackle priority 0, so that slower attacker still acts first.",
+      "Choice Scarf gives 236*1.5=354; paralysis gives floor(236/2)=118; Tailwind gives 236*2=472. These are separate scenarios, not a stacked modifier claim.",
+      "With equal move priority under Trick Room, action Speed is (10000-Speed) truncated to 13 bits. The 236-Speed defender precedes the 354-Speed attacker. The Brave 212-Speed attacker precedes the 236-Speed defender.",
+      "EV 0..3 leaves neutral Speed 236; EV 4 gives 237. Thus ordinary outspeed needs 4 EV, maxEV 3 is unreachable, while the tested priority and Brave Trick Room cases need zero EV."
+    ]
+  }
+}

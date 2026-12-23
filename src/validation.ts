@@ -93,7 +93,7 @@ export async function validateTeam({roster, scope}: {roster: Member[]; scope?: S
     if (missing.length) check('unknown', 'MISSING_SET_DATA', `Required information missing: ${missing.join(', ')}. No defaults assumed.`);
     if (member.level !== undefined) {
       check(member.level >= 1 && member.level <= profile.levelCap ? 'pass' : 'fail', 'LEVEL_BOUNDS', `Level must be 1–${profile.levelCap}.`);
-      if (species.evoLevel && member.level < species.evoLevel) check('unknown', 'EVOLUTION_LEVEL', 'Encounter/evolution exceptions below evolution level are not modeled.');
+      if (!scope?.format && species.evoLevel && member.level < species.evoLevel) check('unknown', 'EVOLUTION_LEVEL', 'Encounter/evolution exceptions below evolution level are not modeled.');
     }
     if (member.evs) {
       check(Object.values(member.evs).every(v => v >= 0 && v <= 252) ? 'pass' : 'fail', 'EV_BOUNDS', 'Each EV must be 0–252.');

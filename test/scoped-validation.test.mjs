@@ -85,6 +85,27 @@ test('named formats use pinned validators, not source metadata', async t => {
   assert.ok(missing.data.unresolved.some(finding => finding.code === 'MISSING_SET_DATA' && finding.memberIndex === 0));
 });
 
+test('pinned format legality resolves evolution-level exceptions without widening baseline scope', async t => {
+  const {client} = await workspace(t);
+  const team = [
+    ['Pikachu', 'Static', 'Thunderbolt'], ['Raichu', 'Static', 'Thunderbolt'],
+    ['Blastoise', 'Torrent', 'Surf'], ['Charizard', 'Blaze', 'Flamethrower'],
+    ['Venusaur', 'Overgrow', 'Energy Ball'], ['Dragonite', 'Inner Focus', 'Dragon Claw'],
+  ].map(([species, ability, move]) => ({...member, species, ability, moves: [move],
+    level: species === 'Dragonite' ? 10 : 100, evs: {...zero, spe: 1},
+    ivs: {hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31}}));
+  for (const format of ['gen9ou', 'gen9nationaldex']) {
+    const output = await call(client, 'validate_team', {roster: team, scope: {format}});
+    assert.equal(output.data.status, 'pass', format);
+    assert.deepEqual(output.data.unresolved, []);
+    assert.equal(output.data.rulesChecked.format, format);
+    assert.equal(output.data.rulesChecked.source.snapshot, '@pkmn/sim@0.11.3');
+  }
+  const baseline = await call(client, 'validate_team', {roster: team});
+  assert.equal(baseline.data.status, 'unknown');
+  assert.ok(baseline.data.unresolved.some(finding => finding.code === 'EVOLUTION_LEVEL' && finding.memberIndex === 5));
+});
+
 test('PB02 explicit spawn buckets retain allowed and forbidden evidence', async t => {
   const {root, client} = await workspace(t);
   const source = {url: 'https://example.invalid/manual-spawn-fixture', retrievedAt: '2026-01-01T00:00:00.000Z', snapshot: 'manual-spec-example-v1'};
