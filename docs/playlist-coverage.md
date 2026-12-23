@@ -136,3 +136,13 @@ Verification after deletion:
 Future regenerated transcripts require a fresh scope-specific approval gate; this record
 authorizes only the completed cleanup above. Durable citations and lesson reviews work
 without raw text. Re-verifying exact wording would require retranscription or media review.
+
+## Continuation verification
+
+The 2026-12-23 [framework propagation audit](skill-scenarios.md#framework-propagation-audit)
+compares all 45 retained lesson reviews with all six skills, including the historical
+utility checklists and opponent-behavior evidence boundary. It does not upgrade the
+approved ASR-only scope to audiovisual verification. No transcripts were regenerated or
+deleted during this continuation; the recursive workspace/index scans again found no
+raw transcript/caption paths. See [delivery verification](delivery.md#continuation-verification)
+for commands and results.

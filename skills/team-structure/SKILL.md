@@ -40,6 +40,9 @@ and hazards describe support engines; ask how the whole team actually functions.
 - **Hazard attrition:** connect setting, keeping hazards relevant, reaching protected
   targets with item removal, and tolerating hazards on your own side. Knowing the moves
   does not establish that the chosen sets can execute this sequence.
+  If the setter is disposable or the team cannot spare rebuilding turns, identify
+  how removal is denied. Check whether your own clearing/swapping method erases the
+  investment; resolve any conflict or label it unresolved.
 - **Field support:** compare the beneficiaries' gains with setter/slot/item costs, field
   disruption, and benefits granted to the opponent. Incidental support need not become
   a dedicated six-member engine.
@@ -51,7 +54,8 @@ Explain the alternative line; the team label is not an instruction to follow a s
 ## Audit
 
 Use [coverage and matchups](../coverage-matchups/SKILL.md) after the progress core exists.
-For each missing checklist feature, name the concrete compensating plan and its cost.
+Walk its [utility audit](../coverage-matchups/SKILL.md#utility-audit); for each missing
+feature, name the concrete compensating plan and its cost.
 Revisit earlier slots if no sixth member can finish the structure. Return a proposed
 archetype, progress sequence, six role assignments, pacing conflicts, and unresolved
 matchups; send uncertain revisions to [reliable planning](../reliable-planning/SKILL.md).
@@ -61,6 +65,7 @@ matchups; send uncertain revisions to [reliable planning](../reliable-planning/S
 Pinkacross, historical singles advice, reviewed through machine ASR rather than video:
 [pacing, 07:56–14:40](https://www.youtube.com/watch?v=VJUQxKDEu88&t=476s),
 [offensive coordination, 04:00–06:26](https://www.youtube.com/watch?v=bfEUaNM5jW4&t=240s),
+[protecting hazard investment, 11:58–14:35](https://www.youtube.com/watch?v=cRvYtWiRp4Q&t=718s),
 [balance progress core, 04:17–08:31](https://www.youtube.com/watch?v=NbWRTuwVhsY&t=257s),
 [functional playstyles, 00:00–07:20](https://www.youtube.com/watch?v=Aaw_4AhOYCo&t=0s),
 [Web sequencing, 16:41–20:29](https://www.youtube.com/watch?v=ItB-tJIC-kk&t=1001s).

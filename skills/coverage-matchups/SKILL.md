@@ -44,6 +44,26 @@ For a no-removal or item-based plan, explain switching frequency, item-loss expo
 prevention, and what happens when the alternative fails. A spin-blocking type alone
 does not show the member survives or pressures the actual remover.
 
+## Utility audit
+
+After the progress core exists, walk this checklist against the relevant opponents.
+Record each function as **supported**, **conditional/unverified**, or **omitted with
+compensation**; name the responsible set, conditions, and fallback. These are historical
+checklist prompts, not eighteen mandatory roles or type quotas.
+
+| Functions to inspect separately | Decision rule |
+| --- | --- |
+| Speed control; priority | Check different target pools, including boosted threats, using Threat responses above. |
+| Hazard setting; own-side hazard control | Explain the progress gained and entry burden paid; prevention, removal, redistribution, and tolerance are different plans. |
+| Toxic Spikes handling; other status handling | Identify which essential roles status disables and how they remain available; resisting damaging Poison attacks is not status protection. |
+| Relevant resistances; Steel-type utility; Ground immunity; Electric immunity | Check actual attacks and pivot denial. A useful utility bundle may justify a Steel type; the type itself is not compulsory. |
+| Common offensive and defensive threats | Name playable response sequences and unresolved sets, not just favorable chart entries. |
+| Pivot access; useful item removal; item-loss tolerance; contact punishment | Check the transition's action order, useful recipients of item loss, and whether the absorber remains functional afterward. Contact punishment is optional, not a universal slot requirement. |
+| Immediate power; supported breaking core; physical/special attack options | Separate damage available now from eventual setup. Verify actual output separately: super-effective coverage need not beat a stronger main attack. Same-side overload can substitute for attacking-category diversity if it produces lasting progress. |
+
+Prioritize omissions by likely threat, consequence, and pacing. An unchecked function is
+an open question, not an automatic failure; a claimed substitute needs a concrete line.
+
 ## Matchup costs
 
 Against setup offense, layer emergency damage, defensive resources, and disruption as
@@ -64,6 +84,7 @@ Pinkacross, historical singles advice reviewed through machine ASR:
 [layered anti-offense, 00:06–03:56](https://www.youtube.com/watch?v=ybtWW6siIYE&t=6s),
 [priority role tests, 00:00–28:33](https://www.youtube.com/watch?v=l-gx9uFwJUk&t=0s),
 [conditional omissions, 01:30–10:38](https://www.youtube.com/watch?v=ystLp8KwWhA&t=90s),
+[late utility checklist, 00:00–27:13](https://www.youtube.com/watch?v=NLaXDGKPc68&t=0s),
 [specialist costs, 00:00–06:31](https://www.youtube.com/watch?v=SuAAflvl2NA&t=0s).
 See the [ledger](../../docs/playlist-coverage.md) for additional lessons and exclusions.
 Historical immunity checklists, exact interactions, and guaranteed-win rhetoric are not

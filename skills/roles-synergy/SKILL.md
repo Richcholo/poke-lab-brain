@@ -32,6 +32,9 @@ alternatives. A type chart does not verify ability, move, or item interactions.
 Count only jobs the **chosen set** can perform against relevant opposition. Moveslots,
 investment, health, entry access, and item dependence create a budget: moving a duty
 to another member may free the attack or support move that makes this set function.
+Budget actions as well as moveslots: after setting hazards or absorbing early attacks,
+does the sole defensive answer still have the health and turns for its later job?
+If not, transfer a duty or mark the jobs mutually conditional rather than counting both.
 
 Evaluate overlapping types by shared targets and opportunity cost. Offensive overlap
 can wear down shared answers; defensive overlap can provide insurance or waste slots.
@@ -64,6 +67,7 @@ uncertain compression with [reliable planning](../reliable-planning/SKILL.md).
 
 Pinkacross, historical singles advice reviewed through machine ASR:
 [compression budget, 04:52–09:59](https://www.youtube.com/watch?v=Ts9UCbonNWo&t=292s),
+[setter action/health budget, 04:41–11:58](https://www.youtube.com/watch?v=cRvYtWiRp4Q&t=281s),
 [item opportunity cost, 00:45–08:25](https://www.youtube.com/watch?v=RZKm0WHiQPI&t=45s),
 [Choice entry/exit and scouting, 02:59–16:19](https://www.youtube.com/watch?v=x7Sl8NTsjfg&t=179s),
 [role-relative niches, 00:42–06:01](https://www.youtube.com/watch?v=dlEShSbFXwE&t=42s),

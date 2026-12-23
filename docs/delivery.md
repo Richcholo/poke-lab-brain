@@ -87,3 +87,35 @@ Reviewed from user-confirmed baseline `0a5c7e0` on two independent axes:
 - **Deferred at that review:** playlist lesson coverage remained accepted follow-up, not a
   repaired or passed acceptance item. The workflow skill scenarios are document inspection,
   not independent model-quality evaluation.
+
+## Continuation verification
+
+2026-12-23, issue #8 continuation from `8b832f5` (user-confirmed review baseline).
+All six skills and all 45 retained lesson reviews were compared in the
+[framework propagation audit](skill-scenarios.md#framework-propagation-audit).
+Refinements make the eighteen historical utility prompts, competing action/health
+budgets, hazard rebuilding/clearing conflicts, marginal setup costs, and opponent-policy
+uncertainty explicit. No new skill, dependency, server behavior, or test seam was added.
+The implementation-agent document walkthrough supports 26/26 scenarios; it is not
+audiovisual verification, independent model execution, or a bot-AI validation.
+
+| Check | Result |
+| --- | --- |
+| `npm run typecheck` | PASS (exit 0), repeated during the continuation. |
+| `node --test test/skills.test.mjs` | PASS: 2/2 at baseline, after skill edits, and on final document rerun. |
+| First `npm test` | FAIL: 14/15; the new delivery link preceded its target heading. Added this section to repair the reference. |
+| Final `npm test` | PASS: 15/15, including the build, skill references, strict tool schemas, and stdio workflow. |
+| `git diff --check` | PASS (exit 0); Git reports only the existing Windows LF-to-CRLF conversion warnings. |
+
+There is no configured lint command or standalone skill/frontmatter validator in this
+repository. The existing skill tests check inventory, timestamps and local links; the
+full suite also checks strict MCP schemas and tool behavior. Neither proves source truth.
+Live-source smoke was not rerun because no retrieval/server behavior changed.
+
+Cleanup re-verification: a recursive `Get-ChildItem -Force -Recurse -File` workspace scan
+(including hidden/ignored paths) found zero `.asr.jsonl`/partial, `.transcript.*`, `.vtt`
+or `.srt` paths; a broader name scan found only the preserved transcription helper and
+three status logs outside dependency/model environments. `git ls-files` filtered for
+transcript/caption paths returned no matches. No new raw source was generated, and no
+deletion was needed. The earlier scope-specific cleanup approval remains unchanged;
+audio, metadata, models, environments and unrelated user files were preserved.

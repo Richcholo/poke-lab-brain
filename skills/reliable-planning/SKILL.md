@@ -14,6 +14,12 @@ source format, period, and snapshot through [team research](../team-research/SKI
 An unavailable source, persuasive video, rank claim, or selected win is not a controlled
 test. Credit borrowed teams and distinguish practice with a baseline from original work.
 
+For claims about opponent behavior, separate a documented policy from observed actions
+and guesses about intent. Record opponent/runtime version, revealed sets, battle state,
+and counterexamples when available; missing evidence stays unknown. A human singles
+lesson or one repeated switch does not establish a bot's decision rule. Carry a fallback
+for a different response; this workflow neither models nor verifies bot exploitation.
+
 ## Benchmarks
 
 Start with role-focused investment or an attributed compatible set; customize only for
@@ -40,6 +46,9 @@ Compare an entire required sequence, not a single impressive turn. State failure
 retries, information available to the opponent, and whether a safer option still achieves
 the needed outcome. Power times accuracy alone ignores thresholds and the cost of a miss.
 Lures lose value when the target is absent, another response is chosen, or the set is known.
+For another setup turn or hazard layer, name the extra outcome it enables versus attacking,
+disrupting, or switching now, and the opponent's best plausible reply. More setup is not
+progress if its marginal benefit arrives after the support window has expired.
 
 For numeric probability, state and justify the event model. Multiply only genuinely
 independent required events; use complements for “at least one,” and add disjoint success
