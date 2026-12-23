@@ -1,4 +1,4 @@
-# Playlist coverage ledger — ASR coverage approved, raw text removed
+# Playlist coverage ledger
 
 Reviewed 2026-12-23 for issues [#8](https://github.com/Richcholo/poke-lab-brain/issues/8)
 and [#1](https://github.com/Richcholo/poke-lab-brain/issues/1).
@@ -7,20 +7,14 @@ The checked inventory contains **45 videos**. Future playlist edits need a new i
 
 ## Review scope and gaps
 
-**45/45 available machine transcripts substantively read in full; 0/45 audiovisually
-verified. User-approved ASR coverage; raw transcript cleanup complete.** Each detailed review
-retains multiple timestamped lessons, historical context, substantive exclusions, actual
-transcript span, and uncertainty. Ranges in the index below locate a major lesson, not
-the entire review. They are approximate ASR navigation aids, not verified chapters.
+**45/45 machine transcripts read in full; 0/45 videos audiovisually verified.**
+Each review records timestamped lessons, historical context, exclusions, the actual
+transcript span and uncertainties. Times are approximate.
 
-- Initially, all watch pages reported player `OK` and caption tracks, but all 45
-  page-provided public English timedtext responses were empty. This historical caption
-  gap is now superseded by local audio and completed ASR for every inventory ID.
-- ASR: `Systran/faster-whisper-small.en`, `faster-whisper` 1.2.1, CPU int8. Filename
-  IDs match metadata for all 45 files; no partial files remain. All text reaches a
-  recognizable closing. No intersegment gap exceeds 15 seconds. None of these checks
-  proves every spoken word was recognized. Original `reviewed: false` flags refer to
-  uncorrected machine text, not unread transcripts; raw inputs were left unchanged.
+- All 45 English caption requests returned empty responses. We transcribed the audio
+  with `Systran/faster-whisper-small.en`, `faster-whisper` 1.2.1, CPU int8. All 45
+  IDs matched the metadata. Each transcript reached a recognizable closing, with no
+  gap over 15 seconds between segments. Speech recognition can still miss words.
 - **Names, precise mechanics, calculations, screen-only sets/quiz answers, linked
   pastes/replays, and visual demonstrations remain unverified.** We retain conceptual
   lessons, not reconstructed sets or claims of having watched the videos. Per-video
@@ -35,10 +29,8 @@ the entire review. They are approximate ASR navigation aids, not verified chapte
 
 ## Inventory and lesson-to-skill index
 
-Every row has local audio and a completed ASR-text review. The linked review contains
-all retained lesson groups and exclusions, including substantive sections outside the
-index's selected range. Skill links identify the primary distilled destination; the
-detailed reviews also map supporting lessons to the other destinations below.
+Each row highlights one lesson and its primary skill. The linked review contains
+the remaining lessons, supporting skills and exclusions for that video.
 
 | # | Video | Listed duration | Timestamped review / principal lesson | Primary skill |
 | --- | --- | --- | --- | --- |
@@ -114,37 +106,12 @@ excluded. [Scenario checks](skill-scenarios.md) assess these boundaries, not win
 
 ## Coverage approval and cleanup record
 
-On 2026-12-23, after receiving the ledger and explicit gap summary, the user selected
-**“Approve and delete ASR.”** This approves the ASR-text coverage and accepts the lack
-of audiovisual verification, visual-only/exact-mechanics/name uncertainty, approximate
-timing, and row 13's unknown ~4.49-second audio tail. It does not certify those gaps
-resolved or establish current competitive correctness.
+On 2026-12-23 the user approved the ASR review with the gaps above. The 45 raw
+transcripts were deleted after their filenames and metadata IDs matched the inventory.
+V1 cleanup then removed the remaining `transcripts/` working directory: 45 audio files,
+46 metadata files, the model, Python environment, helper and logs. The workspace scan
+found no raw transcripts or captions. These working files were never tracked.
 
-After both post-commit review axes returned no actionable findings, cleanup removed
-exactly the **45** `transcripts/<inventory-id>.asr.jsonl` files. Each filename and its
-metadata video ID were checked against this inventory before removal. No other paths
-were targeted. No raw-text temporary copies or partial files were found.
-
-Verification after deletion:
-
-- Recursive workspace scan including hidden/ignored paths: no `*.asr.jsonl`,
-  `*.asr.jsonl.partial`, `*.transcript.*`, `*.vtt`, or `*.srt` files remain.
-- Git index: no transcript-related paths or raw caption entries; raw files were never
-  committed. The ignored directory remains ignored for any future transcription.
-- Preserved: 45 audio files, 46 metadata files (including playlist metadata), models,
-  environment, transcription helper/logs, and unrelated user material. ZIP paths were
-  never targeted. There was no recursive directory deletion.
-
-Future regenerated transcripts require a fresh scope-specific approval gate; this record
-authorizes only the completed cleanup above. Durable citations and lesson reviews work
-without raw text. Re-verifying exact wording would require retranscription or media review.
-
-## Continuation verification
-
-The 2026-12-23 [framework propagation audit](skill-scenarios.md#framework-propagation-audit)
-compares all 45 retained lesson reviews with all six skills, including the historical
-utility checklists and opponent-behavior evidence boundary. It does not upgrade the
-approved ASR-only scope to audiovisual verification. No transcripts were regenerated or
-deleted during this continuation; the recursive workspace/index scans again found no
-raw transcript/caption paths. See [delivery verification](delivery.md#continuation-verification)
-for commands and results.
+The [skill audit](skill-scenarios.md#framework-propagation-audit) and lesson reviews
+remain available. Checking exact wording requires returning to the source videos.
+Any new transcripts require separate approval before deletion.

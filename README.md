@@ -3,44 +3,59 @@
 Local stdio MCP tools for evidence-grounded competitive 6v6 singles team building.
 An agent assembles the team; this is not an optimizer, simulator, or winning-team guarantee.
 
-**Delivery status:** the server and deterministic workflow are implemented. All 45 playlist
-machine transcripts have been substantively reviewed and distilled into six focused
-skills. This is **ASR-text review, not audiovisual verification**. The user approved the
-documented gaps and the 45 raw ASR files were removed; see the [coverage ledger](docs/playlist-coverage.md)
-and [verification results and limits](docs/delivery.md).
+**V1 is complete:** eight read-only tools, two workflow skills and six team-building
+skills. See [verification results and limits](docs/delivery.md).
 
-## Install and connect
+## Quick start
 
-Use Node.js 24 or later. From this repository:
+This repository is a source checkout, not a published npm package. Use Node.js 24 or
+later:
 
 ```sh
+git clone https://github.com/Richcholo/poke-lab-brain.git
+cd poke-lab-brain
 npm ci
 npm run build
 ```
 
-Configure a stdio-capable MCP client with absolute paths (replace both paths):
+Point your MCP client at the absolute Node executable and `dist/server.js`, with an
+existing team folder as `POKE_LAB_ROOT` (replace the placeholders). The server uses
+local stdio; there is no HTTP listener or authentication setup.
 
 ```json
 {
   "mcpServers": {
     "poke-lab-brain": {
-      "command": "node",
-      "args": ["D:/cobbleverse-teambuilder/dist/server.js"],
-      "env": {"POKE_LAB_ROOT": "D:/my-team-project"}
+      "command": "/abs/node",
+      "args": ["/abs/poke-lab-brain/dist/server.js"],
+      "env": {
+        "POKE_LAB_ROOT": "/abs/team"
+      }
     }
   }
 }
 ```
 
-The project root must already exist. It selects `challenge.md`; without the variable,
-the server uses its working directory. There is no HTTP listener or authentication setup.
-Stdout carries MCP only; diagnostics use stderr. Network research needs outbound HTTPS.
-If your network needs a proxy or custom trusted CA, explicitly forward your organization's
-Node proxy/CA settings in the client environment; never disable certificate verification.
+- [Install on macOS, Linux, or Windows](docs/guides/install.md): prerequisites, build,
+  absolute paths, offline checks, and upgrades.
+- [Connect an MCP client](docs/guides/connect.md): per-client commands and config
+  formats (Claude, Codex, OpenCode, Copilot/VS Code, Gemini, Cursor, JetBrains,
+  Windsurf/Devin, and more), the universal stdio fallback, and troubleshooting.
+- [Load the skills](docs/guides/skills.md): explicit-path use, cross-tool `.agents`
+  layout for automatic discovery, and client skill folders.
 
-Load [team research](skills/team-research/SKILL.md) when composing/reviewing teams, and
-[challenge management](skills/challenge-management/SKILL.md) when editing restrictions.
-The research workflow reaches the focused reasoning skills as needed:
+After connecting, `lookup_pokemon` with `{"query":"Pikachu"}` is a fast first check.
+`challenge.md` is selected from `POKE_LAB_ROOT`; without the variable, the server uses
+its working directory. Stdout carries MCP only; diagnostics use stderr. Network
+research needs outbound HTTPS. If your network needs a proxy or custom trusted CA,
+explicitly forward your organization's Node proxy/CA settings in the client
+environment; never disable certificate verification.
+
+## Skills
+
+Load [team research](skills/team-research/SKILL.md) when composing or reviewing teams,
+and [challenge management](skills/challenge-management/SKILL.md) when editing
+restrictions. Team research reaches the focused reasoning skills as needed:
 
 | Skill | Use for |
 | --- | --- |
@@ -51,14 +66,13 @@ The research workflow reaches the focused reasoning skills as needed:
 | [Threatlist and matchup audit](skills/threatlist-and-matchup-audit/SKILL.md) | Metagame or supplied opponents, speed control and setup gaps |
 | [Gameplan and sequencing](skills/gameplan-and-sequencing/SKILL.md) | Human singles leads, switches, risk and endgame |
 
-These are Markdown skills: explicitly supply the appropriate repository file to your
-agent, or install them using your client's documented skill mechanism. Preserve the
-relative `skills/`, `docs/`, and `examples/` layout when copying; the skills' citations
-and workflow references depend on it.
-Lesson summaries credit Pinkacross and retain timestamped citations and historical
-format context. Exact mechanics, current viability, visual examples, and ASR names
-are not certified; consult the ledger's per-video exclusions. Raw transcript text was
-removed after explicit coverage approval; audio, metadata, and helpers were preserved.
+These are Markdown skills. Explicitly supply the appropriate repository file to your
+agent, or install them using a client skill folder; see [load the skills](docs/guides/skills.md).
+Preserve the relative `skills/`, `docs/`, and `examples/` layout when copying.
+
+The [coverage ledger](docs/playlist-coverage.md) links all 45 Pinkacross videos to
+timestamped lessons and per-video limitations. Review covered machine transcripts only.
+The skills work without local media or transcription tools.
 
 ## Tools
 

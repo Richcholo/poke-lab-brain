@@ -63,6 +63,7 @@ test('published skill and lesson references resolve without raw transcripts', as
   }
   await collect('skills');
   await collect('docs/lessons');
+  await collect('docs/guides');
   for (const file of files) {
     const text = await readFile(join(root, file), 'utf8');
     for (const [, target] of text.matchAll(/\]\(([^)]+)\)/g)) {
@@ -87,4 +88,18 @@ test('published skill and lesson references resolve without raw transcripts', as
       }
     }
   }
+});
+
+test('published JSON client examples parse', async () => {
+  const files = ['README.md', ...(await readdir(join(root, 'docs/guides')))
+    .filter(name => name.endsWith('.md')).map(name => `docs/guides/${name}`)];
+  let blocks = 0;
+  for (const file of files) {
+    const text = await readFile(join(root, file), 'utf8');
+    for (const [, body] of text.matchAll(/^```json\r?\n([\s\S]*?)^```/gm)) {
+      JSON.parse(body);
+      blocks++;
+    }
+  }
+  assert.ok(blocks >= 8, `parsed ${blocks} JSON examples`);
 });
