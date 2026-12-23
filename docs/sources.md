@@ -10,7 +10,14 @@ permission to republish copyrighted content.
 | [`/sets/FORMAT.json`](https://data.pkmn.cc/sets/gen9nationaldex.json) | Named source templates; alternatives can be arrays even for EVs/items/moves. Values may be elided. No guarantee all slash combinations are valid | Sets/analyses are © Smogon and contributors; fetched on demand with attribution, not bundled or licensed as our code |
 | [`/teams/FORMAT.json`](https://data.pkmn.cc/teams/gen9nationaldex.json) | Curated sample-team data; six-member source rosters; names/authors can be inaccurate, defaults elided. References identify this source/index, not original posts | Smogon/contributor source material via pkmn; preserve source fields, including happiness/Hidden Power type, rather than inventing defaults |
 | [Smogon monthly stats](https://www.smogon.com/stats/) | Monthly `FORMAT-RATING.txt` tables; rank, species, usage percent, raw count. Live 2026-11 National Dex table verified | Aggregate statistics described as public domain by pkmn; attribute Smogon statistics project |
-| [YouTube playlist](https://www.youtube.com/playlist?list=PL57P8Xu1wTD2I15pQyEEuHNNejvuRAex-) | 45 listed videos inventoried; all watch pages report player OK and caption tracks, but all 45 public caption fetches returned empty text; substantive lessons not verified | Link metadata/own summaries only. No transcript redistribution or access-control circumvention |
+| [Pinkacross: Teambuilding Guides](https://www.youtube.com/playlist?list=PL57P8Xu1wTD2I15pQyEEuHNNejvuRAex-) | 45 listed videos; local timestamped machine transcripts now available after the initial empty public-caption responses. Review scope, citations, exclusions, and uncertainties are recorded in the [coverage ledger](playlist-coverage.md) | Creator attribution and links with original lesson summaries only; raw transcripts/audio are not redistributed. No access-control circumvention |
+
+Playlist review uses locally generated `Systran/faster-whisper-small.en` ASR,
+`faster-whisper` 1.2.1, CPU int8. Machine text is fallible: review does not establish
+visual coverage, exact names, or independent mechanics verification. Timestamp ranges
+are approximate. The playlist is historical competitive advice, not a source for current
+format legality or proof that a team wins. Verify concrete mechanics using the pinned
+tools and retain format/date context for competitive recommendations.
 
 Primary documentation:
 

@@ -2,8 +2,9 @@
 
 Parent: [Spec: agent-first competitive 6v6 singles MCP builder](https://github.com/Richcholo/poke-lab-brain/issues/1).
 This implementation is a working server delivery, **not completion of the full parent**.
-The user explicitly approved deferring #8 and playlist sign-off in #9 after the 45-caption
-availability check. That accepts this server delivery scope, not completed lesson coverage.
+The initial server delivery deferred #8 and playlist sign-off in #9 after the 45-caption
+availability check. The user has now resumed lesson review following local transcription.
+All 45 ASR texts were reviewed; audiovisual gaps, coverage approval, and cleanup remain open.
 
 | Slice | Delivered evidence | Remaining limitation |
 | --- | --- | --- |
@@ -13,7 +14,7 @@ availability check. That accepts this server delivery scope, not completed lesso
 | #5 Challenge/rules | Approval-gated fixed-target CLI, machine-readable Markdown, get_ruleset, default/malformed/ambiguous handling | Agent/operator is responsible for obtaining genuine human approval |
 | #6 Validation | Stable findings; six-member/numeric/ban/duplicate/identifier/ability/form checks; limited direct-source combinations | Full historical/event/hidden-ability/gimmick compatibility stays unknown, never official AG legality |
 | #7 Coverage/matchups | Deterministic base chart, dual types/immunities, damaging-move coverage, conditional caveats | Abilities/items/battle-state effects not applied; no damage/speed/win claims |
-| #8 Playlist skills | Complete 45-entry inventory; two issue-grounded workflow skills and scenario criteria | **0/45 substantive lesson reviews; timestamped distillation, independent scenario evaluation, coverage approval, and conditional cleanup remain pending** |
+| #8 Playlist skills | 45/45 complete ASR-text reviews; timestamped lessons/exclusions; four focused reasoning skills plus two existing workflow skills; citation/inventory checks | Not audiovisual verification; visual-only/exact-mechanics/name/timing gaps need scope acceptance; coverage approval and conditional cleanup remain pending |
 | #9 Complete workflow | Real stdio fixture-backed end-to-end acceptance, live smoke command, installation/contracts/source docs | Cannot sign off parent workflow/playlist approval until #8 evidence is complete or the user explicitly accepts reduced scope |
 
 ## Verification record
@@ -29,19 +30,36 @@ availability check. That accepts this server delivery scope, not completed lesso
   Hashes identify observed data, not a promise future calls return it. Live sources are
   deliberately excluded from core acceptance.
 - Dependency audit after exact pins: no reported vulnerabilities (`npm audit`).
-- No transcripts generated or deleted. Archive inputs remain untouched and ignored.
+- At the initial server delivery no transcripts had been generated or deleted. The
+  resumed playlist slice reviewed 45 ignored ASR files and has not deleted them.
+  Archive inputs remain untouched and ignored.
   Existing untracked agent instructions/docs are user material and are not included in
   implementation commits. Issue closure is not performed.
 
-## Accepted deferred follow-up
+## Resumed playlist review
 
-Obtain accessible timestamped review material for the inventoried playlist. Review every
-accessible video, preserve lesson-to-skill citations/exclusions, and ask for coverage and
-any remaining scope-gap acceptance. Only then request separate approval for generated transcript
-deletion. Public watch pages for all 45 videos reported player status OK and caption
-tracks, but all 45 page-provided English caption URLs returned empty text in this
-environment. All remain substantively **unreviewed**; this is a caption-access gap, not
-a claim that the videos themselves are unavailable.
+The [coverage ledger](playlist-coverage.md) now indexes all 45 local timestamped ASR
+reviews and maps lessons to shipped skill sections. Five parallel review batches read
+the complete supplied text, including examples and endings; the implementation agent
+reconciled their summaries into structure, roles/synergy, coverage/matchups, and reliable
+planning. Historical advice and exclusions remain separate from source-verified mechanics.
+Challenge management stays issue-derived. No server behavior or dependencies changed.
+
+`test/skills.test.mjs` checks the 45 unique inventory entries, numbered source reviews,
+multiple lesson ranges within listed duration, skill mappings, and local file/section
+links without relying on raw transcripts. These checks do not prove lesson truth.
+The [scenario record](skill-scenarios.md) covers reasoning and evidence boundaries.
+Independent document walkthrough: 20/20 scenarios supported after three clarity fixes.
+Verification for this slice: `npm run typecheck`, focused `test/skills.test.mjs` and
+`test/workflow.test.mjs`, and `npm test` (15/15 passing). Live-source smoke was not rerun:
+no server or retrieval behavior changed. No transcript cleanup has been performed.
+
+Remaining acceptance: ask the user to approve **ASR-text coverage** and explicitly accept
+the documented audiovisual/visual-only/mechanics/name/timing gaps, or obtain additional
+verification if they decline. Only after approval remove the 45 identified ASR files
+and any identified raw temporary copies; verify workspace and Git-index absence. Preserve
+audio, metadata, environment/models, helpers, ZIPs, and unrelated user material. No missing
+video text is hidden, but no audiovisual-completeness claim is made.
 
 ## Post-commit review
 
@@ -55,6 +73,6 @@ Reviewed from user-confirmed baseline `0a5c7e0` on two independent axes:
   and covered by regression tests. Crystal possession also remains unknown rather than
   being falsely treated as activation. Malformed tables now require complete structure,
   consistent battle count, and valid ranked rows before caching.
-- **Deferred:** playlist lesson coverage remains explicitly accepted follow-up, not a
+- **Deferred at that review:** playlist lesson coverage remained accepted follow-up, not a
   repaired or passed acceptance item. The workflow skill scenarios are document inspection,
   not independent model-quality evaluation.

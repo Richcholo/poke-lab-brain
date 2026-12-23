@@ -3,12 +3,11 @@
 Local stdio MCP tools for evidence-grounded competitive 6v6 singles team building.
 An agent assembles the team; this is not an optimizer, simulator, or winning-team guarantee.
 
-**Delivery status:** the server and deterministic workflow are implemented. The 45-video
-playlist has been inventoried, but lesson review/distillation and coverage approval
-are **not complete**. See [delivery gaps](docs/delivery.md) before treating issue #1 as done.
-
-The user explicitly approved deferring playlist distillation and its workflow sign-off;
-that acceptance does not claim lesson coverage or authorize later transcript deletion.
+**Delivery status:** the server and deterministic workflow are implemented. All 45 playlist
+machine transcripts have been substantively reviewed and distilled into four focused
+skills. This is **ASR-text review, not audiovisual verification**. Coverage/gap approval
+and transcript cleanup remain pending; see the [coverage ledger](docs/playlist-coverage.md)
+and [delivery gaps](docs/delivery.md) before treating issue #1 as done.
 
 ## Install and connect
 
@@ -41,9 +40,23 @@ Node proxy/CA settings in the client environment; never disable certificate veri
 
 Load [team research](skills/team-research/SKILL.md) when composing/reviewing teams, and
 [challenge management](skills/challenge-management/SKILL.md) when editing restrictions.
-These are portable Markdown skills: copy the folders to your client's documented skill
-directory or explicitly supply the appropriate file to your agent. They implement the
-tool workflow, **not verified playlist lessons**.
+The research workflow reaches the focused reasoning skills as needed:
+
+| Skill | Use for |
+| --- | --- |
+| [Team structure](skills/team-structure/SKILL.md) | Progress plan, archetype, pacing, support engines |
+| [Roles and synergy](skills/roles-synergy/SKILL.md) | Partners, entry routes, set/item choices, realistic role compression |
+| [Coverage and matchups](skills/coverage-matchups/SKILL.md) | Conditional threat responses, immunities, hazards, matchup tradeoffs |
+| [Reliable planning](skills/reliable-planning/SKILL.md) | Benchmarks, risk, evidence, testing and revision |
+
+These are Markdown skills: explicitly supply the appropriate repository file to your
+agent, or install them using your client's documented skill mechanism. Preserve the
+relative `skills/`, `docs/`, and `examples/` layout when copying; the skills' citations
+and workflow references depend on it.
+Lesson summaries credit Pinkacross and retain timestamped citations and historical
+format context. Exact mechanics, current viability, visual examples, and ASR names
+are not certified; consult the ledger's per-video exclusions. Raw transcripts stay
+ignored until explicit coverage approval, then only the identified raw text is removed.
 
 ## Tools
 
