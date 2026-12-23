@@ -114,13 +114,16 @@ the v2 checkout, after `npm run build`, run:
 node scripts/pokebench.mjs --replay --v1-root /abs/isolated-v1
 ```
 
-The runner checks archived source bytes and dependency-lock compatibility, compiles
-**only the isolated v1 directory**, and connects real stdio MCP clients to both
+The runner checks archived source bytes and every installed lockfile package version,
+compiles **only the isolated v1 directory**, and connects real stdio MCP clients to both
 versions twice with networking denied and fresh empty workspaces. It records runtime
 file hashes, calls, and canonical lookup/structural comparisons. Raw results go to
 `.local/replay/results.json`; the summary goes to ignored `reports/v1-v2.json`.
-The command also exits nonzero if the input/runtime/evidence pins differ from the
-recorded baseline in `benchmarks/v1-v2.json`; repinning requires independent review.
+The command also exits nonzero if the pinned manifest, v1 source/runtime, v2 runtime,
+harness, offline guard, dependency lock, installed dependency-version digest, node
+version or evidence hash differs from the recorded baseline in `benchmarks/v1-v2.json`;
+the commit and dirty-file provenance are recorded, not compared because the baseline
+records one final rerun. Repinning requires independent review.
 Named validation results are observations, not certified legality: partial source
 sets and event/GO diagnostics need independent review. Apart from the explicitly
 recorded Level 100 PokePaste assumption, no source defaults or production threat index

@@ -29,17 +29,23 @@ test('replay manifest identity ignores checkout line endings but retains changed
   assert.notEqual(replayManifestHash(lf), replayManifestHash(lf.replace('original', 'changed')));
 });
 
-test('replay checks installed direct package versions rather than trusting their lockfile pins', async t => {
+test('replay checks installed lockfile package versions rather than trusting lockfile pins alone', async t => {
   const root = await mkdtemp(join(tmpdir(), 'pokebench-dependencies-'));
   t.after(() => rm(root, {recursive: true, force: true}));
   const directory = join(root, 'node_modules', 'fixture');
-  await mkdir(directory, {recursive: true});
+  const nested = join(directory, 'node_modules', 'nested');
+  await mkdir(nested, {recursive: true});
   await writeFile(join(root, 'package-lock.json'), JSON.stringify({packages: {
     '': {dependencies: {fixture: '1.0.0'}}, 'node_modules/fixture': {version: '1.0.0'},
+    'node_modules/fixture/node_modules/nested': {version: '1.0.0'},
   }}));
   await writeFile(join(directory, 'package.json'), JSON.stringify({name: 'fixture', version: '2.0.0'}));
+  await writeFile(join(nested, 'package.json'), JSON.stringify({name: 'nested', version: '1.0.0'}));
   await assert.rejects(installedReplayDependencies(root), /Installed replay dependency differs: fixture/);
   await writeFile(join(directory, 'package.json'), JSON.stringify({name: 'fixture', version: '1.0.0'}));
+  await writeFile(join(nested, 'package.json'), JSON.stringify({name: 'nested', version: '2.0.0'}));
+  await assert.rejects(installedReplayDependencies(root), /Installed replay dependency differs: fixture\/node_modules\/nested/);
+  await writeFile(join(nested, 'package.json'), JSON.stringify({name: 'nested', version: '1.0.0'}));
   assert.deepEqual(await installedReplayDependencies(root), {fixture: '1.0.0'});
 });
 
@@ -55,10 +61,13 @@ test('replay imports preserve omitted fields and distinguish source-only gender 
   }
 });
 
-test('replay CLI rejects unknown arguments and missing local evidence without producing a baseline', async t => {
+test('replay rejects missing or non-isolated v1 roots and missing local evidence without producing a baseline', async t => {
   const root = await mkdtemp(join(tmpdir(), 'pokebench-missing-'));
-  t.after(() => rm(root, {recursive: true, force: true}));
-  await assert.rejects(replay({localRoot: root}), /ENOENT|local|manifest/i);
+  const v1Root = await mkdtemp(join(tmpdir(), 'pokebench-isolated-'));
+  t.after(() => { rm(root, {recursive: true, force: true}); rm(v1Root, {recursive: true, force: true}); });
+  await assert.rejects(replay({localRoot: root}), /requires --v1-root/);
+  await assert.rejects(replay({localRoot: root, v1Root: process.cwd()}), /isolated from the current checkout/);
+  await assert.rejects(replay({localRoot: root, v1Root}), /metadata\.json|ENOENT|local|manifest/i);
   const child = spawnSync(process.execPath, ['scripts/pokebench.mjs', '--replay', '--unexpected'], {encoding: 'utf8'});
   assert.equal(child.status, 1, child.stderr);
   assert.match(child.stderr, /Usage:/);

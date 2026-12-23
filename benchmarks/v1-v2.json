@@ -17,6 +17,10 @@
     "v2ImplementationDigest": "bbcb95d33fe5fd92e07a82d1259e9fab79e6b9f3410a1be4c2a96e38146303d4",
     "manifestHashBasis": "SHA-256 of JSON.stringify(JSON.parse(manifest)); checkout whitespace ignored, key and array order retained.",
     "manifestSha256": "77e0f585b908e39ad87445640148e703bd03a57e980ec8b1a22bc32cabbfe51f",
+    "harnessSha256": "0f69643646354984e6eaec125a4054fd11422c850f50f69f4337ac939c4c7e04",
+    "offlineGuardSha256": "835091d9b7bf70b5db149cefb7d28cb05b229a123840df22602432699667d301",
+    "dependencies": "f6ec93beab7874c0202f9b83f281a66279b27ba993e149edad9c7e50a7c40bd0",
+    "installedDependenciesDigest": "e9fae4ec44ea436fa76935dc29aa8a198e6526280aa47c70f0f08b8a171a6cf7",
     "evidenceHash": "a35151a8b11353c4d71df9524e7b86c85411a08918d80c29ad260c289bdfeb58",
     "observations": [
       {"sample": "ou-ho", "lookupEqual": true, "coverageEqual": true, "matchupEqual": true, "v1BaselineValidation": "unknown", "v2BaselineValidation": "unknown", "v2NamedValidation": "fail", "v2AuditStatus": "unresolved"},

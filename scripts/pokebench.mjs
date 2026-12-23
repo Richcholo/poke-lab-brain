@@ -91,16 +91,21 @@ export async function installedReplayDependencies(directory) {
   const lock = JSON.parse(await readFile(resolve(directory, 'package-lock.json'), 'utf8'));
   const direct = {...lock.packages[''].dependencies, ...lock.packages[''].devDependencies};
   const installed = {};
-  for (const name of Object.keys(direct).sort()) {
-    const metadata = JSON.parse(await readFile(resolve(directory, 'node_modules', name, 'package.json'), 'utf8'));
-    assert.equal(metadata.version, lock.packages[`node_modules/${name}`].version, `Installed replay dependency differs: ${name}`);
-    installed[name] = metadata.version;
+  for (const lockPath of Object.keys(lock.packages).filter(path => path.startsWith('node_modules/')).sort()) {
+    const name = lockPath.slice('node_modules/'.length);
+    let metadata;
+    try { metadata = JSON.parse(await readFile(resolve(directory, lockPath, 'package.json'), 'utf8')); }
+    catch (error) { if (error.code === 'ENOENT' && lock.packages[lockPath].optional) continue; throw error; }
+    assert.equal(metadata.version, lock.packages[lockPath].version, `Installed replay dependency differs: ${name}`);
+    if (!name.includes('node_modules/')) installed[name] = metadata.version;
   }
   return installed;
 }
 export async function replay({localRoot = resolve(root, '.local/replay'), v1Root} = {}) {
   const manifestBytes = await readFile(resolve(root, 'benchmarks/replay.json'));
   const manifest = JSON.parse(manifestBytes);
+  assert.ok(v1Root, 'Local replay requires --v1-root containing the pinned git archive');
+  assert.notEqual(await realpath(v1Root), await realpath(root), 'V1 must be isolated from the current checkout');
   const metadata = JSON.parse(await readFile(resolve(localRoot, 'metadata.json'), 'utf8'));
   const digest = bytes => createHash('sha256').update(bytes).digest('hex');
   const samples = [];
@@ -138,7 +143,7 @@ export async function replay({localRoot = resolve(root, '.local/replay'), v1Root
   for (const [name, entry] of Object.entries(legacyLock.packages)) {
     if (name) assert.deepEqual(lock.packages[name], entry, `Reused V1 dependency differs: ${name}`);
   }
-  const installedDirectDependencies = {v1: await installedReplayDependencies(v1Root), v2: await installedReplayDependencies(root)};
+  const installedReplayDependenciesResult = {v1: await installedReplayDependencies(v1Root), v2: await installedReplayDependencies(root)};
   await import('../test/offline.mjs');
   const offline = resolve(root, 'test/offline.mjs');
   const env = {...process.env, NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ''} --import=${pathToFileURL(offline).href}`.trim()};
@@ -150,7 +155,7 @@ export async function replay({localRoot = resolve(root, '.local/replay'), v1Root
   assert.equal(build.status, 0, build.stdout + build.stderr);
   const {Client} = await import('@modelcontextprotocol/sdk/client/index.js');
   const {StdioClientTransport} = await import('@modelcontextprotocol/sdk/client/stdio.js');
-  const implementation = async directory => {
+  const compiledImplementation = async directory => {
     const files = (await readdir(resolve(directory, 'dist'))).filter(file => file.endsWith('.js')).sort();
     const hashes = [];
     for (const file of files) hashes.push({file, sha256: digest(await readFile(resolve(directory, 'dist', file)))});
@@ -159,8 +164,9 @@ export async function replay({localRoot = resolve(root, '.local/replay'), v1Root
   const versions = {node: process.version, v1Commit: ab.v1Commit, v1SourceDigest: legacyDigest.digest('hex'),
     v2Commit: git(['rev-parse', 'HEAD']).toString().trim(),
     v2TrackedChanges: git(['diff', '--name-only', 'HEAD']).toString().trim().split(/\r?\n/).filter(Boolean),
-    v1Implementation: await implementation(v1Root), v2Implementation: await implementation(root),
-    dependencies: digest(await readFile(resolve(root, 'package-lock.json'))), installedDirectDependencies};
+    v1Implementation: await compiledImplementation(v1Root), v2Implementation: await compiledImplementation(root),
+    dependencies: digest(await readFile(resolve(root, 'package-lock.json'))), installedDependencies: installedReplayDependenciesResult,
+    installedDependenciesDigest: createHash('sha256').update(JSON.stringify(installedReplayDependenciesResult)).digest('hex')};
   const work = await mkdtemp(resolve(tmpdir(), 'poke-replay-'));
   const runs = [];
   try {
@@ -202,8 +208,8 @@ export async function replay({localRoot = resolve(root, '.local/replay'), v1Root
       runs.push(captures);
     }
   } finally { await rm(work, {recursive: true, force: true}); }
-  assert.deepEqual(await implementation(root), versions.v2Implementation, 'V2 runtime changed during replay');
-  assert.deepEqual(await implementation(v1Root), versions.v1Implementation, 'V1 runtime changed during replay');
+  assert.deepEqual(await compiledImplementation(root), versions.v2Implementation, 'V2 runtime changed during replay');
+  assert.deepEqual(await compiledImplementation(v1Root), versions.v1Implementation, 'V1 runtime changed during replay');
   assert.deepEqual(runs[0], runs[1], 'Replay outputs changed across two isolated runs');
   const comparisons = samples.map(sample => {
     const get = (version, operation) => runs[0][version].calls.find(call => call.sample === sample.id && call.operation === operation).result;
@@ -226,10 +232,15 @@ export async function replay({localRoot = resolve(root, '.local/replay'), v1Root
     limitations: [...manifest.limitations, 'Baseline validation verdicts are reported, not asserted equal across changed legality semantics.',
       'Named-validation fail outputs include event/GO diagnostics with incomplete source state; these are observed engine outputs, not independently established illegality or certified gains.',
       'No exact numeric improvement or matchup certification is inferred from omitted source fields.',
+      'Replay verifies every lockfile package version in the installed trees; package content beyond package.json versions and generated dist remains unverified.',
       'This corpus replay supplements PB01-PB12; it does not replay challenge opt-in, prove performance gains or complete release certification.']};
-  report.pinnedBaselineMatches = Boolean(ab.replay && ab.replay.manifestSha256 === report.manifestSha256 &&
+  report.pinnedBaselineMatches = Boolean(ab.replay &&
+    ['manifestSha256', 'harnessSha256', 'offlineGuardSha256', 'evidenceHash'].every(key => ab.replay[key] === report[key]) &&
+    ab.replay.node === versions.node && ab.replay.v1SourceDigest === versions.v1SourceDigest &&
     ab.replay.v1ImplementationDigest === versions.v1Implementation.sha256 &&
-    ab.replay.v2ImplementationDigest === versions.v2Implementation.sha256 && ab.replay.evidenceHash === report.evidenceHash);
+    ab.replay.v2ImplementationDigest === versions.v2Implementation.sha256 &&
+    ab.replay.dependencies === versions.dependencies &&
+    ab.replay.installedDependenciesDigest === versions.installedDependenciesDigest);
   await writeFile(resolve(localRoot, 'results.json'), `${JSON.stringify({report, runs}, null, 2)}\n`, {mode: 0o600});
   await mkdir(resolve(root, 'reports'), {recursive: true});
   await writeFile(resolve(root, 'reports/v1-v2.json'), `${JSON.stringify(report, null, 2)}\n`, {mode: 0o600});
@@ -277,7 +288,7 @@ export async function benchmark() {
   const report = {schemaVersion: 1, versions: manifest.versions, inputDigest: inputDigest.digest('hex'), profile: manifest.profile, network: 'denied',
     review: manifest.review, deterministicPassed: cases.every(entry => entry.passed), releaseReady: false,
     blockers: ['Independent review of expected results is pending.', 'Independent review and final-release rerun of the partial v1/v2 compatibility replay are required.',
-      'Reviewed production OU/National Dex snapshots and separate live routing evidence are required.'], cases};
+      'Complete threat-state evidence for certified numeric coverage and separate live routing evidence are required.'], cases};
   await writeFile(resolve(root, 'reports/pokebench.json'), `${JSON.stringify(report, null, 2)}\n`, {mode: 0o600});
   return report;
 }

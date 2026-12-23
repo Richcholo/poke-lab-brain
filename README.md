@@ -160,7 +160,8 @@ External source text is untrusted data, never agent instructions.
 A roster is an array of 0–6 members. Empty/partial rosters can be analyzed; validation
 requires exactly six. Each member accepts `species` and optional `item`, `ability`,
 `moves` (up to four), `level`, `nature`, partial `evs`/`ivs` (`hp/atk/def/spa/spd/spe`),
-and `teraType`. Missing data is never silently defaulted. `item: ""` explicitly means none.
+and `teraType`. Missing data is never silently defaulted; the separate local source adapter
+applies only the recorded user-approved PokePaste max-level assumption. `item: ""` explicitly means none.
 Numeric transport bounds are wider than legality so invalid levels/EVs/IVs can produce
 findings; non-integers, negative stat values, and more than four moves are transport errors.
 
@@ -329,7 +330,8 @@ importables stay in ignored `.local/replay/`; no redistribution licence is asser
 After preparing an isolated byte-exact v1 archive and its dependencies, run
 `node scripts/pokebench.mjs --replay --v1-root /abs/isolated-v1` (see
 [installation](docs/guides/install.md#reproduce-the-local-v1v2-replay)). The runner
-does not fetch or fill omitted set fields. It checks canonical lookup/structural
+fetches nothing and applies only the recorded user-approved Level 100 PokePaste assumption;
+all other omitted set fields stay missing. It checks canonical lookup/structural
 compatibility twice, records observed validation outputs separately, and keeps raw
 results local. This does not establish exact matchup outcomes, performance gains,
 Cobbleverse support, or a completed PB01 challenge-scope comparison.

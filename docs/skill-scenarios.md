@@ -69,10 +69,10 @@ derived for this builder. Historical examples do not establish present mechanics
 
 ## Isolated live routing
 
-**Target: 8/8 live cases. Current live result: unrun (0 executed); #23's live gate
-remains unresolved until a model and core configuration are explicitly pinned.**
-Fixture results and artifact discovery are not live routing evidence. This session
-must not be reused as a routing sample.
+**Target: 8/8 live cases. Current recorded live result: 6/8 at commit
+`905bc6fe507ab6c622d14b18e79f25616d1dbdff`; reviewed routing fixes are pending a fresh
+eight-session rerun. Fixture results and artifact discovery are not live routing
+evidence. No prior session may be reused as a routing sample.**
 
 The version-controlled [scenario manifest](../scripts/routing-scenarios.mjs) owns
 eight prompts and tool expectations. Run `node scripts/routing-scenarios.mjs r01`
