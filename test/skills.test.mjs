@@ -5,14 +5,11 @@ import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
+const building = ['philosophy', 'archetype', 'synergy-and-cores', 'set-optimization',
+  'threatlist-and-matchup-audit', 'gameplan-and-sequencing'];
 
 test('the research workflow routes to six independently discoverable building skills', async () => {
   const workflow = await readFile(join(root, 'skills/team-research/SKILL.md'), 'utf8');
-  const ledger = await readFile(join(root, 'docs/playlist-coverage.md'), 'utf8');
-  const building = ['philosophy', 'archetype', 'synergy-and-cores', 'set-optimization',
-    'threatlist-and-matchup-audit', 'gameplan-and-sequencing'];
-  const mapped = [...ledger.matchAll(/^\| \d+ \| .*?\.\.\/skills\/([\w-]+)\/SKILL\.md/gm)].map(match => match[1]);
-  assert.deepEqual(new Set(mapped), new Set(building));
   for (const name of building) {
     assert.ok(workflow.includes(`(../${name}/SKILL.md)`), `workflow routes to ${name}`);
     const skill = await readFile(join(root, 'skills', name, 'SKILL.md'), 'utf8');
@@ -25,6 +22,7 @@ test('each inventoried video reaches a substantive lesson review and a distilled
   const rows = ledger.split('\n').filter(line => /^\| \d+ \|/.test(line));
   assert.equal(rows.length, 45, 'approved inventory has 45 entries');
   const ids = new Set();
+  const mapped = new Set();
   for (const [index, row] of rows.entries()) {
     assert.equal(Number(row.split('|')[1].trim()), index + 1);
     const id = row.match(/watch\?v=([\w-]{11})/)?.[1];
@@ -44,8 +42,11 @@ test('each inventoried video reaches a substantive lesson review and a distilled
       assert.ok(seconds(start.split(':').map(Number)) < seconds(end.split(':').map(Number)), `ordered range for ${id}`);
       assert.ok(seconds(end.split(':').map(Number)) <= seconds(duration), `lesson within listed media duration for ${id}`);
     }
-    assert.match(row, /\.\.\/skills\/[\w-]+\/SKILL\.md/, `skill mapping for ${id}`);
+    const skill = row.match(/\.\.\/skills\/([\w-]+)\/SKILL\.md/)?.[1];
+    assert.ok(skill, `skill mapping for ${id}`);
+    mapped.add(skill);
   }
+  assert.deepEqual(mapped, new Set(building));
 });
 
 test('published skill and lesson references resolve without raw transcripts', async () => {
