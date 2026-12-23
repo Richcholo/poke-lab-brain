@@ -238,3 +238,27 @@ test('explicit challenge scope with unresolved approved rules needs context even
   assert.deepEqual(result.data.profiles.map(profile => profile.id), ['opponent']);
   assert.ok(result.data.legality.unresolved.some(item => item.code === 'CHALLENGE_UNRESOLVED'));
 });
+
+test('reviewed member profiles preserve distinct source identities and literal omitted set fields', async t => {
+  const records = ['sample-a-slot-1', 'sample-b-slot-1'].map((id, index) => {
+    const [record] = scenarioProfile({field: {}, threat: {species: 'Pikachu', moves: ['Thunderbolt'], evs: {spe: 252}}, move: 'Thunderbolt'});
+    return {...record, id, text: `Synthetic source member ${index + 1}; source-only gender is not activated.`,
+      source: {...record.source, snapshot: `synthetic-member-${index + 1}`}, data: {...record.data, id}};
+  });
+  const {client} = await workspace(t, records);
+  const result = await audit(client, {scope: {format: 'gen9ou'}});
+  const profile = result.data.profiles[0];
+  assert.deepEqual(profile.rows.map(row => row.threatId), ['sample-a-slot-1', 'sample-b-slot-1']);
+  assert.deepEqual(profile.bottlenecks.map(item => item.id), ['sample-a-slot-1', 'sample-b-slot-1']);
+  for (const [index, row] of profile.rows.entries()) {
+    assert.equal(row.verdict, 'unknown');
+    assert.deepEqual(row.evidence[0].provenance.record, records[index]);
+    const calculation = row.evidence.find(item => item.memberIndex === 0).evidence[0].calculation;
+    const inputs = calculation.data.calc_breakdown.inputs.attacker;
+    assert.equal(inputs.level, undefined);
+    assert.equal(inputs.ivs, undefined);
+    assert.equal(inputs.gender, 'N');
+    assert.deepEqual(inputs.evs, {spe: 252});
+    assert.ok(calculation.data.calc_breakdown.unresolved.includes('attacker.level: missing'));
+  }
+});

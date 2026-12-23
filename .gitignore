@@ -13,6 +13,7 @@ reports/
 *.db-*
 *.routing.jsonl
 /.local/routing/
+/.local/replay/
 
 # Private challenge profiles, proposals and atomic writes
 challenge.md

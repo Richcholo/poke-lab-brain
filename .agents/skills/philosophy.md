@@ -21,8 +21,11 @@ In a new metagame, label hypotheses and credit a comparable baseline with its so
 
 Use `search_teams` in the agreed format for an attributed baseline. Discover `ablate`
 for contribution diagnosis and `verify` for a proposed change through `poke_module` (`list`, `describe`, `call`) when
-available; its measured scope is not a battle win rate. Hand pace to
-[archetype](../../.agents/skills/archetype.md) and concrete gaps to
+available; its measured scope is not a battle win rate. Finish a construction or
+iteration request with the plan and test criterion; keep identified gaps as open
+questions. For a separate pace classification, hand off to
+[archetype](../../.agents/skills/archetype.md); for a dedicated matchup review or
+final-team approval, hand the gaps to
 [threatlist and matchup audit](../../.agents/skills/threatlist-and-matchup-audit.md).
 
 Source: Pinkacross, historical singles transcript reviews, lessons [3](../../docs/lessons/01-09.md), [11](../../docs/lessons/10-18.md), [25](../../docs/lessons/19-27.md), [30](../../docs/lessons/28-36.md), and [39](../../docs/lessons/37-45.md).

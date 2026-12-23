@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "localManifest": ".local/replay/default-profiles.json",
+  "sha256": "2c6416285fa1dddad67282e45e009658ba7ff1f01fc92e7d709cdbdf8eff4aac",
+  "bytes": 781892,
+  "indexSnapshot": "sha256:fc25236ae4a515151351fabc157c1096d8d6adc67d271900f3341be5618cda54",
+  "sourceMetadata": "benchmarks/replay.json",
+  "rights": "User-authorized local research; no redistribution licence established. Only provenance, counts and hashes are tracked; the derivative knowledge manifest and integration output remain local and ignored.",
+  "reviewBasis": "On 2026-12-24 the user explicitly approved these six concrete sample rosters, the evaluator's existing declared scenarios for #17, and Level 100 for pokepast.es members when level is omitted. This records user selection, scenario and normalization approval, not external numeric, legality or metagame-completeness review. Other omitted source fields stay missing.",
+  "generation": "Exact importables are adapted by scripts/pokebench.mjs adaptPokepaste: only omitted PokePaste levels become 100 with each assumption recorded in sourceAssumptions; explicit levels are preserved. Existing audit_team explicit-opponent full-detail scenario evidence supplies each member's scenarios. Standard profiles records retain sample-slot identity, paste URL and byte hash, creator, forum post and edit date, source-only metadata, and omission policy.",
+  "usageContext": {"month": "2026-11", "url": "https://www.smogon.com/stats/2026-11/chaos/", "role": "Latest available directory context only; no cutoff, weight, set fields or intent derived from aggregate usage."},
+  "records": 36,
+  "scenarios": 560,
+  "profiles": [
+    {"format": "gen9ou", "records": 18, "scenarios": 274},
+    {"format": "gen9nationaldex", "records": 18, "scenarios": 286}
+  ],
+  "samples": [
+    {"id": "ou-ho", "format": "gen9ou", "sourceSha256": "31b1c6d7a06d75abe078c59786f9d80f808340ff23bbc385d514e9b2afe4e272", "records": 6, "scenarios": 94},
+    {"id": "ou-bo", "format": "gen9ou", "sourceSha256": "4fb2757190a6f6b6b67304f7e9d8ae8fa884e9ebd5a8d6edc1e328e6ddb1dd6e", "records": 6, "scenarios": 106},
+    {"id": "ou-balance", "format": "gen9ou", "sourceSha256": "404e86024b1deff88c21fe38424b4d0e45816d83e0408542114a4d4821a6c1f5", "records": 6, "scenarios": 74},
+    {"id": "nd-ho", "format": "gen9nationaldex", "sourceSha256": "8236de230c27a904646fdafa1d96ac8fdb543d4a2551251119de464a9fd4ba18", "records": 6, "scenarios": 97},
+    {"id": "nd-bo", "format": "gen9nationaldex", "sourceSha256": "dd669e89fc461368285e95abbaf69f12d8873549c3a165a9bf81cf748e274949", "records": 6, "scenarios": 99},
+    {"id": "nd-balance", "format": "gen9nationaldex", "sourceSha256": "072699eaf23685e8547d6f8d1f12e379c75180ab17c4af081a3536699debc3c5", "records": 6, "scenarios": 90}
+  ],
+  "limitations": [
+    "All 36 imported members omit level and receive the user-approved Level 100 assumption, recorded per member; explicit levels are preserved. All 560 checked scenario verdicts remain unknown because other source fields (for example EV/IV entries, item or nature) are missing; no other omitted source value is inferred.",
+    "Explicit offline knowledge build required; a missing index remains unavailable. No packaged runtime fallback or automatic live fetch is introduced.",
+    "The six-member unscoped full-detail audit exceeds the existing 2 MB response limit. Unscoped summary and each selected-format full matrix pass; the runtime limit is unchanged."
+  ]
+}

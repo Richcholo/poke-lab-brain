@@ -5,7 +5,83 @@ import {copyFile, mkdir, mkdtemp, readFile, readdir, rm, writeFile} from 'node:f
 import {createHash} from 'node:crypto';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {normalizedResults, normalizeEvidence} from '../scripts/pokebench.mjs';
+import {normalizedResults, normalizeEvidence, parseImportable, adaptPokepaste, replay, replayManifestHash, installedReplayDependencies} from '../scripts/pokebench.mjs';
+
+test('approved PokePaste adaptation defaults only omitted levels and records each assumption', () => {
+  const input = 'Mew\nEVs: 4 Def\n- Tackle\n\nPikachu (F)\nLevel: 50\nIVs: 0 Atk\n- Thunderbolt';
+  const adapted = adaptPokepaste('https://pokepast.es/db72851a1da24048', input);
+  assert.deepEqual(adapted.roster, [
+    {species: 'Mew', evs: {def: 4}, moves: ['Tackle'], level: 100},
+    {species: 'Pikachu', level: 50, ivs: {atk: 0}, moves: ['Thunderbolt']},
+  ]);
+  assert.deepEqual(adapted.assumptions, [{memberIndex: 0, field: 'level', value: 100, basis: 'user-approved-pokepaste-max-level'}]);
+  assert.deepEqual(adapted.sourceOnly, [{memberIndex: 1, field: 'gender', value: 'F'}]);
+  assert.equal(parseImportable(input).roster[0].level, undefined);
+  for (const url of ['https://example.org/team', 'http://pokepast.es/db72851a1da24048',
+    'https://pokepast.es.evil.test/db72851a1da24048', 'https://pokepast.es/db72851a1da24048?override=1']) {
+    assert.throws(() => adaptPokepaste(url, input), /PokePaste URL/);
+  }
+});
+
+test('replay manifest identity ignores checkout line endings but retains changed source pins', () => {
+  const lf = '{\n  "samples": [{"sha256": "original"}]\n}\n';
+  assert.equal(replayManifestHash(lf), replayManifestHash(lf.replaceAll('\n', '\r\n')));
+  assert.notEqual(replayManifestHash(lf), replayManifestHash(lf.replace('original', 'changed')));
+});
+
+test('replay checks installed direct package versions rather than trusting their lockfile pins', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'pokebench-dependencies-'));
+  t.after(() => rm(root, {recursive: true, force: true}));
+  const directory = join(root, 'node_modules', 'fixture');
+  await mkdir(directory, {recursive: true});
+  await writeFile(join(root, 'package-lock.json'), JSON.stringify({packages: {
+    '': {dependencies: {fixture: '1.0.0'}}, 'node_modules/fixture': {version: '1.0.0'},
+  }}));
+  await writeFile(join(directory, 'package.json'), JSON.stringify({name: 'fixture', version: '2.0.0'}));
+  await assert.rejects(installedReplayDependencies(root), /Installed replay dependency differs: fixture/);
+  await writeFile(join(directory, 'package.json'), JSON.stringify({name: 'fixture', version: '1.0.0'}));
+  assert.deepEqual(await installedReplayDependencies(root), {fixture: '1.0.0'});
+});
+
+test('replay imports preserve omitted fields and distinguish source-only gender from the roster contract', () => {
+  assert.deepEqual(parseImportable('Pikachu (F) @ Light Ball\nAbility: Static\nEVs: 4 Def / 252 SpA\nIVs: 0 Atk\nTimid Nature\n- Thunderbolt\n'),
+    {roster: [{species: 'Pikachu', item: 'Light Ball', ability: 'Static', evs: {def: 4, spa: 252}, ivs: {atk: 0}, nature: 'Timid', moves: ['Thunderbolt']}],
+      sourceOnly: [{memberIndex: 0, field: 'gender', value: 'F'}]});
+  assert.deepEqual(parseImportable('Mew\nLevel: 50\nTera Type: Water\n- Tackle').roster,
+    [{species: 'Mew', level: 50, teraType: 'Water', moves: ['Tackle']}]);
+  for (const input of ['Mew\nEVs: 4 Hat', 'Mew\nEVs: 4 HP / 8 HP', 'Mew\nLevel: 50\nLevel: 100',
+    'Mew\nShiny: Yes', 'Nickname (Mew)\n- Tackle', '', 'Mew\n- A\n- B\n- C\n- D\n- E']) {
+    assert.throws(() => parseImportable(input), /importable/i, input);
+  }
+});
+
+test('replay CLI rejects unknown arguments and missing local evidence without producing a baseline', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'pokebench-missing-'));
+  t.after(() => rm(root, {recursive: true, force: true}));
+  await assert.rejects(replay({localRoot: root}), /ENOENT|local|manifest/i);
+  const child = spawnSync(process.execPath, ['scripts/pokebench.mjs', '--replay', '--unexpected'], {encoding: 'utf8'});
+  assert.equal(child.status, 1, child.stderr);
+  assert.match(child.stderr, /Usage:/);
+});
+
+test('replay manifest pins six attributed local importables without defaulting creation dates', async () => {
+  const manifest = JSON.parse(await readFile(new URL('../benchmarks/replay.json', import.meta.url), 'utf8'));
+  assert.deepEqual(manifest.samples.map(sample => sample.id), ['ou-ho', 'ou-bo', 'ou-balance', 'nd-ho', 'nd-bo', 'nd-balance']);
+  for (const format of ['gen9ou', 'gen9nationaldex']) {
+    assert.equal(manifest.samples.filter(sample => sample.format === format).length, 3);
+    const source = manifest.sources.find(source => source.format === format);
+    assert.ok(source.postAuthor && source.postedAt && source.editedAt);
+    assert.match(source.savedHtmlSha256, /^[a-f0-9]{64}$/);
+  }
+  for (const sample of manifest.samples) {
+    assert.match(sample.sha256, /^[a-f0-9]{64}$/);
+    assert.match(sample.localFile, /^imports\/[a-z0-9-]+\.txt$/);
+    assert.match(sample.pasteUrl, /^https:\/\/pokepast\.es\/[a-f0-9]{16}$/);
+    assert.ok(sample.creator && sample.creatorUrl && sample.sectionLabel && sample.creditLine && sample.retrievedAt);
+    assert.equal(sample.teamCreatedAt, null);
+    assert.equal(Object.hasOwn(sample, 'roster'), false);
+  }
+});
 
 test('calculation references retain PB04–PB06 derivations and all nine pinned source files', async () => {
   const reference = JSON.parse(await readFile(new URL('../benchmarks/calculation-reference.json', import.meta.url), 'utf8'));

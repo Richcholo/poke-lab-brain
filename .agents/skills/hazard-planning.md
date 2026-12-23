@@ -36,10 +36,11 @@ their supported scope. Missing mechanics or opponent state stays unresolved.
 Use registered `damage` and `speed` checks for supported chip and turn-order claims;
 hand exact allocations to [stat benchmarks](../../.agents/skills/stat-benchmarks.md).
 Use registered `what_if` comparisons when available to isolate a changed setter,
-remover or item; keep changes hypothetical until approved. Run `validate_team` and
-`audit_team` on a revised roster with the agreed scope, adding `scope.opponent` only when supplied. Structural
-chart evidence alone proves neither safe entries nor hazard denial; use the actual
-analysis scope reported by the tool.
+remover or item; keep changes hypothetical until approved. For a supplied six, use
+`validate_team` and `audit_team` with the agreed scope to ground setter/remover
+assignments; repeat for a revised roster. Add `scope.opponent` only when supplied.
+Structural chart evidence alone proves neither safe entries nor hazard denial;
+use the actual analysis scope reported by the tool.
 
 Return **beneficiary → setup window → preservation/rebuild → own-side budget →
 failure and fallback**, with evidence references or explicit unknowns. Hand partner

@@ -281,6 +281,18 @@ controlled fixtures in `test/fixtures/knowledge/` for the accepted manifest shap
 valid database; the running server opens it read-only. Import only data you may use and
 redistribute. Generated indexes, state, reports, archives and local config are ignored.
 
+The approved local OU/National Dex sample profiles are pinned in
+[profile metadata](benchmarks/default-profiles.json). With this checkout as the workspace,
+install the authorized local manifest using
+`node dist/knowledge.js --input .local/replay/default-profiles.json`.
+For another workspace, copy the manifest inside it and set `POKE_LAB_ROOT` accordingly.
+This explicitly replaces that workspace's knowledge index; preserve any existing source
+records before rebuilding. The user approved Level 100 only where a pokepast.es member
+omits level; those 36 assumptions are recorded separately, while other omitted fields stay
+missing. All 560 scenario verdicts remain unknown. Use summary detail for both formats or
+select one format for a full matrix within the 2 MB response cap. No other defaults are
+inferred and no live refresh occurs.
+
 Requests have a five-second total timeout and 8 MB decompressed-response cap. Only fixed
 allowlisted source paths are constructed; pkmn's one verified exact mirror redirect is
 permitted, other redirects refused. Tool output is capped at 2 MB; narrow the query if exceeded.
@@ -303,7 +315,7 @@ network connections blocked and writes normalized local results to ignored
 the command. Expected-result review and release readiness are reported separately;
 a green regression run alone is not a reviewed release or a measured v1/v2 gain.
 The [pinned A/B record](benchmarks/v1-v2.json) distinguishes unsupported v1 features
-from the unrecorded replay; the [case manifest](benchmarks/pokebench.json) names the
+from the limited six-team compatibility replay; the [case manifest](benchmarks/pokebench.json) names the
 versioned inputs and independent reference basis for each selector.
 The [calculation reference](benchmarks/calculation-reference.json) works PB04–PB06
 from separately implemented, checksummed simulator source; it is not reviewer sign-off
@@ -311,7 +323,19 @@ or an independent mechanics dataset. All benchmark records contribute to the inp
 Live skill routing is a separate model/configuration-dependent eight-of-eight target;
 see [routing scenarios](docs/skill-scenarios.md). Publish no raw traces.
 
-Known release blockers: reviewed production OU/National Dex samples, independent
-benchmark expected-result review, a pinned v1 A/B run, and recorded isolated live routing.
+The [replay manifest](benchmarks/replay.json) pins three source-labelled styles per
+format with creator credit, post/edit dates and exact importable byte hashes. Raw
+importables stay in ignored `.local/replay/`; no redistribution licence is asserted.
+After preparing an isolated byte-exact v1 archive and its dependencies, run
+`node scripts/pokebench.mjs --replay --v1-root /abs/isolated-v1` (see
+[installation](docs/guides/install.md#reproduce-the-local-v1v2-replay)). The runner
+does not fetch or fill omitted set fields. It checks canonical lookup/structural
+compatibility twice, records observed validation outputs separately, and keeps raw
+results local. This does not establish exact matchup outcomes, performance gains,
+Cobbleverse support, or a completed PB01 challenge-scope comparison.
+
+Known release blockers: complete threat-state evidence for certified numeric coverage,
+independent benchmark expected-result review, review of the partial v1/v2 replay,
+and the eight-of-eight live routing target.
 Doubles, UI/hosting, full battle simulation, measured win rates, unrestricted team
 generation, and RCT/bot behavior remain out of scope. Local ZIPs stay private/untracked.
