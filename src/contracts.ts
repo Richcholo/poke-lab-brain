@@ -27,7 +27,7 @@ export const member = z.strictObject({
 export const roster = z.array(member).max(6);
 export type Member = z.infer<typeof member>;
 export type Source = {url: string; retrievedAt: string; snapshot: string; generation?: number; format?: string};
-export function result(data: object, sources: Source[], limitations: string[] = [], status = 'ok') {
+export function result<T extends object>(data: T, sources: Source[], limitations: string[] = [], status = 'ok') {
   return {status, data, sources, limitations};
 }
 export const baselineLimitations = [

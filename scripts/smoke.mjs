@@ -5,9 +5,9 @@ const client = new Client({name: 'live-smoke', version: '1'});
 try {
   await client.connect(new StdioClientTransport({command: process.execPath, args: ['dist/server.js'], env: process.env, stderr: 'inherit'}));
   for (const [name, args] of [
-    ['lookup_pokemon', {query: 'Rotom-Wash', limit: 1}],
-    ['search_sets', {species: 'Garchomp', format: 'gen9nationaldex', limit: 1}],
-    ['get_usage', {format: 'gen9nationaldex', limit: 1}],
+    ['search_knowledge', {kind: 'pokemon', query: 'Rotom-Wash', limit: 1}],
+    ['search_knowledge', {kind: 'sets', species: 'Garchomp', format: 'gen9nationaldex', limit: 1}],
+    ['search_knowledge', {kind: 'usage', format: 'gen9nationaldex', limit: 1}],
     ['search_teams', {query: 'Zamazenta', format: 'gen9nationaldex', limit: 1}],
   ]) {
     const response = await client.callTool({name, arguments: args});

@@ -5,9 +5,9 @@ description: Pilot a finished team in human 6v6 singles. Use for lead selection,
 
 # Gameplan and sequencing
 
-Keep the six and their sets fixed. Use `get_ruleset` and `validate_team` (`roster`);
-flag failures and unresolved checks. With both rosters, use `evaluate_matchup`
-(`player`, `opponent`); otherwise use `check_type_coverage` (`roster`) and label
+Keep the six and their sets fixed. Use `search_knowledge` (`kind: "ruleset"`) and `validate_team` (`roster`);
+flag failures and unresolved checks. With both rosters, use `audit_team`
+(`roster`, `opponent`); otherwise supply only `roster` and label
 opposing openings as scenarios. Type charts and fixed move types cannot establish
 damage, turn order, safe switches, or wins. Separate reveals from reads.
 

@@ -5,9 +5,9 @@ description: Build or repair human 6v6 singles cores, pivot chains, type overlap
 
 # Synergy and cores
 
-Read `get_ruleset`. Start with the win condition and how many entries it needs. Use
+Read `search_knowledge` with `kind: "ruleset"`. Start with the win condition and how many entries it needs. Use
 [archetype](../archetype/SKILL.md) if the pace is unclear. Check
-forms with `lookup_pokemon` and find candidate sets with `search_sets` in the stated source
+forms with `search_knowledge` (`kind: "pokemon"`) and find candidate sets with `kind: "sets"` in the stated source
 format. Keep historical examples distinct from current opponents and rules.
 
 ## Build from a pair
@@ -70,7 +70,7 @@ health and turns. Flag mutually exclusive jobs. If slot six cannot cover the gap
 reopen the earlier pair. Summarize the win condition, speed control and hazard plan,
 including compensation for omissions and any unverified interactions.
 
-Run `validate_team` and `check_type_coverage` on the revised six. Use `evaluate_matchup`
+Run `validate_team` and `audit_team` with the revised `roster`. Add `opponent` to `audit_team`
 when an opposing roster is known. Keep unknown checks explicit; chart results cannot
 prove safe entries or denial. Use [set optimization](../set-optimization/SKILL.md)
 for exact sets and benchmarks.

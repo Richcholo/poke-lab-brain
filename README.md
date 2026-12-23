@@ -3,8 +3,9 @@
 Local stdio MCP tools for evidence-grounded competitive 6v6 singles team building.
 An agent assembles the team; this is not an optimizer, simulator, or winning-team guarantee.
 
-**V1 is complete:** eight read-only tools, two workflow skills and six team-building
-skills. See [verification results and limits](docs/delivery.md).
+**V2 migration:** six core tools now preserve v1 research and structural checks.
+Calculators, indexed knowledge, realistic audits, and persistent slots are not implemented yet.
+The [v1 verification record](docs/delivery.md) remains unchanged.
 
 ## Quick start
 
@@ -44,7 +45,8 @@ local stdio; there is no HTTP listener or authentication setup.
 - [Load the skills](docs/guides/skills.md): explicit-path use, cross-tool `.agents`
   layout for automatic discovery, and client skill folders.
 
-After connecting, `lookup_pokemon` with `{"query":"Pikachu"}` is a fast first check.
+After connecting, `status` with `{}` reports available capabilities. For a local lookup,
+use `search_knowledge` with `{"kind":"pokemon","query":"Pikachu"}`.
 `challenge.md` is selected from `POKE_LAB_ROOT`; without the variable, the server uses
 its working directory. Stdout carries MCP only; diagnostics use stderr. Network
 research needs outbound HTTPS. If your network needs a proxy or custom trusted CA,
@@ -76,20 +78,39 @@ The skills work without local media or transcription tools.
 
 ## Tools
 
+`POKE_LAB_TOOL_PROFILE` selects `core` (default) or `full`; other values fail startup.
+The default advertises exactly the six tools below. Full adds registered canonical module
+tools directly for debugging, using the same registry and validation as the gateway.
+There are no module tools yet, so both profiles currently advertise the same six tools.
+Legacy v1 names are not registered, even through the gateway.
+
 All inputs reject unknown properties. Names are at most 100 characters; queries 200.
 `limit` is 1–20 (default 10). Format IDs must be lowercase `gen` + generation 1–9 +
 alphanumeric format identifier. Source format is context, never a rules-enforcement switch.
 
 | Tool | Input | Output |
 | --- | --- | --- |
-| `lookup_pokemon` | `query`, optional `limit` | Canonical matches/forms, types, stats, abilities, historical learnset source markers |
-| `search_sets` | `species`, optional `format`, `query`, `limit` | Attributed named source templates, fixed fields and separate alternatives |
-| `get_usage` | `format`, optional `month` (`YYYY-MM`), `rating` (0–3000 integer), `limit` | Effective month/rating, up to 20 ranked rows (usage percentage and raw count), total available rows |
-| `search_teams` | `query`, optional `format`, `limit` | Source-linked references and six-member structured source rosters where available |
-| `get_ruleset` | `{}` | Baseline, active profile, preferences, unresolved and unsupported rules |
+| `status` | `{}` | Installed server/mechanics versions and snapshots, tool/rules profiles, engine/index availability, challenge state, slot support |
+| `search_knowledge` | A research `kind` and its fields (below) | Local mechanics, attributed sets/usage, or challenge rules; not an indexed search yet |
 | `validate_team` | `roster` | `data.status`: `pass`, `fail`, or `unknown`; errors/warnings/unresolved findings and per-check outcomes |
-| `check_type_coverage` | `roster` | Base defensive chart multipliers, fixed damaging-move types, conditional/missing information |
-| `evaluate_matchup` | `player`, `opponent` rosters | Bidirectional structural type-chart pressures/immunities, not battle outcomes |
+| `audit_team` | `roster`, optional `opponent` | `data.analysis`: `structural_coverage` without opponent, `structural_matchup` with opponent; type-chart evidence only, not realistic threat verdicts |
+| `search_teams` | `query`, optional `format`, `limit` | Source-linked references and six-member structured source rosters where available |
+| `poke_module` | `action`: `list`, `describe`, or `call` (below) | Registered tool summaries, one schema, or the exact target result |
+
+`search_knowledge` accepts exactly one of these shapes:
+
+- `kind: "pokemon"`: required `query`, optional `limit`; canonical matches/forms, types, stats, abilities, historical learnset markers.
+- `kind: "sets"`: required `species`, optional source `format`, `query`, `limit`; attributed templates with fixed fields and separate alternatives.
+- `kind: "usage"`: required `format`, optional `month` (`YYYY-MM`), `rating` (0–3000 integer), `limit`; effective period/rating, ranked rows, total available rows.
+- `kind: "ruleset"`: no other fields; baseline, active challenge, preferences, unresolved and unsupported rules.
+
+Gateway calls use `{"action":"list"}` for names/descriptions only,
+`{"action":"describe","name":"audit_team"}` for one schema, then
+`{"action":"call","name":"audit_team","args":{"roster":[]}}`.
+`args` defaults to `{}`. Only registered tools may be described or called; gateway
+self-access and legacy names are errors. Target validation and the 2 MB response cap
+apply equally to direct and gateway calls. Calculators and sandbox operations remain
+unregistered until implemented.
 
 Absent source `format` for sets/teams returns `needs_context`; it does not default to OU.
 Usage defaults to the previous **UTC calendar month**, rating 0, without substituting a

@@ -1,6 +1,9 @@
 import {Client} from '@modelcontextprotocol/sdk/client/index.js';
 import {StdioClientTransport} from '@modelcontextprotocol/sdk/client/stdio.js';
 import {createServer} from 'node:http';
+import {mkdtemp, rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
 
 export async function fixture(t, responder) {
   const server = createServer((req, res) => responder(decodeURIComponent(req.url.slice(1)), res));
@@ -9,11 +12,18 @@ export async function fixture(t, responder) {
   return `http://127.0.0.1:${server.address().port}`;
 }
 
-export async function connect(t, {root, upstream} = {}) {
+export async function connect(t, {root, upstream, profile} = {}) {
+  if (!root) {
+    root = await mkdtemp(join(tmpdir(), 'poke-client-'));
+    t.after(() => rm(root, {recursive: true, force: true}));
+  }
+  const env = {...process.env, POKE_LAB_ROOT: root, ...(upstream ? {TEST_UPSTREAM: upstream} : {})};
+  delete env.POKE_LAB_TOOL_PROFILE;
+  if (profile !== undefined) env.POKE_LAB_TOOL_PROFILE = profile;
   const transport = new StdioClientTransport({
     command: process.execPath,
     args: [...(upstream ? ['--import', './test/upstream.mjs'] : []), 'dist/server.js'],
-    env: {...process.env, ...(root ? {POKE_LAB_ROOT: root} : {}), ...(upstream ? {TEST_UPSTREAM: upstream} : {})},
+    env,
     stderr: 'pipe',
   });
   let diagnostics = '';

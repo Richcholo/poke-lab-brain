@@ -42,7 +42,7 @@ MCP argument; do not add quotes inside the argument string.
 Create or choose an existing folder for team building, for example `my-team`. This
 folder is the server's `POKE_LAB_ROOT`:
 
-- It selects `challenge.md` for `get_ruleset`, `validate_team`, and the type tools.
+- It selects `challenge.md` for ruleset research, `status`, and `validate_team`.
 - Without `POKE_LAB_ROOT`, the server uses the client process's working directory,
   which is often the client's install folder. Set the variable explicitly.
 - The folder may be empty. An invalid or malformed `challenge.md` is reported as
@@ -84,7 +84,8 @@ Both are deterministic and need no live network. `npm run smoke` additionally ch
 live sources over HTTPS; run it only when you have network access.
 
 The first real MCP check happens after connecting your client: see
-[connect a client](connect.md) and ask for `lookup_pokemon` with `{"query":"Pikachu"}`.
+[connect a client](connect.md) and ask for `search_knowledge` with
+`{"kind":"pokemon","query":"Pikachu"}`.
 
 ## Upgrade
 

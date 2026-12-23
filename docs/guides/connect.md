@@ -391,17 +391,21 @@ the agent at the Markdown files, as described in [load the skills](skills.md).
 
 ## First tool call and troubleshooting
 
-After connecting, the client's MCP/tool list should show eight tools. Invoke
-`lookup_pokemon` with:
+After connecting, the client's MCP/tool list should show the six
+[core tools](../../README.md#tools). Call `status` with `{}` for capabilities, then
+invoke `search_knowledge` with:
 
 ```json
-{"query": "Pikachu"}
+{"kind": "pokemon", "query": "Pikachu"}
 ```
 
-It reads the pinned local dex and does not need the network. Next call `get_ruleset`
-with `{}` to confirm the active challenge/profile. Then try a research tool such as
-`get_usage` or follow [team research](../../skills/team-research/SKILL.md), which
-exercises live HTTPS.
+It reads the pinned local dex and does not need the network. Next call
+`search_knowledge` with `{"kind":"ruleset"}` to inspect the active challenge/profile.
+For live usage research, use `{"kind":"usage","format":"gen9ou"}`, or follow
+[team research](../../skills/team-research/SKILL.md).
+Set `POKE_LAB_TOOL_PROFILE` in the server environment to `core` (default) or `full`;
+both currently expose the same six tools because deeper engines are not implemented yet.
+Use `poke_module` to list, describe, and call registered tools; old tool names are errors.
 
 Common problems:
 

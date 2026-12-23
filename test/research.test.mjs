@@ -10,14 +10,14 @@ test('sets preserve format and slash alternatives; upstream failure uses explici
     res.end(JSON.stringify({Pikachu: {Example: {moves: ['Thunderbolt', ['Surf', 'Protect']], item: ['Light Ball', 'Leftovers']}}}));
   });
   const client = await connect(t, {upstream});
-  assert.equal((await call(client, 'search_sets', {species: 'Pikachu'})).status, 'needs_context');
-  const data = await call(client, 'search_sets', {species: 'Pikachu', format: 'gen9nationaldex'});
+  assert.equal((await call(client, 'search_knowledge', {kind: 'sets', species: 'Pikachu'})).status, 'needs_context');
+  const data = await call(client, 'search_knowledge', {kind: 'sets', species: 'Pikachu', format: 'gen9nationaldex'});
   assert.equal(data.data.sets[0].fixed.moves[0], 'Thunderbolt');
   assert.deepEqual(data.data.sets[0].alternatives['moves.1'], ['Surf', 'Protect']);
   assert.deepEqual(data.data.sets[0].alternatives.item, ['Light Ball', 'Leftovers']);
   assert.equal(data.sources[0].format, 'gen9nationaldex');
   fail = true;
-  const fallback = await call(client, 'search_sets', {species: 'Pikachu', format: 'gen9nationaldex'});
+  const fallback = await call(client, 'search_knowledge', {kind: 'sets', species: 'Pikachu', format: 'gen9nationaldex'});
   assert.equal(fallback.status, 'cached_fallback');
   assert.equal(fallback.sources[0].snapshot, data.sources[0].snapshot);
   assert.equal(fallback.sources[0].retrievedAt, data.sources[0].retrievedAt);
@@ -33,15 +33,15 @@ test('retrieval distinguishes empty, missing, malformed, oversized, redirect, an
     res.end(mode === 'empty' ? '{}' : '{"Pikachu":{"Bad":{"moves":"not an array"}}}');
   });
   const client = await connect(t, {upstream});
-  assert.equal((await call(client, 'search_sets', {species: 'Pikachu', format: 'gen9ou'})).status, 'empty');
+  assert.equal((await call(client, 'search_knowledge', {kind: 'sets', species: 'Pikachu', format: 'gen9ou'})).status, 'empty');
   let index = 1;
   for (mode of ['missing', 'malformed', 'oversized', 'redirect', 'timeout']) {
-    const response = await call(client, 'search_sets', {species: 'Pikachu', format: `gen9test${index++}`});
+    const response = await call(client, 'search_knowledge', {kind: 'sets', species: 'Pikachu', format: `gen9test${index++}`});
     assert.equal(response.status, 'unavailable', mode);
     assert.deepEqual(response.sources, []);
     assert.ok(response.limitations.length > 0);
   }
-  assert.equal((await client.callTool({name: 'search_sets', arguments: {species: 'Pikachu', format: '../evil'}})).isError, true);
+  assert.equal((await client.callTool({name: 'search_knowledge', arguments: {kind: 'sets', species: 'Pikachu', format: '../evil'}})).isError, true);
 });
 
 test('sample teams preserve source fields that affect play and distinguish complete rosters from references', async t => {
@@ -88,7 +88,7 @@ test('canonical pkmn endpoint follows only its exact verified GitHub Pages mirro
     } else res.end(JSON.stringify({Pikachu: {Example: {moves: ['Thunderbolt']}}}));
   });
   const client = await connect(t, {upstream});
-  const response = await call(client, 'search_sets', {species: 'Pikachu', format: 'gen9ou'});
+  const response = await call(client, 'search_knowledge', {kind: 'sets', species: 'Pikachu', format: 'gen9ou'});
   assert.equal(response.status, 'ok');
   assert.equal(response.sources[0].url, 'https://data.pkmn.cc/sets/gen9ou.json');
   assert.deepEqual(visited, ['https://data.pkmn.cc/sets/gen9ou.json', 'https://pkmn.github.io/smogon/data/sets/gen9ou.json']);
@@ -108,8 +108,8 @@ test('usage rejects incomplete/corrupted positive-battle tables, while complete 
   ];
   for (const [index, text] of broken.entries()) {
     body = text;
-    assert.equal((await call(client, 'get_usage', {format: `gen9bad${index}`, month: '2026-11'})).status, 'unavailable');
+    assert.equal((await call(client, 'search_knowledge', {kind: 'usage', format: `gen9bad${index}`, month: '2026-11'})).status, 'unavailable');
   }
   body = `Total battles: 0\n${header}\n${border}`;
-  assert.equal((await call(client, 'get_usage', {format: 'gen9empty', month: '2026-11'})).status, 'empty');
+  assert.equal((await call(client, 'search_knowledge', {kind: 'usage', format: 'gen9empty', month: '2026-11'})).status, 'empty');
 });

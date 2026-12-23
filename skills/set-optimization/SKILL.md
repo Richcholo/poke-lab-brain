@@ -7,15 +7,15 @@ description: Build or revise a human 6v6 singles set, including EVs, IVs, nature
 
 ## Define the job
 
-Read `get_ruleset` for active restrictions, preferences and unresolved mechanics.
+Read `search_knowledge` with `kind: "ruleset"` for active restrictions, preferences and unresolved mechanics.
 Identify the win condition, pace, partners and opposing sets that matter. State how the
 member fits the speed control and hazard plan, how often it must enter, and what it
 must accomplish on those turns.
 
-Check form, base stats, abilities and learnset evidence with `lookup_pokemon`. For a
-baseline, obtain an explicit source format before `search_sets`. Keep slash options
+Check form, base stats, abilities and learnset evidence with `search_knowledge` (`kind: "pokemon"`). For a
+baseline, obtain an explicit source format before `search_knowledge` (`kind: "sets"`). Keep slash options
 separate, retain source URL, format, retrieval time, snapshot and fallback warnings.
-`get_usage` can contextualize species frequency by format, month and rating; it does
+`search_knowledge` (`kind: "usage"`) can contextualize species frequency by format, month and rating; it does
 not establish an opponent's spread. Treat historical sets as hypotheses.
 
 ## Choose one playable set
@@ -65,8 +65,8 @@ missing, keep a supported baseline and specify the test. Never invent precise sp
 Return one concrete set with known fields, its job, benchmark results and tradeoffs.
 Run `validate_team` on the full six. Resolve `fail` findings and surface `unknown`
 checks; partial EV/IV maps stay unresolved. A limited `pass` establishes neither
-official legality nor mechanic compatibility. `check_type_coverage` and
-`evaluate_matchup` (two supplied rosters) show structural chart relationships only.
+official legality nor mechanic compatibility. `audit_team` with `roster` and optional
+supplied `opponent` shows structural chart relationships only.
 For [battle sequencing](../gameplan-and-sequencing/SKILL.md), pass entry conditions,
 required chip and activation timing.
 

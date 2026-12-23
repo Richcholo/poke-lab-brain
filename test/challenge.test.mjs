@@ -18,22 +18,22 @@ export async function workspace(t) {
   return root;
 }
 
-test('challenge save requires explicit approval and get_ruleset separates preferences from bans', async t => {
+test('challenge save requires explicit approval and ruleset research separates preferences from bans', async t => {
   const root = await workspace(t);
   const client = await connect(t, {root});
-  assert.equal((await call(client, 'get_ruleset')).data.active, false);
+  assert.equal((await call(client, 'search_knowledge', {kind: 'ruleset'})).data.active, false);
   const save = args => spawnSync(process.execPath, ['dist/challenge.js', ...args], {
     env: {...process.env, POKE_LAB_ROOT: root}, input: markdown(profile), encoding: 'utf8',
   });
   assert.notEqual(save([]).status, 0);
   await assert.rejects(readFile(join(root, 'challenge.md')));
   assert.equal(save(['--approve']).status, 0);
-  const rules = await call(client, 'get_ruleset');
+  const rules = await call(client, 'search_knowledge', {kind: 'ruleset'});
   assert.deepEqual(rules.data.profile.preferences, ['Prefer Pikachu']);
   assert.deepEqual(rules.data.profile.bans.species, ['Pikachu']);
   assert.deepEqual(rules.data.profile.gimmicks, []);
   await writeFile(join(root, 'challenge.md'), 'not frontmatter');
-  assert.equal((await call(client, 'get_ruleset')).status, 'unknown');
+  assert.equal((await call(client, 'search_knowledge', {kind: 'ruleset'})).status, 'unknown');
 });
 
 test('challenge writes stay at the fixed root and invalid proposals preserve the approved document', async t => {
@@ -52,7 +52,7 @@ test('challenge writes stay at the fixed root and invalid proposals preserve the
   delete ambiguous.gimmicks;
   ambiguous.bans = {...profile.bans, species: ['legendary']};
   await writeFile(join(root, 'challenge.md'), markdown(ambiguous));
-  const rules = await call(client, 'get_ruleset');
+  const rules = await call(client, 'search_knowledge', {kind: 'ruleset'});
   assert.equal(rules.status, 'unknown');
   assert.ok(rules.data.profile.unresolved.some(rule => rule.includes('legendary')));
   assert.ok(rules.data.profile.unresolved.some(rule => rule.includes('gimmicks')));

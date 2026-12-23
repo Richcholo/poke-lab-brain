@@ -25,16 +25,18 @@ test('agent completes research, approved challenge, validation, and structural c
   });
   const client = await connect(t, {root, upstream});
   const {tools} = await client.listTools();
-  assert.equal(tools.length, 8);
+  assert.equal(tools.length, 6);
   for (const tool of tools) {
-    assert.equal(tool.inputSchema.additionalProperties, false, tool.name);
+    for (const branch of tool.inputSchema.anyOf ?? tool.inputSchema.oneOf ?? [tool.inputSchema]) {
+      assert.equal(branch.additionalProperties, false, tool.name);
+    }
     assert.equal((await client.callTool({name: tool.name, arguments: {unexpected: true}})).isError, true);
   }
-  const lookup = await call(client, 'lookup_pokemon', {query: 'Pikachu', limit: 1});
+  const lookup = await call(client, 'search_knowledge', {kind: 'pokemon', query: 'Pikachu', limit: 1});
   assert.equal(lookup.data.matches[0].id, 'pikachu');
-  const sets = await call(client, 'search_sets', {species: 'Pikachu', format: 'gen9ou'});
+  const sets = await call(client, 'search_knowledge', {kind: 'sets', species: 'Pikachu', format: 'gen9ou'});
   assert.equal(sets.data.sets[0].fixed.ability, 'Static');
-  const usage = await call(client, 'get_usage', {format: 'gen9ou', month: '2026-11', rating: 1500, limit: 1});
+  const usage = await call(client, 'search_knowledge', {kind: 'usage', format: 'gen9ou', month: '2026-11', rating: 1500, limit: 1});
   assert.equal(usage.data.statistics[0].usagePercent, 10);
   assert.equal(usage.data.month, '2026-11');
   assert.equal(usage.data.rating, 1500);
@@ -47,16 +49,16 @@ test('agent completes research, approved challenge, validation, and structural c
   const profile = {schemaVersion: 1, teamSize: 6, levelCap: 100, duplicatePolicy: 'allow', bans: {species: [], moves: [], items: [], abilities: []}, gimmicks: [], unresolved: [], preferences: ['Prefer varied species, not a hard restriction']};
   const document = `---\n${JSON.stringify(profile)}\n---\nApproved fixture challenge.\n`;
   assert.equal(spawnSync(process.execPath, ['dist/challenge.js', '--approve'], {input: document, env: {...process.env, POKE_LAB_ROOT: root}}).status, 0);
-  const rules = await call(client, 'get_ruleset');
+  const rules = await call(client, 'search_knowledge', {kind: 'ruleset'});
   assert.equal(rules.data.active, true);
   assert.equal(rules.sources[1].snapshot, snapshot(document));
   const validation = await call(client, 'validate_team', {roster});
   assert.equal(validation.data.status, 'unknown');
   assert.equal(validation.data.errors.length, 0);
   assert.equal(validation.sources[1].snapshot, rules.sources[1].snapshot);
-  const coverage = await call(client, 'check_type_coverage', {roster});
+  const coverage = await call(client, 'audit_team', {roster});
   assert.deepEqual(coverage.data.damagingTypes, ['Electric']);
-  const matchup = await call(client, 'evaluate_matchup', {player: roster, opponent: [{species: 'Gyarados'}]});
+  const matchup = await call(client, 'audit_team', {roster, opponent: [{species: 'Gyarados'}]});
   assert.equal(matchup.data.playerIntoOpponent[0].chartPressures[0].multiplier, 4);
   const dex = lock.packages['node_modules/@pkmn/dex'];
   for (const output of [lookup, rules, validation, coverage, matchup]) {

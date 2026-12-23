@@ -5,17 +5,17 @@ description: Build or audit a competitive six-member singles roster using attrib
 
 # Evidence-grounded team research
 
-1. Call `get_ruleset`. Keep hard rules, preferences, and unresolved constraints separate.
+1. Call `search_knowledge` with `kind: "ruleset"`. Keep hard rules, preferences, and unresolved constraints separate.
    If the user requests a conflicting favorite, explain the conflict and ask which rule
    to change; use challenge-management to propose/approve edits rather than silently saving.
 2. Establish the intended team plan and explain each proposed member's role and partners.
    Load only the branch needed: [philosophy](../philosophy/SKILL.md) for a win condition
    or revision, [archetype](../archetype/SKILL.md) for pace and defensive backbone,
    [synergy and cores](../synergy-and-cores/SKILL.md) for partners or the hazard plan.
-   Verify species, moves, abilities, and forms with `lookup_pokemon`. Roles/synergy are
+   Verify species, moves, abilities, and forms with `search_knowledge` (`kind: "pokemon"`). Roles/synergy are
    hypotheses to justify with evidence, not properties proved by a type chart.
-3. Ask for an explicit source format before `search_sets`/`search_teams`. Use `get_usage`
-   with an explicit period/rating when repeatability matters. Keep each recommendation's
+3. Ask for an explicit source format before `search_knowledge` (`kind: "sets"`) or `search_teams`.
+   Use `search_knowledge` (`kind: "usage"`) with an explicit period/rating when repeatability matters. Keep each recommendation's
    source format, retrieval time, and snapshot. Distinguish format-dependent advice from
    transferable reasoning; OU evidence does not become unrestricted legality or viability.
    For video/ASR evidence, record visual-only and uncertain-name gaps. Retain supported
@@ -30,7 +30,7 @@ description: Build or audit a competitive six-member singles roster using attrib
 5. Run `validate_team` on the concrete roster. Address hard errors first, then identify
    required missing values and unsupported combinations. A limited pass is not official
    NatDex AG legality; unknown is not a pass. Never invent EVs/IVs to clear a check.
-6. Run `check_type_coverage`; use `evaluate_matchup` when both rosters are supplied.
+6. Run `audit_team` with `roster`; add `opponent` only when that roster is supplied.
    Before finalizing, use [threatlist and matchup audit](../threatlist-and-matchup-audit/SKILL.md)
    to flag missing answers. Reuse current tool results for unchanged inputs.
    Explain chart gaps alongside ability/conditional-effect limitations. A type advantage
