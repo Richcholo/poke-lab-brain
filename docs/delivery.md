@@ -122,18 +122,17 @@ audio, metadata, models, environments and unrelated user files were preserved.
 
 ## Additional populated skills
 
-At the user's request, added [hazard planning](../skills/hazard-planning/SKILL.md) and
-[stat benchmarks](../skills/stat-benchmarks/SKILL.md), bringing the current total to
+The previous revision added hazard planning and stat benchmarks, bringing the total to
 eight skills (six reasoning, two workflow). Both contain executable decision checklists,
 failure branches, completion/output criteria, and timestamped lesson attribution.
 Detailed procedures moved out of the original skills; routing, README discovery and
-the coverage index were updated. Old section anchors remain valid.
+the coverage index were updated. For current destinations see the [mapping](playlist-coverage.md#distillation-decisions).
 
-The [additional walkthrough](skill-scenarios.md#additional-skill-walkthrough) covers 32
-document scenarios, including six new hazard/stat cases. No server logic, dependency,
+The previous walkthrough covered the first 32 [scenarios](skill-scenarios.md),
+including six new hazard/stat cases. No server logic, dependency,
 or test seam changed; the existing document checks discover both new skill directories.
 The earlier continuation and independent-review records above are historical, not
-claims that those reviews covered these new files. Current verification follows below.
+claims that those reviews covered these new files. Results for that revision follow.
 
 | Check | Result |
 | --- | --- |
@@ -146,3 +145,23 @@ claims that those reviews covered these new files. Current verification follows 
 No standalone lint/frontmatter validator is configured. Live-source smoke and fresh
 audio/video verification were not performed; this is skill-only, retained-review-grounded
 work. User-approved ASR-only gaps and the original cleanup record remain unchanged.
+
+## Six building skills (#8)
+
+The [workflow](../skills/team-research/SKILL.md) now routes to six task-specific
+skills. Clients with a copied installation should replace the previous six reasoning
+directories using the [current list](../README.md) and retain both workflow skills.
+The [ledger](playlist-coverage.md#distillation-decisions) translates historical review tags.
+
+An independent document walkthrough found **36/36 scenarios** supported across the
+six skills and two workflows. The retained evidence covers 45 reviews with 262
+timestamped lesson groups. The first pass prompted three refinements: compare a
+team without field support, plan around repeated Choice scouting, and look for
+disruption shared across unusual strategies. This checks written guidance only.
+
+Checks: `npm run typecheck` passed; `node --test test/skills.test.mjs` 3/3;
+`npm test` 16/16 including strict MCP schemas and stdio; `npm run smoke` 4/4
+(lookup, sets, usage and sample teams). No separate lint or schema command exists.
+Recursive workspace and Git index scans found zero raw transcripts or captions.
+The approved cleanup had already removed the raw text. Preserved audio, metadata,
+status logs and transcription tooling remain local.

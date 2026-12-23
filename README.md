@@ -44,12 +44,12 @@ The research workflow reaches the focused reasoning skills as needed:
 
 | Skill | Use for |
 | --- | --- |
-| [Team structure](skills/team-structure/SKILL.md) | Progress plan, archetype, pacing, support engines |
-| [Roles and synergy](skills/roles-synergy/SKILL.md) | Partners, entry routes, set/item choices, realistic role compression |
-| [Coverage and matchups](skills/coverage-matchups/SKILL.md) | Conditional threat responses, immunities, utility audit, matchup tradeoffs |
-| [Hazard planning](skills/hazard-planning/SKILL.md) | Setters, removal denial/rebuilding, useful item loss, own-side control and Web sequencing |
-| [Stat benchmarks](skills/stat-benchmarks/SKILL.md) | EV/nature tradeoffs, Speed/survival/damage assumptions and modifier verification |
-| [Reliable planning](skills/reliable-planning/SKILL.md) | Gimmick priorities, risk, evidence, testing and revision |
+| [Philosophy](skills/philosophy/SKILL.md) | Win condition, consistency, testing and revision |
+| [Archetype](skills/archetype/SKILL.md) | Choose a pace, defensive backbone and role mix |
+| [Synergy and cores](skills/synergy-and-cores/SKILL.md) | Partners, pivot routes, role compression and hazard plan |
+| [Set optimization](skills/set-optimization/SKILL.md) | Role-specific sets, shared mechanics and stat benchmarks |
+| [Threatlist and matchup audit](skills/threatlist-and-matchup-audit/SKILL.md) | Metagame or supplied opponents, speed control and setup gaps |
+| [Gameplan and sequencing](skills/gameplan-and-sequencing/SKILL.md) | Human singles leads, switches, risk and endgame |
 
 These are Markdown skills: explicitly supply the appropriate repository file to your
 agent, or install them using your client's documented skill mechanism. Preserve the

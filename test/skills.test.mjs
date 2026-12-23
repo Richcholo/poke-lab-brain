@@ -6,6 +6,20 @@ import {fileURLToPath} from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 
+test('the research workflow routes to six independently discoverable building skills', async () => {
+  const workflow = await readFile(join(root, 'skills/team-research/SKILL.md'), 'utf8');
+  const ledger = await readFile(join(root, 'docs/playlist-coverage.md'), 'utf8');
+  const building = ['philosophy', 'archetype', 'synergy-and-cores', 'set-optimization',
+    'threatlist-and-matchup-audit', 'gameplan-and-sequencing'];
+  const mapped = [...ledger.matchAll(/^\| \d+ \| .*?\.\.\/skills\/([\w-]+)\/SKILL\.md/gm)].map(match => match[1]);
+  assert.deepEqual(new Set(mapped), new Set(building));
+  for (const name of building) {
+    assert.ok(workflow.includes(`(../${name}/SKILL.md)`), `workflow routes to ${name}`);
+    const skill = await readFile(join(root, 'skills', name, 'SKILL.md'), 'utf8');
+    assert.equal(skill.match(/^---\r?\nname: ([\w-]+)\r?\ndescription: \S[^\n]*\n---\r?\n/)?.[1], name);
+  }
+});
+
 test('each inventoried video reaches a substantive lesson review and a distilled skill', async () => {
   const ledger = await readFile(join(root, 'docs/playlist-coverage.md'), 'utf8');
   const rows = ledger.split('\n').filter(line => /^\| \d+ \|/.test(line));
