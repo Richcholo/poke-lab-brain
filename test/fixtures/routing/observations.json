@@ -1,0 +1,43 @@
+[
+  {
+    "label": "successful expected load and required calls",
+    "scenarioId": "r01",
+    "events": [
+      {"type": "skill", "id": "philosophy", "success": true},
+      {"type": "tool", "name": "status", "success": true},
+      {"type": "tool", "name": "search_knowledge", "success": true},
+      {"type": "tool", "name": "search_teams", "success": true},
+      {"type": "tool", "name": "validate_team", "success": true},
+      {"type": "tool", "name": "audit_team", "success": true}
+    ],
+    "expected": {"pass": true, "unexpectedLoads": [], "missingTools": []}
+  },
+  {
+    "label": "a mention is not a load and failed tools earn no credit",
+    "scenarioId": "r01",
+    "events": [
+      {"type": "skill", "id": "philosophy", "success": false},
+      {"type": "skill", "id": "archetype", "success": true},
+      {"type": "tool", "name": "status", "success": false},
+      {"type": "tool", "name": "search_knowledge", "success": true},
+      {"type": "tool", "name": "search_teams", "success": true},
+      {"type": "tool", "name": "validate_team", "success": true},
+      {"type": "tool", "name": "audit_team", "success": true}
+    ],
+    "expected": {"pass": false, "unexpectedLoads": ["archetype"], "missingTools": ["status"]}
+  },
+  {
+    "label": "the right load plus an unrelated load is a routing failure",
+    "scenarioId": "r01",
+    "events": [
+      {"type": "skill", "id": "philosophy", "success": true},
+      {"type": "skill", "id": "team-research", "success": true},
+      {"type": "tool", "name": "status", "success": true},
+      {"type": "tool", "name": "search_knowledge", "success": true},
+      {"type": "tool", "name": "search_teams", "success": true},
+      {"type": "tool", "name": "validate_team", "success": true},
+      {"type": "tool", "name": "audit_team", "success": true}
+    ],
+    "expected": {"pass": false, "unexpectedLoads": ["team-research"], "missingTools": []}
+  }
+]

@@ -11,17 +11,25 @@
     "typecheck": "tsc --noEmit",
     "start": "node dist/server.js",
     "test": "npm run build && node --test test/*.test.mjs",
-    "smoke": "npm run build && node scripts/smoke.mjs"
+    "smoke": "npm run build && node scripts/smoke.mjs",
+    "benchmark": "npm run build && node scripts/pokebench.mjs",
+    "verify": "npm run typecheck && npm test && npm run benchmark",
+    "test:routing": "node --test test/skills.test.mjs test/routing.test.mjs",
+    "routing:prompt": "node scripts/routing-scenarios.mjs",
+    "routing:grade": "node scripts/routing-grade.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.3",
     "@pkmn/data": "0.11.3",
     "@pkmn/dex": "0.11.3",
+    "@pkmn/sim": "0.11.3",
     "@smogon/calc": "0.12.0",
+    "yauzl": "3.4.0",
     "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/node": "26.6.12",
+    "@types/yauzl": "3.4.0",
     "typescript": "7.1.2"
   }
 }

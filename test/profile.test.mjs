@@ -8,18 +8,20 @@ import {connect, call, fixture} from './client.mjs';
 
 const core = ['status', 'search_knowledge', 'validate_team', 'audit_team', 'search_teams', 'poke_module'];
 const calculators = ['damage', 'speed', 'ev_benchmark'];
+const sandbox = ['slots', 'ablate', 'what_if', 'optimize', 'verify'];
 const legacy = ['lookup_pokemon', 'search_sets', 'get_usage', 'get_ruleset', 'check_type_coverage', 'evaluate_matchup'];
 
 test('core and full discovery expose only registered canonical tools, never legacy aliases', async t => {
   for (const profile of [undefined, 'core', 'full']) {
     const client = await connect(t, {profile});
     const {tools} = await client.listTools();
-    assert.deepEqual(tools.map(tool => tool.name), profile === 'full' ? [...core, ...calculators] : core);
+    assert.deepEqual(tools.map(tool => tool.name), profile === 'full' ? [...core, ...calculators, ...sandbox] : core);
     for (const tool of tools) {
       for (const branch of tool.inputSchema.anyOf ?? tool.inputSchema.oneOf ?? [tool.inputSchema]) {
         assert.equal(branch.additionalProperties, false, tool.name);
       }
       assert.equal((await client.callTool({name: tool.name, arguments: {unexpected: true}})).isError, true);
+      assert.equal(tool.annotations.readOnlyHint, !['poke_module', 'slots', 'verify'].includes(tool.name), tool.name);
     }
     for (const name of legacy) assert.equal((await client.callTool({name})).isError, true, name);
   }
@@ -42,10 +44,11 @@ test('status reports installed engines and live challenge state without creating
       assert.equal(output.data.engines[name].snapshot, output.sources.find(source => source.url.includes('@smogon/calc')).snapshot);
     }
     assert.ok(output.sources.some(source => source.snapshot.startsWith('@pkmn/data@0.11.3;')));
-    assert.equal(output.data.engines.formatValidation.available, false);
+    assert.equal(output.data.engines.formatValidation.available, true);
     assert.deepEqual(output.data.knowledgeIndex, {available: false, snapshot: null});
-    assert.deepEqual(output.data.slots, {available: false, exists: false});
-    assert.equal(output.data.rulesProfiles.namedFormatsEnforced, false);
+    assert.equal(output.data.slots.available, true);
+    assert.equal(output.data.slots.exists, false);
+    assert.equal(output.data.rulesProfiles.namedFormatsEnforced, true);
     assert.equal(output.data.challenge.active, false);
     assert.deepEqual(await readdir(root), []);
   }
@@ -84,11 +87,48 @@ test('gateway discovery and calls share schemas, results, and validation with di
       assert.equal((await client.callTool({name: 'poke_module', arguments: {action: 'call', name, args: {unexpected: true}}})).isError, true);
     }
     assert.deepEqual(await call(client, 'poke_module', {action: 'call', name: 'status'}), await call(client, 'status'));
-    for (const name of [...legacy, 'slots', 'ablate', 'what_if', 'optimize', 'verify', 'constructor', '__proto__', 'poke_module']) {
+    for (const name of sandbox) {
+      const described = await call(client, 'poke_module', {action: 'describe', name});
+      assert.equal(described.data.tool.name, name);
+    }
+    for (const name of [...legacy, 'constructor', '__proto__', 'poke_module']) {
       for (const action of ['describe', 'call']) {
         assert.equal((await client.callTool({name: 'poke_module', arguments: {action, name}})).isError, true, `${action} ${name}`);
       }
     }
+  }
+});
+
+test('canonical sandbox operations agree through direct full and core gateway calls', async t => {
+  const full = await connect(t, {profile: 'full'});
+  const coreClient = await connect(t);
+  const context = (await call(full, 'audit_team', {roster: []})).data.contextId;
+  for (const [name, args] of [
+    ['slots', {action: 'list'}],
+    ['what_if', {base: [], proposals: [{kind: 'member', memberIndex: 0, member: {species: 'Pikachu'}}]}],
+    ['ablate', {base: [], components: ['members']}],
+    ['optimize', {base: [], goal: {metric: 'covered', direction: 'up'}, candidates: [{kind: 'item', memberIndex: 0, item: ''}]}],
+    ['verify', {base: [], proposed: [], goal: {metric: 'covered', direction: 'flat'}, contextId: context}],
+  ]) {
+    const direct = await full.callTool({name, arguments: args});
+    const gateway = await coreClient.callTool({name: 'poke_module', arguments: {action: 'call', name, args}});
+    assert.equal(Boolean(direct.isError), Boolean(gateway.isError), name);
+    assert.deepEqual(direct.structuredContent ?? direct.content, gateway.structuredContent ?? gateway.content, name);
+  }
+});
+
+test('missing index never drops exact filters or silently turns indexed requests into live research', async t => {
+  const upstream = await fixture(t, (_url, response) => { response.writeHead(500); response.end('Unexpected live request'); });
+  const client = await connect(t, {upstream});
+  for (const args of [
+    {kind: 'pokemon', id: 'pikachu', query: 'Pikachu'},
+    {kind: 'pokemon', query: 'Pikachu', format: 'gen9ou'},
+    {kind: 'usage', id: 'pikachu', format: 'gen9ou', month: '2026-01'},
+  ]) {
+    const output = await call(client, 'search_knowledge', args);
+    assert.equal(output.status, 'unavailable');
+    assert.equal(output.data.available, false);
+    assert.deepEqual(output.sources, []);
   }
 });
 
@@ -99,7 +139,7 @@ test('canonical contracts reject unknown, oversized, cross-kind, and nested inva
     ['search_knowledge', {kind: 'pokemon', query: 'x'.repeat(201)}],
     ['search_knowledge', {kind: 'pokemon', query: 'Pikachu', limit: 0}],
     ['search_knowledge', {kind: 'pokemon', query: 'Pikachu', limit: 21}],
-    ['search_knowledge', {kind: 'pokemon', query: 'Pikachu', format: 'gen9ou'}],
+    ['search_knowledge', {kind: 'pokemon', query: 'Pikachu', id: 'x'.repeat(101)}],
     ['search_knowledge', {kind: 'sets', species: 'x'.repeat(101)}],
     ['search_knowledge', {kind: 'ruleset', query: 'x'}],
     ['search_knowledge', {kind: 'usage', format: 'gen9ou', month: '2026-13'}],

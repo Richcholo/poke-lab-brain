@@ -1,7 +1,7 @@
 import {Client} from '@modelcontextprotocol/sdk/client/index.js';
 import {StdioClientTransport} from '@modelcontextprotocol/sdk/client/stdio.js';
 import {createServer} from 'node:http';
-import {mkdtemp, rm} from 'node:fs/promises';
+import {appendFile, mkdtemp, rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 
@@ -38,6 +38,21 @@ export async function connect(t, {root, upstream, profile} = {}) {
 
 export async function call(client, name, args = {}) {
   const result = await client.callTool({name, arguments: args});
+  if (process.env.POKEBENCH_CAPTURE) await appendFile(process.env.POKEBENCH_CAPTURE,
+    `${JSON.stringify({name, result})}\n`, {mode: 0o600});
   if (result.isError) throw new Error(JSON.stringify(result));
   return result.structuredContent;
+}
+
+export function expandEvidence(value, table, visiting = new Set()) {
+  if (Array.isArray(value)) return value.map(entry => expandEvidence(entry, table, visiting));
+  if (value === null || typeof value !== 'object') return value;
+  if (Object.hasOwn(value, 'evidenceRef')) {
+    const key = value.evidenceRef;
+    if (Object.keys(value).length !== 1 || typeof key !== 'string' || !Object.hasOwn(table, key) || visiting.has(key)) {
+      throw new Error('Invalid or cyclic evidence reference');
+    }
+    return expandEvidence(table[key], table, new Set([...visiting, key]));
+  }
+  return Object.fromEntries(Object.entries(value).map(([key, child]) => [key, expandEvidence(child, table, visiting)]));
 }

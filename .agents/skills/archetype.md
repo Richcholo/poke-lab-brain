@@ -5,6 +5,10 @@ description: Choose or classify a human 6v6 singles team’s playstyle, or diagn
 
 # Archetype
 
+Call `status` and read `search_knowledge` (`kind: "ruleset"`). Require actual sets,
+entry/recovery evidence and the intended exchanges; follow the
+[research workflow](../../docs/guides/research.md) for provenance and tool discovery.
+
 Describe how the six create an opening, make progress that survives the opponent’s response, and close. Judge the intended exchanges of the actual sets. A forced sacrifice in one battle or a support choice like weather, screens or Webs cannot settle the label.
 
 ## Classify by the default plan
@@ -31,3 +35,9 @@ If evidence is missing, name the deciding uncertainty. For a requested style, fl
 | Stall | Renewable physical and special answers, status management and setup denial outlast opposing resources. | Attrition via residual damage or resource exhaustion; zero required offensive closers. | Protect repeated entries first, including after item loss; rebuild chip when safe. | One overloaded wall runs out of recovery or invites unchecked setup. |
 
 Return the label, decisive exchange, six role assignments, win condition, speed control (or how faster threats are contained), and hazard plan. If removal is omitted, name the compensation and what breaks it. Test the plan against a human who declines the expected trade or clears hazards; identify the first role that fails.
+
+Run `validate_team` and `audit_team` on a concrete six; keep chart evidence distinct
+from demonstrated renewable defense. Hand missing partners to
+[synergy and cores](../../.agents/skills/synergy-and-cores.md), field budgets to
+[hazard planning](../../.agents/skills/hazard-planning.md), and test goals to
+[philosophy](../../.agents/skills/philosophy.md).

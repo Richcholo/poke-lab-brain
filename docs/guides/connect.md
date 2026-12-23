@@ -13,6 +13,7 @@ Every client ultimately needs these four values:
 | Executable | Absolute path to `node`, not `node` from a GUI PATH |
 | Argument | Absolute path to `dist/server.js` inside your checkout |
 | Environment | `POKE_LAB_ROOT` = absolute path to an existing team folder |
+| Tool profile | Optional `POKE_LAB_TOOL_PROFILE=full`; default `core` advertises six tools and discovers deeper tools through `poke_module` |
 | Working directory | Optional. Only used as fallback when `POKE_LAB_ROOT` is unset |
 
 Launch `node` directly. Do not use `npm start`, `npx`, or a shell wrapper that prints a
@@ -402,7 +403,7 @@ invoke `search_knowledge` with:
 It reads the pinned local dex and does not need the network. Next call
 `search_knowledge` with `{"kind":"ruleset"}` to inspect the active challenge/profile.
 For live usage research, use `{"kind":"usage","format":"gen9ou"}`, or follow
-[team research](../../skills/team-research/SKILL.md).
+[team research](research.md).
 Set `POKE_LAB_TOOL_PROFILE` in the server environment to `core` (default) or `full`.
 Core advertises six tools and calls the registered `damage`, `speed`, and `ev_benchmark`
 calculators through `poke_module`; full also advertises those three directly. Use

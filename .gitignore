@@ -5,10 +5,19 @@ dist/
 coverage/
 *.tsbuildinfo
 *.log
+.poke-lab/
+reports/
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+*.routing.jsonl
+/.local/routing/
 
 # Private challenge profiles, proposals and atomic writes
 challenge.md
 challenge.md.*
+!/docs/guides/challenge.md
 approved-challenge.md
 challenge.draft.md
 

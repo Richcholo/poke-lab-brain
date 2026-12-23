@@ -34,7 +34,7 @@ test('a form checks its required item even when the rest of the set is incomplet
 test('preferences allow a pass while unresolved or malformed challenges prevent one', async t => {
   const {root, client} = await setup(t);
   const path = join(root, 'challenge.md');
-  const check = async () => (await call(client, 'validate_team', {roster: Array(6).fill(full)})).data;
+  const check = async () => (await call(client, 'validate_team', {roster: Array(6).fill(full), scope: {challenge: true}})).data;
   const profile = {schemaVersion: 1, teamSize: 6, levelCap: 100, duplicatePolicy: 'allow',
     bans: {species: [], moves: [], items: [], abilities: []}, gimmicks: [], preferences: ['Prefer six different species']};
   const save = unresolved => writeFile(path, `---\n${JSON.stringify({...profile, unresolved})}\n---\n`);
@@ -51,7 +51,7 @@ test('preferences allow a pass while unresolved or malformed challenges prevent 
 test('validation distinguishes supported pass, hard failures, and incomplete unknown without inventing stats', async t => {
   const {root, client} = await setup(t);
   const roster = Array.from({length: 6}, () => structuredClone(full));
-  const check = async roster => (await call(client, 'validate_team', {roster})).data;
+  const check = async (roster, scope) => (await call(client, 'validate_team', {roster, ...(scope ? {scope} : {})})).data;
   assert.equal((await check(roster)).status, 'pass');
   const incomplete = await check(Array.from({length: 6}, () => ({species: 'Pikachu'})));
   assert.equal(incomplete.status, 'unknown');
@@ -70,12 +70,12 @@ test('validation distinguishes supported pass, hard failures, and incomplete unk
   historical[0].moves = ['Hidden Power Ice'];
   assert.equal((await check(historical)).status, 'unknown');
   await writeFile(join(root, 'challenge.md'), `---\n${JSON.stringify({schemaVersion: 1, teamSize: 6, levelCap: 100, duplicatePolicy: 'forbid', bans: {species: [], moves: [], items: [], abilities: []}, gimmicks: [], unresolved: ['Only legendary species'], preferences: ['Prefer Pikachu']})}\n---\n`);
-  const challenge = await check(roster);
+  const challenge = await check(roster, {challenge: true});
   assert.equal(challenge.status, 'fail');
   assert.ok(challenge.errors.some(f => f.code === 'DUPLICATE_SPECIES'));
   assert.ok(challenge.unresolved.some(f => f.code === 'CHALLENGE_UNRESOLVED'));
   await writeFile(join(root, 'challenge.md'), `---\n${JSON.stringify({schemaVersion: 1, teamSize: 6, levelCap: 100, duplicatePolicy: 'allow', bans: {species: [], moves: ['tbolt'], items: [], abilities: []}, gimmicks: [], unresolved: [], preferences: []})}\n---\n`);
-  const aliasBan = await check(roster);
+  const aliasBan = await check(roster, {challenge: true});
   assert.equal(aliasBan.status, 'fail');
   assert.ok(aliasBan.errors.some(f => f.code === 'BANNED_MOVES'));
 });

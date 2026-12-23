@@ -42,14 +42,18 @@ MCP argument; do not add quotes inside the argument string.
 Create or choose an existing folder for team building, for example `my-team`. This
 folder is the server's `POKE_LAB_ROOT`:
 
-- It selects `challenge.md` for ruleset research, `status`, and `validate_team`.
+- It selects `challenge.md` for ruleset research and `status`; validation applies it
+  only with explicit `scope.challenge: true`.
 - Without `POKE_LAB_ROOT`, the server uses the client process's working directory,
   which is often the client's install folder. Set the variable explicitly.
 - The folder may be empty. An invalid or malformed `challenge.md` is reported as
   unknown rather than silently using defaults.
 
-The server never writes to this folder. Challenge approval is a separate CLI step
-described in the [README](../../README.md#challenge-approval).
+Slot mutations and explicit verified promotion persist under `.poke-lab/` in this
+folder. Reads and scratch comparisons create no state. The offline index builder
+writes a separate knowledge database; the server opens that index read-only.
+Challenge approval remains a separate CLI step described in the
+[README](../../README.md#challenge-approval).
 
 ## Record absolute paths
 
@@ -77,10 +81,10 @@ From the checkout:
 
 ```sh
 node --test test/lookup.test.mjs
-npm test
+npm run verify
 ```
 
-Both are deterministic and need no live network. `npm run smoke` additionally checks
+These checks are deterministic and need no live network. `npm run smoke` additionally checks
 live sources over HTTPS; run it only when you have network access.
 
 The first real MCP check happens after connecting your client: see
@@ -98,6 +102,10 @@ npm run build
 Then restart your MCP client (or reload its MCP servers). Your `POKE_LAB_ROOT` folder
 and its private `challenge.md` are untouched. If the client cached old tool
 definitions, fully quit and reopen it.
+
+Back up `.poke-lab/` before upgrading a future state-schema version. No legacy team
+data is migrated automatically. A missing knowledge index or reviewed threat profile
+is reported as unavailable, not replaced with a different format.
 
 ## Layout on the client machine
 

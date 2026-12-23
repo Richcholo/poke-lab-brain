@@ -1,19 +1,23 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {readFile, readdir, access} from 'node:fs/promises';
+import {readFile, readdir, access, lstat} from 'node:fs/promises';
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const building = ['philosophy', 'archetype', 'synergy-and-cores', 'set-optimization',
-  'threatlist-and-matchup-audit', 'gameplan-and-sequencing'];
+  'stat-benchmarks', 'hazard-planning', 'threatlist-and-matchup-audit', 'gameplan-and-sequencing'];
 
-test('the research workflow routes to six independently discoverable building skills', async () => {
-  const workflow = await readFile(join(root, 'skills/team-research/SKILL.md'), 'utf8');
+test('exactly eight reasoning skills are directly discoverable without duplicate bodies', async () => {
+  const workflow = await readFile(join(root, 'docs/guides/research.md'), 'utf8');
+  assert.deepEqual((await readdir(join(root, '.agents/skills'))).sort(), building.map(name => `${name}.md`).sort());
   for (const name of building) {
-    assert.ok(workflow.includes(`(../${name}/SKILL.md)`), `workflow routes to ${name}`);
-    const skill = await readFile(join(root, 'skills', name, 'SKILL.md'), 'utf8');
+    assert.ok(workflow.includes(`(../../.agents/skills/${name}.md)`), `workflow routes to ${name}`);
+    const discovered = join(root, '.agents/skills', `${name}.md`);
+    const skill = await readFile(discovered, 'utf8');
     assert.equal(skill.match(/^---\r?\nname: ([\w-]+)\r?\ndescription: \S[^\n]*\n---\r?\n/)?.[1], name);
+    assert.ok((await lstat(discovered)).isFile(), `portable canonical source for ${name}`);
+    await assert.rejects(access(join(root, 'skills', name, 'SKILL.md')), {code: 'ENOENT'});
   }
 });
 
@@ -42,7 +46,7 @@ test('each inventoried video reaches a substantive lesson review and a distilled
       assert.ok(seconds(start.split(':').map(Number)) < seconds(end.split(':').map(Number)), `ordered range for ${id}`);
       assert.ok(seconds(end.split(':').map(Number)) <= seconds(duration), `lesson within listed media duration for ${id}`);
     }
-    const skill = row.match(/\.\.\/skills\/([\w-]+)\/SKILL\.md/)?.[1];
+    const skill = row.match(/\.\.\/\.agents\/skills\/([\w-]+)\.md/)?.[1];
     assert.ok(skill, `skill mapping for ${id}`);
     mapped.add(skill);
   }
@@ -61,7 +65,7 @@ test('published skill and lesson references resolve without raw transcripts', as
       else if (entry.name.endsWith('.md')) files.push(path);
     }
   }
-  await collect('skills');
+  await collect('.agents/skills');
   await collect('docs/lessons');
   await collect('docs/guides');
   for (const file of files) {

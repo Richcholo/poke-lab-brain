@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "spec": "https://github.com/Richcholo/poke-lab-brain/issues/10",
+  "versions": {"@pkmn/dex": "0.11.3", "@pkmn/data": "0.11.3", "@smogon/calc": "0.12.0", "@pkmn/sim": "0.11.3", "yauzl": "3.4.0", "zod": "4.6.7", "@modelcontextprotocol/sdk": "1.32.3"},
+  "profile": "core",
+  "review": "pending-independent-expected-result-review",
+  "cases": [
+    {"id": "PB01", "file": "test/scoped-validation.test.mjs", "reference": "Explicit challenge bans apply only when selected; spec PB01."},
+    {"id": "PB02", "file": "test/scoped-validation.test.mjs", "reference": "Explicit matching and incompatible acquisition buckets; spec PB02."},
+    {"id": "PB03", "file": "test/scoped-validation.test.mjs", "reference": "Absent and conditional evidence cannot prove eligibility; spec PB03."},
+    {"id": "PB04", "file": "test/calculation.test.mjs", "reference": "Pinned regression literals; independent review confirmed fraction arithmetic conditional on the rolls, but found no independent derivation/citation for the rolls. Reference review unresolved."},
+    {"id": "PB05", "file": "test/calculation.test.mjs", "reference": "Pinned regression EV thresholds; independent review found no worked derivation or reference citation. Reference review unresolved."},
+    {"id": "PB06", "file": "test/calculation.test.mjs", "reference": "Pinned Speed/priority regression literals; modifier arithmetic is internally consistent but lacks an independent stat/rules reference. Reference review unresolved."},
+    {"id": "PB07", "file": "test/audit.test.mjs", "reference": "Separate profile rankings from explicitly reviewed synthetic scenarios; not a production metagame sample."},
+    {"id": "PB08", "file": "test/audit.test.mjs", "reference": "Repeated-entry diagnostic evidence; spec PB08."},
+    {"id": "PB09", "file": "test/audit.test.mjs", "reference": "Explicit trainer setup scenario; spec PB09."},
+    {"id": "PB10", "file": "test/verify.test.mjs", "reference": "Explicit application adds exactly one main revision; spec PB10."},
+    {"id": "PB11", "file": "test/verify.test.mjs", "reference": "Any new exposure rejects, including outside top five; spec PB11."},
+    {"id": "PB12", "file": "test/sandbox.test.mjs", "reference": "Distinct candidate budget and literal interaction/tie/stop expectations; spec PB12."}
+  ]
+}

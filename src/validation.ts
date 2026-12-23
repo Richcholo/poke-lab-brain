@@ -1,14 +1,42 @@
 import {result, type Member} from './contracts.js';
-import {loadChallenge, challengeLimitations} from './challenge.js';
+import {loadChallenge} from './challenge.js';
 import {banTables, dex, id, learnset, supported} from './mechanics.js';
+import {mechanicsSource} from './mechanics.js';
+import {createRequire} from 'node:module';
+import {readFileSync} from 'node:fs';
+import {dirname, resolve} from 'node:path';
+import {z} from 'zod';
+import {readKnowledge} from './knowledge.js';
+import type {Scope} from './workbench-contracts.js';
+import type {Source} from './contracts.js';
 
 type Finding = {code: string; message: string; memberIndex?: number};
 type Check = Finding & {status: 'pass' | 'fail' | 'unknown'};
 const statKeys = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'] as const;
 
-export async function validateTeam({roster}: {roster: Member[]}) {
-  const challenge = await loadChallenge();
-  const profile = challenge.profile;
+const require = createRequire(import.meta.url);
+export function formatValidator(format: NonNullable<Scope['format']>) {
+  try {
+    const metadata = JSON.parse(readFileSync(resolve(dirname(require.resolve('@pkmn/sim')), '../../../package.json'), 'utf8'));
+    if (metadata.version !== '0.11.3') throw new Error('Pinned @pkmn/sim@0.11.3 is not installed');
+    const engine = require('@pkmn/sim') as typeof import('@pkmn/sim');
+    if (!engine.Dex.formats.get(format).exists) throw new Error('Pinned format unavailable');
+    const validator = engine.TeamValidator.get(format);
+    if (validator.format.id !== format) throw new Error('Pinned format unavailable');
+    return {validator, source: {url: 'https://www.npmjs.com/package/@pkmn/sim/v/0.11.3',
+      retrievedAt: '2026-12-23T00:00:00.000Z', snapshot: '@pkmn/sim@0.11.3', generation: 9, format} satisfies Source};
+  } catch (error) { return {error: error instanceof Error ? error.message : 'Pinned validator unavailable'}; }
+}
+const spawnSchema = z.strictObject({species: z.string().min(1), conditions: z.array(z.string().min(1)).default([]),
+  complete: z.boolean().default(false), alternatives: z.array(z.strictObject({bucket: z.string().min(1),
+    conditions: z.array(z.string().min(1)).default([]), status: z.enum(['allowed', 'forbidden', 'unresolved']).default('allowed')})).min(1)});
+
+export async function validateTeam({roster, scope}: {roster: Member[]; scope?: Scope}) {
+  const challenge = scope?.challenge ? await loadChallenge() : undefined;
+  const profile = challenge?.profile ?? {levelCap: 100, duplicatePolicy: 'allow', bans: {species: [], moves: [], items: [], abilities: []}, unresolved: [], gimmicks: undefined};
+  const sources: Source[] = challenge?.sources ?? [mechanicsSource];
+  const availability: object[] = [];
+  const named = scope?.format ? formatValidator(scope.format) : undefined;
   const checks: Check[] = [];
   const errors: Finding[] = [];
   const unresolved: Finding[] = [];
@@ -19,6 +47,35 @@ export async function validateTeam({roster}: {roster: Member[]}) {
     if (status === 'unknown') unresolved.push(finding);
   };
   record(roster.length === 6 ? 'pass' : 'fail', 'TEAM_SIZE', 'A complete team requires exactly six members.');
+  if (scope?.challenge && !challenge?.active) record('unknown', 'CHALLENGE_UNAVAILABLE', 'Explicit challenge scope requires an approved challenge.md.');
+  if (named) {
+    if (!named.validator) record('unknown', 'FORMAT_UNAVAILABLE', named.error ?? 'Pinned validator unavailable.');
+    else {
+      sources.push(named.source);
+      try {
+        const team = structuredClone(roster).map(member => ({...member, name: member.species})) as NonNullable<Parameters<typeof named.validator.validateTeam>[0]>;
+        const problems = named.validator.validateTeam(structuredClone(team));
+        const indexes = new Map<string, number[]>();
+        for (const [index, member] of team.entries()) for (const message of named.validator.validateSet(member, {}) ?? []) {
+          indexes.set(message, [...(indexes.get(message) ?? []), index]);
+        }
+        if (!problems?.length) record('pass', 'FORMAT_LEGALITY', `${scope!.format}: ${named.source.snapshot}.`);
+        for (const message of problems ?? []) {
+          const index = indexes.get(message)?.shift() ?? -1;
+          const member = roster[index];
+          // shortcut: omitted-default diagnostics use pinned English messages; revisit when the validator version changes.
+          const omitted = member && ((member.ability === undefined && /abilit/i.test(message)) ||
+            (!member.moves?.length && /moves?/i.test(message)) ||
+            (member.level === undefined && /\blevel\b/i.test(message)) ||
+            (member.nature === undefined && /\bnature\b/i.test(message)) ||
+            (member.item === undefined && /\bitem\b|\bhold/i.test(message)) ||
+            (statKeys.some(stat => member.evs?.[stat] === undefined) && /\bEVs?\b/.test(message)) ||
+            (statKeys.some(stat => member.ivs?.[stat] === undefined) && /\bIVs?\b/.test(message)));
+          record(omitted ? 'unknown' : 'fail', 'FORMAT_LEGALITY', message, index < 0 ? undefined : index);
+        }
+      } catch (error) { record('unknown', 'FORMAT_UNAVAILABLE', error instanceof Error ? error.message : 'Pinned validation failed'); }
+    }
+  }
   for (const rule of profile.unresolved) record('unknown', 'CHALLENGE_UNRESOLVED', rule);
   const seen = new Set<string>();
   for (const [index, member] of roster.entries()) {
@@ -49,7 +106,7 @@ export async function validateTeam({roster}: {roster: Member[]}) {
       const ability = dex.abilities.get(member.ability);
       check(supported(ability) && Object.values(species.abilities).some(a => id(a) === ability.id) ? 'pass' : 'fail',
         'ABILITY_INCOMPATIBLE', 'Ability must belong to the declared species/form.');
-      if (id(member.ability) === id(species.abilities.H)) check('unknown', 'HIDDEN_ABILITY_COMPATIBILITY', 'Hidden-ability acquisition and event compatibility are not established.');
+      if (!scope?.format && id(member.ability) === id(species.abilities.H)) check('unknown', 'HIDDEN_ABILITY_COMPATIBILITY', 'Hidden-ability acquisition and event compatibility are not established.');
     }
     const item = dex.items.get(member.item);
     if (member.item) check(supported(item) ? 'pass' : 'fail', 'ITEM', 'Held item must be recognized.');
@@ -63,35 +120,35 @@ export async function validateTeam({roster}: {roster: Member[]}) {
     const gimmicks = new Set<string>();
     const applicableMegaStone = Object.keys(item.megaStone ?? {}).some(name => id(name) === id(species.baseSpecies));
     if (species.isMega) gimmicks.add('mega');
-    else if (applicableMegaStone) check('unknown', 'GIMMICK_ACTIVATION', 'A matching Mega Stone can be held without activating it; activation intent and mechanics are not established.');
-    if (species.isPrimal || item.isPrimalOrb) check('unknown', 'PRIMAL_MECHANICS', 'Primal activation and interactions are not modeled.');
-    if (item.zMove || item.zMoveType) check('unknown', 'GIMMICK_ACTIVATION', 'Holding a Z-Crystal does not establish activation intent or complete Z-Move compatibility.');
+    else if (!scope?.format && applicableMegaStone) check('unknown', 'GIMMICK_ACTIVATION', 'A matching Mega Stone can be held without activating it; activation intent and mechanics are not established.');
+    if (!scope?.format && (species.isPrimal || item.isPrimalOrb)) check('unknown', 'PRIMAL_MECHANICS', 'Primal activation and interactions are not modeled.');
+    if (!scope?.format && (item.zMove || item.zMoveType)) check('unknown', 'GIMMICK_ACTIVATION', 'Holding a Z-Crystal does not establish activation intent or complete Z-Move compatibility.');
     if (species.forme === 'Gmax') gimmicks.add('dynamax');
     // A Tera type alone describes a plan; an explicit empty list disallows that plan.
     if (member.teraType) gimmicks.add('tera');
-    for (const gimmick of gimmicks) {
+    for (const gimmick of scope?.format && !scope.challenge ? [] : gimmicks) {
       if (profile.gimmicks === undefined) check('unknown', 'GIMMICK_UNDECLARED', `Declare settings for ${gimmick} before validation.`);
       else if (!profile.gimmicks.includes(gimmick as NonNullable<typeof profile.gimmicks>[number])) check('fail', 'GIMMICK_DISABLED', `${gimmick} is disabled.`);
-      else check('unknown', 'GIMMICK_MECHANICS', `${gimmick} is declared, but activation and interactions are not fully checked.`);
+      else check(scope?.format ? 'pass' : 'unknown', 'GIMMICK_MECHANICS', scope?.format ? `${gimmick}: selected format validator checks declared legality, not battle activation.` : `${gimmick} is declared, but activation and interactions are not fully checked.`);
     }
-    if (species.battleOnly || item.forcedForme || applicableMegaStone) check('unknown', 'BATTLE_FORM_COMPATIBILITY', 'Battle transformation/forced-form requirements need additional verification.');
+    if (!scope?.format && (species.battleOnly || item.forcedForme || applicableMegaStone)) check('unknown', 'BATTLE_FORM_COMPATIBILITY', 'Battle transformation/forced-form requirements need additional verification.');
     const allowed = new Map((await learnset(species)).map(move => [move.id, move.sources]));
     const direct = await dex.learnsets.get(species.name);
-    if (direct.eventOnly) check('unknown', 'EVENT_COMPATIBILITY', 'Event-only species constraints are not fully modeled.');
+    if (!scope?.format && direct.eventOnly) check('unknown', 'EVENT_COMPATIBILITY', 'Event-only species constraints are not fully modeled.');
     const selected = new Set<string>();
     for (const moveName of member.moves ?? []) {
       const move = dex.moves.get(moveName);
       if (!supported(move) || move.isZ || move.isMax) { check('fail', 'UNKNOWN_MOVE', `Not a supported selectable move: ${moveName}`); continue; }
       if (selected.has(move.id)) check('fail', 'DUPLICATE_MOVE', 'Move slots must be distinct.');
       selected.add(move.id);
-      if (!allowed.has(move.id)) {
+      if (!allowed.has(move.id) && !scope?.format) {
         check(species.id === 'smeargle' || species.battleOnly ? 'unknown' : 'fail', 'MOVE_INCOMPATIBLE', `${move.name} has no supported learnset source for ${species.name}.`);
-      } else {
+      } else if (!scope?.format) {
         const sources = direct.learnset?.[move.id] ?? [];
         const ordinary = sources.some(source => source === '9M' || /^9L\d+$/.test(source) && member.level !== undefined && Number(source.slice(2)) <= member.level);
         check(ordinary ? 'pass' : 'unknown', 'MOVE_SOURCE_COMPATIBILITY', ordinary ? `${move.name}: direct Gen 9 machine/level-up source.` : `${move.name}: historical, breeding, event, inherited, or conditional sources need full combination validation.`);
       }
-      if (move.id.startsWith('hiddenpower') || ['terablast', 'terastarstorm'].includes(move.id)) check('unknown', 'CONDITIONAL_MOVE', `${move.name} depends on IVs or battle state not fully modeled.`);
+      if (!scope?.format && (move.id.startsWith('hiddenpower') || ['terablast', 'terastarstorm'].includes(move.id))) check('unknown', 'CONDITIONAL_MOVE', `${move.name} depends on IVs or battle state not fully modeled.`);
     }
     for (const [kind, banned] of Object.entries(profile.bans)) {
       const table = banTables[kind as keyof typeof banTables];
@@ -99,10 +156,37 @@ export async function validateTeam({roster}: {roster: Member[]}) {
       for (const value of values) if (value && banned.some(name => table.get(name).id === table.get(value).id)) check('fail', `BANNED_${kind.toUpperCase()}`, `Explicit ${kind} restriction forbids ${value}.`);
     }
   }
-  return result({status: errors.length ? 'fail' : unresolved.length ? 'unknown' : 'pass',
-    scope: 'Supported structure, explicit challenge rules, and direct Gen 9 machine/level-up combinations only.',
-    errors, warnings: [{code: 'FORMAT_NOT_CHECKED', message: 'No official format legality or tier banlists checked.'}], unresolved, checks,
-  }, challenge.sources, [...challengeLimitations,
-    'Pass means only the documented supported subset passed. Historical/event/breeding/hidden-ability/battle-form combinations yield unknown.',
+  if (scope?.cobbleverse) {
+    const data = await readKnowledge('spawn', {});
+    sources.push(...data.sources);
+    for (const [memberIndex, member] of roster.entries()) {
+      const records = data.records.filter(record => id(record.id) === id(member.species) || id(String(record.data.species ?? '')) === id(member.species));
+      const outcomes: ('pass' | 'fail' | 'unknown')[] = [];
+      for (const entry of records) {
+        const parsed = spawnSchema.safeParse(entry.data);
+        if (!parsed.success || !entry.source.snapshot || !entry.source.url || id(parsed.data.species) !== id(member.species)) {
+          outcomes.push('unknown'); availability.push({memberIndex, recordId: entry.id, source: entry.source, status: 'unknown', reason: 'Malformed spawn evidence'}); continue;
+        }
+        const selected = parsed.data.alternatives.filter(option => scope.cobbleverse!.buckets.includes(option.bucket));
+        const met = selected.filter(option => [...parsed.data.conditions, ...option.conditions].every(condition => scope.cobbleverse!.conditions.includes(condition)));
+        const status = met.some(option => option.status === 'forbidden') ? 'fail' : met.some(option => option.status === 'allowed') ? 'pass'
+          : !selected.length && parsed.data.complete ? 'fail' : 'unknown';
+        outcomes.push(status);
+        availability.push({memberIndex, recordId: entry.id, source: entry.source, snapshot: data.snapshot,
+          buckets: scope.cobbleverse.buckets, conditions: scope.cobbleverse.conditions, evidence: parsed.data, status});
+      }
+      const status = outcomes.includes('fail') ? 'fail' : !data.available || !outcomes.length || outcomes.includes('unknown') ? 'unknown' : 'pass';
+      record(status, status === 'fail' ? 'AVAILABILITY_FORBIDDEN' : status === 'unknown' ? 'AVAILABILITY_UNRESOLVED' : 'AVAILABILITY_ALLOWED',
+        `${member.species}: explicit buckets ${scope.cobbleverse.buckets.join(', ')}; conditions ${scope.cobbleverse.conditions.join(', ') || '(none)'}; snapshot ${data.snapshot ?? 'unavailable'}.`, memberIndex);
+    }
+  }
+  return result({status: errors.length ? 'fail' as const : unresolved.length ? 'unknown' as const : 'pass' as const,
+    scope: `Supported structure and set data${scope?.format ? `; pinned ${scope.format}` : '; direct Gen 9 machine/level-up combinations only'}${scope?.challenge ? '; explicit approved challenge' : ''}${scope?.cobbleverse ? '; explicit Cobbleverse buckets and conditions' : ''}.`,
+    errors, warnings: scope?.format ? [] : [{code: 'FORMAT_NOT_CHECKED', message: 'No official format legality or tier banlists checked.'}], unresolved, checks, availability,
+    rulesChecked: named?.validator ? {format: named.validator.format.id, name: named.validator.format.name,
+      ruleset: named.validator.format.ruleset, banlist: named.validator.format.banlist,
+      expandedRules: [...named.validator.ruleTable], source: named.source} : null,
+  }, sources, [
+    'Pass is limited to the explicitly selected scope; missing evidence prevents a pass.',
   ]);
 }

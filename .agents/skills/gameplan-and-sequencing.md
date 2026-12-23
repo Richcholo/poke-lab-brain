@@ -5,9 +5,13 @@ description: Pilot a finished team in human 6v6 singles. Use for lead selection,
 
 # Gameplan and sequencing
 
-Keep the six and their sets fixed. Use `search_knowledge` (`kind: "ruleset"`) and `validate_team` (`roster`);
+Call `status`; follow the [research workflow](../../docs/guides/research.md) for
+evidence handling. Require preview, revealed state, health, field and resources;
+missing battle state remains a labeled branch rather than an invented reveal.
+
+Keep the six and their sets fixed. Use `search_knowledge` (`kind: "ruleset"`) and `validate_team` (`roster`, agreed `scope`);
 flag failures and unresolved checks. With both rosters, use `audit_team`
-(`roster`, `opponent`); otherwise supply only `roster` and label
+(`roster`, `scope` with supplied `opponent`); otherwise keep the agreed profile scope and label
 opposing openings as scenarios. Type charts and fixed move types cannot establish
 damage, turn order, safe switches, or wins. Separate reveals from reads.
 
@@ -32,9 +36,13 @@ Return three short sections using the team's actual members and moves:
 
 For another boost or layer, name the extra outcome it buys before support expires
 and compare acting now against the strongest plausible reply. For numerical risk,
-state the entire event sequence and retries. Multiply independent chances or use
-conditional probabilities, add disjoint paths and use the complement for at least
-one success. Keep human reads separate from random events and team win rates.
+state the entire event sequence, retries and dependencies; delegate supported exact
+checks to the registered calculators through `poke_module` (`list`, `describe`,
+`call`). Keep unsupported probabilities unresolved, and human reads separate from
+random events and team win rates. A sandbox compares declared states, not opponent
+policy. Hand set changes to [set optimization](../../.agents/skills/set-optimization.md)
+and missing response coverage to
+[threatlist and matchup audit](../../.agents/skills/threatlist-and-matchup-audit.md).
 
 Source: Pinkacross [entry routes, lesson 9](../../docs/lessons/01-09.md),
 [setup responses, 23](../../docs/lessons/19-27.md) and [probability, 37](../../docs/lessons/37-45.md).

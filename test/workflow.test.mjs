@@ -52,14 +52,14 @@ test('agent completes research, approved challenge, validation, and structural c
   const rules = await call(client, 'search_knowledge', {kind: 'ruleset'});
   assert.equal(rules.data.active, true);
   assert.equal(rules.sources[1].snapshot, snapshot(document));
-  const validation = await call(client, 'validate_team', {roster});
+  const validation = await call(client, 'validate_team', {roster, scope: {challenge: true}});
   assert.equal(validation.data.status, 'unknown');
   assert.equal(validation.data.errors.length, 0);
   assert.equal(validation.sources[1].snapshot, rules.sources[1].snapshot);
   const coverage = await call(client, 'audit_team', {roster});
-  assert.deepEqual(coverage.data.damagingTypes, ['Electric']);
+  assert.deepEqual(coverage.data.structural.damagingTypes, ['Electric']);
   const matchup = await call(client, 'audit_team', {roster, opponent: [{species: 'Gyarados'}]});
-  assert.equal(matchup.data.playerIntoOpponent[0].chartPressures[0].multiplier, 4);
+  assert.equal(matchup.data.structural.playerIntoOpponent[0].chartPressures[0].multiplier, 4);
   const dex = lock.packages['node_modules/@pkmn/dex'];
   for (const output of [lookup, rules, validation, coverage, matchup]) {
     assert.equal(output.sources[0].snapshot, `@pkmn/dex@${dex.version};${dex.integrity}`);

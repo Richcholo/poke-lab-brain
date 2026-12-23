@@ -1,12 +1,13 @@
 # poke-lab-brain
 
 Local stdio MCP tools for evidence-grounded competitive 6v6 singles team building.
-An agent assembles the team; this is not an optimizer, simulator, or winning-team guarantee.
+An agent makes strategic decisions; tools calculate and compare evidence. This is not
+a battle simulator, universal team-strength score, or winning-team guarantee.
 
-**V2 migration:** six core tools preserve v1 research and structural checks.
-`damage`, `speed`, and `ev_benchmark` add certified Gen 9 singles calculations and
-minimum-EV benchmarks through the gateway (direct in the `full` profile). Indexed
-knowledge, realistic threat audits, and persistent slots are not implemented yet.
+**V2 workbench:** six core tools expose research, scoped legality, scenario audits,
+and discovery. Calculations, persistent slots, and scratch comparisons are available
+through the gateway (direct in the `full` profile). Missing reviewed threat profiles
+remain unavailable; synthetic regression fixtures are not production metagame data.
 The [v1 verification record](docs/delivery.md) remains unchanged.
 
 ## Quick start
@@ -57,22 +58,25 @@ environment; never disable certificate verification.
 
 ## Skills
 
-Load [team research](skills/team-research/SKILL.md) when composing or reviewing teams,
-and [challenge management](skills/challenge-management/SKILL.md) when editing
-restrictions. Team research reaches the focused reasoning skills as needed:
+Use the [research workflow](docs/guides/research.md) when composing or reviewing teams,
+and [challenge approval](docs/guides/challenge.md) when editing restrictions. Exactly
+eight focused reasoning skills own the strategic decisions:
 
 | Skill | Use for |
 | --- | --- |
-| [Philosophy](skills/philosophy/SKILL.md) | Win condition, consistency, testing and revision |
-| [Archetype](skills/archetype/SKILL.md) | Choose a pace, defensive backbone and role mix |
-| [Synergy and cores](skills/synergy-and-cores/SKILL.md) | Partners, pivot routes, role compression and hazard plan |
-| [Set optimization](skills/set-optimization/SKILL.md) | Role-specific sets, shared mechanics and stat benchmarks |
-| [Threatlist and matchup audit](skills/threatlist-and-matchup-audit/SKILL.md) | Metagame or supplied opponents, speed control and setup gaps |
-| [Gameplan and sequencing](skills/gameplan-and-sequencing/SKILL.md) | Human singles leads, switches, risk and endgame |
+| [Philosophy](.agents/skills/philosophy.md) | Win condition, consistency, testing and revision |
+| [Archetype](.agents/skills/archetype.md) | Choose a pace, defensive backbone and role mix |
+| [Synergy and cores](.agents/skills/synergy-and-cores.md) | Partners, pivot routes, role compression and hazard plan |
+| [Set optimization](.agents/skills/set-optimization.md) | Role-specific moves, item, ability and support costs |
+| [Stat benchmarks](.agents/skills/stat-benchmarks.md) | Named Speed, damage, survival and investment targets |
+| [Hazard planning](.agents/skills/hazard-planning.md) | Entry hazards, removal, denial and repeated entries |
+| [Threatlist and matchup audit](.agents/skills/threatlist-and-matchup-audit.md) | Metagame or supplied opponents, speed control and setup gaps |
+| [Gameplan and sequencing](.agents/skills/gameplan-and-sequencing.md) | Human singles leads, switches, risk and endgame |
 
 These are Markdown skills. Explicitly supply the appropriate repository file to your
 agent, or install them using a client skill folder; see [load the skills](docs/guides/skills.md).
-Preserve the relative `skills/`, `docs/`, and `examples/` layout when copying.
+OpenCode V2 discovers `.agents/skills/*.md` directly. Preserve the relative
+`.agents/skills/`, `docs/`, and `examples/` layout when copying.
 
 The [coverage ledger](docs/playlist-coverage.md) links all 45 Pinkacross videos to
 timestamped lessons and per-video limitations. Review covered machine transcripts only.
@@ -81,28 +85,38 @@ The skills work without local media or transcription tools.
 ## Tools
 
 `POKE_LAB_TOOL_PROFILE` selects `core` (default) or `full`; other values fail startup.
-The default advertises the six core tools below; the calculators are registered and
-callable through `poke_module`. Full also advertises `damage`, `speed`, and
-`ev_benchmark` directly, using the same registry and validation. Legacy v1 names are
+The default advertises the six core tools below; deeper tools are registered and
+callable through `poke_module`. Full also advertises `damage`, `speed`,
+`ev_benchmark`, `slots`, `ablate`, `what_if`, `optimize`, and `verify` directly,
+using the same registry and validation. Legacy v1 names are
 not registered, even through the gateway.
 
 All inputs reject unknown properties. Names are at most 100 characters; queries 200.
 `limit` is 1–20 (default 10). Format IDs must be lowercase `gen` + generation 1–9 +
-alphanumeric format identifier. Source format is context, never a rules-enforcement switch.
+alphanumeric format identifier. A research source format does not select validation
+rules; explicit evaluation `scope.format` does.
 
 | Tool | Input | Output |
 | --- | --- | --- |
 | `status` | `{}` | Installed server/mechanics versions and snapshots, tool/rules profiles, engine/index availability, challenge state, slot support |
-| `search_knowledge` | A research `kind` and its fields (below) | Local mechanics, attributed sets/usage, or challenge rules; not an indexed search yet |
-| `validate_team` | `roster` | `data.status`: `pass`, `fail`, or `unknown`; errors/warnings/unresolved findings and per-check outcomes |
-| `audit_team` | `roster`, optional `opponent` | `data.analysis`: `structural_coverage` without opponent, `structural_matchup` with opponent; type-chart evidence only, not realistic threat verdicts |
+| `search_knowledge` | Bounded `kind`, optional text/identifier and structured filters | Attributed offline records; compatibility research paths below |
+| `validate_team` | `roster` or pinned `team`, optional `scope` | `data.status`: `pass`, `fail`, or `unknown`; exact checked scope, findings and context identity |
+| `audit_team` | `roster` or pinned `team`, optional `scope`, `detail` | Separate profile verdicts, ranked evidence, context identity; `full` includes all rows; supplemental chart evidence under `structural` |
 | `search_teams` | `query`, optional `format`, `limit` | Source-linked references and six-member structured source rosters where available |
 | `poke_module` | `action`: `list`, `describe`, or `call` (below) | Registered tool summaries, one schema, or the exact target result |
 | `damage` | `attacker`, `defender`, `move`, optional `isCrit`, `useZ`, `field` | Exact supported single-hit rolls, conditional KO fractions, entry/residual and second-hit evidence, and provenance; unsupported or missing state stays `unresolved` |
 | `speed` | `attacker`, `defender`, optional `attackerMove`, `defenderMove`, `field` | Final Speed, priority, margin and move order (ties included); unsupported timing stays `unresolved` |
 | `ev_benchmark` | `speed` or `damage` fields plus `target`, `stat`, optional `maxEV` | Minimum EV in one stat within 252/510 budgets for `outspeed`, `ohko`, `two_hit_ko`, `survive_one`, or `survive_two`; `met`, `unreachable`, or `unresolved` |
+| `slots` | `action`: `list`, `get`, `init`, `stage`, `undo`, `redo`, `checkpoint`, `restore` | Immutable revisions, pinned heads, independent writable-slot histories |
+| `what_if` | `base`, independent `proposals`, optional `scope`, `max_evals` | Full-profile deltas without saved changes |
+| `ablate` | `base`, `components`, optional `pairwise`, `scope`, `max_evals` | Independent removals and pair interaction evidence; diagnostic rosters are not finished teams |
+| `optimize` | `base`, explicit `goal`, `candidates`, optional `scope`, `max_evals` | Deterministic cumulative scratch edits, tradeoffs and stopping reason; never automatically updates main |
+| `verify` | `base`, `proposed`, `goal`, `contextId`, optional `scope`, `apply`, expected heads | Full-evidence certification or rejection; explicit eligible promotion is atomic |
 
-`search_knowledge` accepts exactly one of these shapes:
+Indexed kinds are `pokemon`, `moves`, `abilities`, `items`, `learnsets`, `sets`,
+`research`, `usage`, `spawn`, `trainers`, and `profiles`. Text discovery and exact
+`id`, `format`, `month`, and `rating` filters preserve missing/alternative data and
+source snapshot identities. Existing research shapes remain available when no index exists:
 
 - `kind: "pokemon"`: required `query`, optional `limit`; canonical matches/forms, types, stats, abilities, historical learnset markers.
 - `kind: "sets"`: required `species`, optional source `format`, `query`, `limit`; attributed templates with fixed fields and separate alternatives.
@@ -114,8 +128,7 @@ Gateway calls use `{"action":"list"}` for names/descriptions only,
 `{"action":"call","name":"audit_team","args":{"roster":[]}}`.
 `args` defaults to `{}`. Only registered tools may be described or called; gateway
 self-access and legacy names are errors. Target validation and the 2 MB response cap
-apply equally to direct and gateway calls. Sandbox operations and future engines remain
-unregistered.
+apply equally to direct and gateway calls. Describe the current schema before a mutation.
 
 Calculators require complete sets (level, nature, ability, explicit item choice,
 status, gender, health, and every EV/IV) plus an explicit `field` (`{}` for clear).
@@ -151,14 +164,17 @@ and `teraType`. Missing data is never silently defaulted. `item: ""` explicitly 
 Numeric transport bounds are wider than legality so invalid levels/EVs/IVs can produce
 findings; non-integers, negative stat values, and more than four moves are transport errors.
 
-`pass` covers **only** supported structure, explicit challenge rules, recognized identifiers,
+Without a selected format, `pass` covers **only** supported structure, explicitly selected challenge rules, recognized identifiers,
 ability ownership, form requirements, numeric budgets, and direct Gen 9 machine/level-up
 move combinations. All six EVs and IVs, level, nature, ability, explicit item choice, and
 at least one move are required to establish this limited pass. Fewer than four deliberately
 chosen moves are allowed. Partial maps remain unknown even when their supplied entries fit.
 
-Historical/breeding/event/inherited sources, hidden abilities, battle forms, gimmick
-activation/coexistence and unresolved challenge restrictions yield `unknown`. Contradictory
+With `scope.format`, the pinned `@pkmn/sim` validator checks that named ruleset and
+records its snapshot. Historical/breeding/event/inherited sources, hidden abilities,
+battle forms and gimmicks remain unknown whenever the selected checks cannot establish
+compatibility; research templates do not prove it. Unresolved challenge restrictions
+also prevent a pass. Contradictory
 hard rules or numeric/identifier incompatibilities yield `fail` even if other checks are unknown.
 Finding indices are zero-based. Preferences are never enforced as hard rules.
 
@@ -179,9 +195,9 @@ No coverage result proves a counter, safe switch, speed advantage, or victory.
 
 ## Challenge approval
 
-Follow [the challenge skill](skills/challenge-management/SKILL.md). Propose the full document,
+Follow [challenge approval](docs/guides/challenge.md). Propose the full document,
 separate hard rules/preferences, show changes, and obtain human confirmation of that exact
-document **before** saving. The MCP server deliberately exposes no write tool.
+document **before** saving. No MCP tool edits the challenge document.
 
 Use JSON-compatible YAML frontmatter (JSON between `---` lines), as in
 [the example](examples/challenge.example.md). After approval, pipe the approved text into:
@@ -206,7 +222,37 @@ No profile means level cap 100, duplicate species allowed, no explicit bans/pref
 Gimmicks are undeclared, not automatically enabled. Relevant gimmick choices remain unknown
 until declared. An active profile must explicitly declare a gimmick list; `[]` enables none.
 Category restrictions (e.g. “legendary only”) need verified explicit lists or an unresolved
-entry. Spawn/acquisition checks remain unsupported.
+entry. Challenge rules apply only with `scope: {"challenge":true}`. Acquisition checks
+are separately opt-in through `scope.cobbleverse` with explicit buckets and conditions;
+missing or conditional evidence remains unresolved. Archive membership alone proves nothing.
+
+## Scope, slots, and comparison safety
+
+An unscoped audit requests OU and National Dex separately. `scope.format` selects
+one named format. An explicit `opponent` roster or indexed `scope.trainer` replaces
+the default samples; incomplete opponents stay unknown. Challenge scope needs approved
+rules and sufficient threat context. A missing profile is never substituted.
+
+Use `team: {"slot":"main","head":"<64-character revision hash>"}` instead of
+`roster` to pin an evaluation. Sandbox `base`/`proposed` accept a roster array or that
+slot/head object. Main and reference initialize once. Candidate staging forks main;
+subsequent edits require both expected heads. Reference is immutable. Undo, redo,
+named checkpoints, and restore affect only the selected writable slot.
+
+State persists in `.poke-lab/state.sqlite` under the resolved `POKE_LAB_ROOT` and is
+separate from the read-only knowledge index. Scratch tools do not write revisions.
+Budgets default to 50, cap at 250, and count each fully evaluated distinct candidate
+across all selected profiles once; the baseline is separate. No partial candidate wins.
+Optimization requires a named metric and `up`/`down`; verification also permits `flat`.
+Any new exposure, known legality failure, failed target, or unresolved evidence blocks
+certification. Summary top-five limits never hide rows from verification.
+Sandbox results intern repeated evidence under `data.evidenceTable`; resolve an
+`evidenceRef` there rather than interpreting the reference hash as a calculation.
+
+Verification previews unless `apply:true`. Application requires pinned main/candidate
+heads, matching expected heads, and an unchanged `contextId`. A successful application
+appends one main revision; rejected, uncertified, stale and preview results leave state
+unchanged. Back up local state before any future schema upgrade.
 
 ## Sources and refresh
 
@@ -223,6 +269,17 @@ in process memory, keyed by canonical URL. Failure may return the previous snaps
 there is no disk cache, offline research guarantee, silent TTL, or background refresh.
 Record the tool output if you need historical research reproducibility; mutable upstream
 URLs are not an archive. Identical analysis inputs and pinned snapshots are deterministic.
+Evaluation uses only pinned local evidence and never performs a live refresh.
+
+Build the offline index explicitly with `node dist/knowledge.js --input <manifest.json>`
+under the intended `POKE_LAB_ROOT`. The input must be inside that workspace.
+Alternatively, `--archive <bundle.zip>` accepts a bounded ZIP containing only
+`manifest.json` with that same record schema; it does not interpret arbitrary game
+archives. Inputs are bounded, attributed local records; see the
+controlled fixtures in `test/fixtures/knowledge/` for the accepted manifest shape.
+`POKE_LAB_INDEX` can select an explicit index path inside the workspace. A failed rebuild preserves the prior
+valid database; the running server opens it read-only. Import only data you may use and
+redistribute. Generated indexes, state, reports, archives and local config are ignored.
 
 Requests have a five-second total timeout and 8 MB decompressed-response cap. Only fixed
 allowlisted source paths are constructed; pkmn's one verified exact mirror redirect is
@@ -231,8 +288,7 @@ permitted, other redirects refused. Tool output is capped at 2 MB; narrow the qu
 ## Verification and limits
 
 ```sh
-npm run typecheck
-npm test
+npm run verify
 npm run smoke
 ```
 
@@ -241,6 +297,18 @@ Live smoke checks run separately, print source identities, and exit nonzero for 
 No live source is required for the deterministic suite. For a focused loop, build then
 run `node --test test/validation.test.mjs` (or another single test file).
 
-Deferred: official OU/NatDex/AG rules and banlists, Cobbleverse archive/spawn/trainer
-adapters, doubles, UI/hosting, battle simulation, measured win rates, automated
-optimization, and RCT/bot behavior. Local ZIPs remain private and untracked.
+`npm run benchmark` runs the twelve pinned PokeBench selectors twice with external
+network connections blocked and writes normalized local results to ignored
+`reports/pokebench.json`. Missing selectors or any failing/non-deterministic case fail
+the command. Expected-result review and release readiness are reported separately;
+a green regression run alone is not a reviewed release or a measured v1/v2 gain.
+The [pinned A/B record](benchmarks/v1-v2.json) distinguishes unsupported v1 features
+from the unrecorded replay; the [case manifest](benchmarks/pokebench.json) names the
+versioned inputs and independent reference basis for each selector.
+Live skill routing is a separate model/configuration-dependent eight-of-eight target;
+see [routing scenarios](docs/skill-scenarios.md). Publish no raw traces.
+
+Known release blockers: reviewed production OU/National Dex samples, independent
+benchmark expected-result review, a pinned v1 A/B run, and recorded isolated live routing.
+Doubles, UI/hosting, full battle simulation, measured win rates, unrestricted team
+generation, and RCT/bot behavior remain out of scope. Local ZIPs stay private/untracked.

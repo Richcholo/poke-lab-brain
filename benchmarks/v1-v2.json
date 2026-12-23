@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "v1Commit": "f33ebfda1f4a8aa331da4471c9d517ff5ddcd80a",
+  "v1Record": "docs/delivery.md",
+  "status": "unresolved",
+  "reason": "No isolated v1 replay with reviewed canonical v2 adapters has been recorded. Unsupported features are not counted as failed calculations or measured gains.",
+  "cases": [
+    {"id": "PB01", "v1": "not-run", "note": "Legacy challenge restrictions exist, but explicit opt-in scope semantics require an independently reviewed adapter."},
+    {"id": "PB02", "v1": "unsupported", "note": "No indexed acquisition-bucket validation."},
+    {"id": "PB03", "v1": "unsupported", "note": "No indexed acquisition evidence."},
+    {"id": "PB04", "v1": "unsupported", "note": "No exact damage engine."},
+    {"id": "PB05", "v1": "unsupported", "note": "No minimum-EV damage benchmark."},
+    {"id": "PB06", "v1": "unsupported", "note": "No exact Speed/EV engine."},
+    {"id": "PB07", "v1": "unsupported", "note": "No realistic format-specific threat profiles."},
+    {"id": "PB08", "v1": "unsupported", "note": "Structural chart checks do not establish repeated-entry outcomes."},
+    {"id": "PB09", "v1": "unsupported", "note": "Structural chart checks do not establish setup exposure."},
+    {"id": "PB10", "v1": "unsupported", "note": "No persistent candidate verification/promotion."},
+    {"id": "PB11", "v1": "unsupported", "note": "No full-evidence promotion gate."},
+    {"id": "PB12", "v1": "unsupported", "note": "No budgeted sandbox or optimization."}
+  ]
+}

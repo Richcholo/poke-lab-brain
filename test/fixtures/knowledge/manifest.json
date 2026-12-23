@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "attribution": "Controlled local test evidence; not production game data.",
+  "records": [
+    {"kind":"spawn","id":"conditional","text":"Conditional twilight meadow encounter","source":{"url":"https://example.invalid/spawns","retrievedAt":"2026-01-01T00:00:00.000Z","snapshot":"fixture-spawns-v1"},"data":{"conditions":["twilight"],"alternatives":[{"bucket":"meadow"},{"bucket":"forest"}]}},
+    {"kind":"usage","id":"fixturemon","text":"Fixturemon monthly usage","format":"gen9ou","month":"2026-01","rating":1500,"source":{"url":"https://example.invalid/usage","retrievedAt":"2026-02-01T00:00:00.000Z","snapshot":"fixture-usage-v1","format":"gen9ou"},"data":{"usage":0.12}},
+    {"kind":"usage","id":"fixturemon","text":"Fixturemon monthly usage","format":"gen9ou","month":"2026-02","rating":1500,"source":{"url":"https://example.invalid/usage","retrievedAt":"2026-03-01T00:00:00.000Z","snapshot":"fixture-usage-v2","format":"gen9ou"},"data":{"usage":null}},
+    {"kind":"pokemon","id":"beta","text":"Electric meadow fixture","source":{"url":"https://example.invalid/species","retrievedAt":"2026-01-01T00:00:00.000Z","snapshot":"fixture-species-v1"},"data":{"types":["Electric"]}},
+    {"kind":"pokemon","id":"alpha","text":"Electric meadow fixture","source":{"url":"https://example.invalid/species","retrievedAt":"2026-01-01T00:00:00.000Z","snapshot":"fixture-species-v1"},"data":{"types":["Electric"]}}
+  ]
+}

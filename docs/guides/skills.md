@@ -1,84 +1,45 @@
-# Load the skills
+# Load the eight skills
 
-The workflow instructions are Markdown skills, separate from the MCP server. Load
-[team research](../../skills/team-research/SKILL.md) when composing or reviewing a
-team, and [challenge management](../../skills/challenge-management/SKILL.md) when
-editing restrictions. Team research routes to six focused building skills.
+The MCP server owns calculation, validation and scanning. These version-controlled
+skills own strategic judgment. [Team research](research.md) and
+[challenge approval](challenge.md) are shared workflows, not additional skills.
 
-## Simplest method: point the agent at the checkout
+## OpenCode V2 discovery
 
-Any agent that can read files can use the skills without client-specific setup. In
-your team project instructions (or your first prompt), include the absolute path:
+Open the checkout as the working directory. The canonical skill bodies live in
+`.agents/skills/<id>.md`, a project compatibility source supported by
+[OpenCode V2](https://opencode.ai/docs/skills). Flat Markdown files at that source's
+root are directly discoverable; the filename determines the ID. There are no copies,
+symlinks, generated catalogs or repository-local OpenCode configuration to maintain.
+OpenCode reloads skills on save; `/reload` forces discovery if needed.
 
-```text
-Before building or reviewing a team, read
-/abs/poke-lab-brain/skills/team-research/SKILL.md
-and follow its links. Before changing restrictions, read
-/abs/poke-lab-brain/skills/challenge-management/SKILL.md.
-```
+Keep the checkout intact: links from `.agents/skills/` reach `../../docs/` and the
+other skill files. Do not copy isolated skill files into a different directory.
+For another working directory, add the checkout's absolute `.agents/skills` path to
+the documented `skills` array in your own OpenCode config. Keep machine-specific
+paths and credentials outside version control. Agents without skill discovery can
+read the linked file directly.
 
-Keep the whole checkout in place: the files cite sibling `skills/`, `docs/lessons/`,
-`docs/playlist-coverage.md`, and `examples/challenge.example.md` with relative paths.
-This method also stays up to date after `git pull`.
-
-## Client-discovered skills
-
-Clients that automatically discover skills expect a `skills/<name>/SKILL.md` folder.
-Because the skills link to `../../docs/` and `../../examples/`, copy the three sibling
-trees so those relative links still resolve:
-
-```sh
-# Run from the poke-lab-brain checkout. Copy into a team project.
-mkdir -p /abs/team/.agents
-cp -R skills docs examples /abs/team/.agents/
-```
-
-PowerShell equivalent:
-
-```powershell
-New-Item -ItemType Directory -Force C:\teams\my-team\.agents
-Copy-Item -Recurse skills,docs,examples C:\teams\my-team\.agents
-```
-
-That puts files at `.agents/skills/<name>/SKILL.md`, `.agents/docs/...`, and
-`.agents/examples/...`; `../../docs/` from a skill resolves to `.agents/docs/`. For
-machine-wide installation, use `~/.agents` instead of `/abs/team/.agents`.
-
-Each client has its own skills parent folder. Put `skills/`, `docs/`, and `examples/`
-inside that parent folder:
-
-| Client | Project parent | User parent |
-| --- | --- | --- |
-| Codex, Gemini CLI, Copilot, Antigravity, Grok, OpenCode (`.agents` compatibility) | `.agents` | `~/.agents` |
-| Claude Code | `.claude` | `~/.claude` |
-| OpenCode | `.opencode` | `~/.config/opencode` |
-| Copilot CLI personal skills | n/a | `~/.copilot` (or shared `~/.agents`) |
-| Antigravity global skills | n/a | `~/.gemini/config` |
-| Factory Droid | `.factory` | n/a |
-
-Claude Code also accepts `.claude/skills`, Copilot accepts `.github/skills` or
-`.claude/skills`, and Grok also reads `.cursor/skills`; use the same sibling-copy rule
-for whichever parent you choose. Restart or start a new session after copying so the
-client discovers the skills.
-
-Do not copy only `SKILL.md` files. Their citations to `docs/` and `examples/` would
-break, and updates would need a manual re-copy. After `git pull`, re-copy if you use
-this method. If a client cannot discover `.agents` skills, use the explicit-path
-method above.
-
-## Skill names and use
-
-| Skill | Use for |
+| Skill ID | Decision |
 | --- | --- |
-| [Team research](../../skills/team-research/SKILL.md) | Entry workflow for composing or reviewing a team |
-| [Challenge management](../../skills/challenge-management/SKILL.md) | Editing challenge rules; requires approval of the exact proposal |
-| [Philosophy](../../skills/philosophy/SKILL.md) | Win condition, consistency, testing and revision |
-| [Archetype](../../skills/archetype/SKILL.md) | Pace, defensive backbone and role mix |
-| [Synergy and cores](../../skills/synergy-and-cores/SKILL.md) | Partners, pivot routes, role compression and hazard plan |
-| [Set optimization](../../skills/set-optimization/SKILL.md) | Role-specific sets, shared mechanics and stat benchmarks |
-| [Threatlist and matchup audit](../../skills/threatlist-and-matchup-audit/SKILL.md) | Metagame or supplied opponents, speed control and setup gaps |
-| [Gameplan and sequencing](../../skills/gameplan-and-sequencing/SKILL.md) | Singles leads, switches, risk and endgame |
+| [philosophy](../../.agents/skills/philosophy.md) | Win condition, consistency and one-change testing |
+| [archetype](../../.agents/skills/archetype.md) | Pace, renewable defense and role budget |
+| [synergy-and-cores](../../.agents/skills/synergy-and-cores.md) | Partners, pivots and role compression |
+| [set-optimization](../../.agents/skills/set-optimization.md) | Moves, ability, item and shared-resource tradeoffs |
+| [stat-benchmarks](../../.agents/skills/stat-benchmarks.md) | Named numerical outcomes and allocation costs |
+| [hazard-planning](../../.agents/skills/hazard-planning.md) | Field investment, preservation and entry budgets |
+| [threatlist-and-matchup-audit](../../.agents/skills/threatlist-and-matchup-audit.md) | Evidence-backed responses, bottlenecks and scope |
+| [gameplan-and-sequencing](../../.agents/skills/gameplan-and-sequencing.md) | Leads, positioning, risk and commit timing |
 
-The server exposes no write tools. Saving a challenge still follows the human-approval
-step in the [README](../../README.md#challenge-approval); installing skills does not
-grant permission to save one.
+Descriptions make all eight model-invokable. Load only the skill needed for the
+current decision; a handoff is not an instruction to preload all eight. Discovery
+does not grant write approval or make tool limitations disappear.
+
+## Checks and live evidence
+
+Run `node --test test/skills.test.mjs test/routing.test.mjs` for artifact/link checks
+and deterministic routing-grader fixtures. These are offline checks, not observed
+model routing. The [routing protocol](../skill-scenarios.md#isolated-live-routing)
+defines eight unnamed prompts, required observations and the separate **8/8 live
+target**. No live result is claimed until fresh sessions run under an explicitly
+pinned model and recorded core-profile configuration.
