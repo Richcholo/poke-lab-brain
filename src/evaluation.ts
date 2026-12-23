@@ -1,5 +1,5 @@
 import {createHash} from 'node:crypto';
-import {readFile} from 'node:fs/promises';
+import {readFile, readdir} from 'node:fs/promises';
 import {z} from 'zod';
 import {roster as rosterSchema, type Member, type Source} from './contracts.js';
 import {damage, damageSchema, speed, speedSchema, engineSource, adapterSource} from './calculation.js';
@@ -34,7 +34,7 @@ async function context(scope?: Scope) {
     return {format, source: engine.source ?? null, error: engine.error ?? null,
       definition: engine.validator ? {...engine.validator.format, ruleTable: [...engine.validator.ruleTable]} : null};
   });
-  const implementation = await Promise.all(['evaluation.js', 'validation.js', 'calculation.js', 'mechanics.js', 'workbench-contracts.js']
+  const implementation = await Promise.all((await readdir(new URL('.', import.meta.url))).filter(file => file.endsWith('.js')).sort()
     .map(async file => ({file, content: await readFile(new URL(file, import.meta.url), 'utf8')})));
   const lock = JSON.parse(await readFile(new URL('../package-lock.json', import.meta.url), 'utf8'));
   const challengeIdentity = challenge && {active: challenge.active, profile: challenge.profile, error: challenge.error,
