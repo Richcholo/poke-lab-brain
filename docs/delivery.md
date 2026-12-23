@@ -1,11 +1,9 @@
 # Issue #1 delivery status
 
 Parent: [Spec: agent-first competitive 6v6 singles MCP builder](https://github.com/Richcholo/poke-lab-brain/issues/1).
-This implementation is a working server delivery, **not completion of the full parent**.
-The initial server delivery deferred #8 and playlist sign-off in #9 after the 45-caption
-availability check. The user has now resumed lesson review following local transcription.
-All 45 ASR texts were reviewed; the user explicitly accepted the documented gaps and
-approved cleanup. The 45 raw ASR files were removed; audiovisual verification remains absent.
+The eight delivery slices cover a local stdio server, eight MCP tools, six building
+skills and two workflow skills. The [coverage ledger](playlist-coverage.md) records
+approval of the 45 ASR reviews, their limitations and the removal of the raw text.
 
 | Slice | Delivered evidence | Remaining limitation |
 | --- | --- | --- |
@@ -16,9 +14,18 @@ approved cleanup. The 45 raw ASR files were removed; audiovisual verification re
 | #6 Validation | Stable findings; six-member/numeric/ban/duplicate/identifier/ability/form checks; limited direct-source combinations | Full historical/event/hidden-ability/gimmick compatibility stays unknown, never official AG legality |
 | #7 Coverage/matchups | Deterministic base chart, dual types/immunities, damaging-move coverage, conditional caveats | Abilities/items/battle-state effects not applied; no damage/speed/win claims |
 | #8 Playlist skills | 45/45 ASR-text reviews; timestamped lessons/exclusions; six reasoning skills plus two workflow skills; scenario/citation checks; explicit coverage/gap approval and verified removal of 45 raw transcripts | ASR-only scope explicitly accepted; audiovisual, visual-only, exact-mechanics/name/timing gaps remain disclosed, not resolved |
-| #9 Complete workflow | Real stdio fixture-backed acceptance, live smoke command, installation/contracts/source docs; playlist scope accepted and cleanup audited | Issue closure not performed; no claim of full audiovisual verification or current competitive validity |
+| #9 Complete workflow | Real stdio fixture-backed acceptance, live smoke command, installation/contracts/source docs; playlist scope accepted and cleanup audited | External sources can change; the workflow does not establish current competitive viability |
 
 ## Verification record
+
+Final acceptance (2026-12-23): `npm run typecheck` passed, `npm test` passed **19/19**
+and the separate live smoke run passed **4/4**. The stdio tests now distinguish
+malformed five-member samples and HTTP 503 failures from an empty search (#4),
+check required form items and incomplete teams independently (#6), and verify
+that preferences permit a pass while malformed or unresolved rules prevent it.
+The full workflow checks source presence for all eight tools and format context
+for all three research calls (#9). Both ZIPs remain ignored and untracked. The
+workspace and index scans found no raw transcripts or captions.
 
 - TypeScript build/typecheck and deterministic suite exercise public stdio calls, strict
   inputs, exact form lookup/inheritance, network failures/malformed/timeout/size/redirect
@@ -36,7 +43,7 @@ approved cleanup. The 45 raw ASR files were removed; audiovisual verification re
   explicit user approval of coverage and verification gaps.
   Archive inputs remain untouched and ignored.
   Existing untracked agent instructions/docs are user material and are not included in
-  implementation commits. Issue closure is not performed.
+  implementation commits.
 
 ## Resumed playlist review
 

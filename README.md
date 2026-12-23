@@ -7,7 +7,7 @@ An agent assembles the team; this is not an optimizer, simulator, or winning-tea
 machine transcripts have been substantively reviewed and distilled into six focused
 skills. This is **ASR-text review, not audiovisual verification**. The user approved the
 documented gaps and the 45 raw ASR files were removed; see the [coverage ledger](docs/playlist-coverage.md)
-and [delivery gaps](docs/delivery.md) before treating issue #1 as done.
+and [verification results and limits](docs/delivery.md).
 
 ## Install and connect
 

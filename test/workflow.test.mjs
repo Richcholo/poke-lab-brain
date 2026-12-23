@@ -32,6 +32,7 @@ test('agent completes research, approved challenge, validation, and structural c
   assert.equal(usage.data.month, '2026-11');
   assert.equal(usage.data.rating, 1500);
   const teams = await call(client, 'search_teams', {query: 'Fixture', format: 'gen9ou'});
+  for (const output of [sets, usage, teams]) assert.equal(output.sources[0].format, 'gen9ou');
   const roster = teams.data.teams[0].roster;
   const profile = {schemaVersion: 1, teamSize: 6, levelCap: 100, duplicatePolicy: 'allow', bans: {species: [], moves: [], items: [], abilities: []}, gimmicks: [], unresolved: [], preferences: ['Prefer varied species, not a hard restriction']};
   const document = `---\n${JSON.stringify(profile)}\n---\nApproved fixture challenge.\n`;
@@ -48,6 +49,7 @@ test('agent completes research, approved challenge, validation, and structural c
   assert.equal(matchup.data.playerIntoOpponent[0].chartPressures[0].multiplier, 4);
   for (const output of [lookup, sets, usage, teams, rules, validation, coverage, matchup]) {
     assert.ok(output.limitations.length);
+    assert.ok(output.sources.length);
     for (const source of output.sources) {
       assert.ok(URL.canParse(source.url));
       assert.ok(Number.isFinite(Date.parse(source.retrievedAt)));

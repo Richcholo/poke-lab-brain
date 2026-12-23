@@ -51,12 +51,32 @@ test('sample teams preserve source fields that affect play and distinguish compl
   ])));
   const client = await connect(t, {upstream});
   const teams = await call(client, 'search_teams', {query: 'e', format: 'gen9ou'});
+  assert.equal(teams.data.teams[0].url, 'https://data.pkmn.cc/teams/gen9ou.json');
+  assert.equal(teams.data.teams[0].url, teams.sources[0].url);
+  assert.equal(teams.sources[0].format, 'gen9ou');
   assert.equal(teams.data.teams[0].kind, 'structured_team');
   assert.equal(teams.data.teams[0].roster[0].happiness, 0);
   assert.equal(teams.data.teams[0].roster[0].hpType, 'Ice');
   assert.equal(teams.data.teams[1].kind, 'reference');
   assert.equal(teams.data.teams[1].structuredRetrieval, 'unsupported');
   assert.equal((await call(client, 'search_teams', {query: 'absent', format: 'gen9ou'})).status, 'empty');
+});
+
+test('sample team retrieval reports malformed rosters and outages as unavailable', async t => {
+  const upstream = await fixture(t, (url, res) => {
+    if (url.endsWith('/gen9ou.json')) {
+      const data = Array.from({length: 5}, () => ({species: 'Pikachu', moves: ['Thunderbolt']}));
+      return res.end(JSON.stringify([{name: 'Example', data}]));
+    }
+    res.writeHead(503).end();
+  });
+  const client = await connect(t, {upstream});
+  for (const [format, reason] of [['gen9ou', /schema/i], ['gen9nationaldex', /503/]]) {
+    const result = await call(client, 'search_teams', {query: 'Example', format});
+    assert.equal(result.status, 'unavailable');
+    assert.deepEqual(result.sources, []);
+    assert.match(result.limitations.join(' '), reason);
+  }
 });
 
 test('canonical pkmn endpoint follows only its exact verified GitHub Pages mirror path', async t => {
