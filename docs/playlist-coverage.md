@@ -1,4 +1,4 @@
-# Playlist coverage ledger — ASR review complete, approval pending
+# Playlist coverage ledger — ASR coverage approved, raw text removed
 
 Reviewed 2026-12-23 for issues [#8](https://github.com/Richcholo/poke-lab-brain/issues/8)
 and [#1](https://github.com/Richcholo/poke-lab-brain/issues/1).
@@ -8,7 +8,7 @@ The checked inventory contains **45 videos**. Future playlist edits need a new i
 ## Review scope and gaps
 
 **45/45 available machine transcripts substantively read in full; 0/45 audiovisually
-verified. Coverage approval and transcript cleanup are pending.** Each detailed review
+verified. User-approved ASR coverage; raw transcript cleanup complete.** Each detailed review
 retains multiple timestamped lessons, historical context, substantive exclusions, actual
 transcript span, and uncertainty. Ranges in the index below locate a major lesson, not
 the entire review. They are approximate ASR navigation aids, not verified chapters.
@@ -110,18 +110,29 @@ species rankings, separate weather/Tera mechanics guides, and bot strategies are
 manufactured as additional skills. The detail files preserve why specific advice was
 excluded. [Scenario checks](skill-scenarios.md) assess these boundaries, not win rates.
 
-## Coverage approval and deletion gate
+## Coverage approval and cleanup record
 
-**Not yet approved. No raw transcripts deleted.** The user authorized parallel review
-and document-integrity/scenario checks, while retaining the coverage-approval gate.
-Ask for explicit approval of this ASR-text coverage and acceptance of its audiovisual,
-visual-only, name/mechanics, and timing gaps before cleanup. If those gaps are unacceptable,
-retain the raw files and obtain the required media verification; never relabel them complete.
+On 2026-12-23, after receiving the ledger and explicit gap summary, the user selected
+**“Approve and delete ASR.”** This approves the ASR-text coverage and accepts the lack
+of audiovisual verification, visual-only/exact-mechanics/name uncertainty, approximate
+timing, and row 13's unknown ~4.49-second audio tail. It does not certify those gaps
+resolved or establish current competitive correctness.
 
-After approval, delete only the 45 generated `transcripts/<inventory-id>.asr.jsonl` files
-and any specifically identified raw-text temporary copies. Check ignored/hidden workspace
-files and the Git index for leftovers; record exactly what was removed. Do not recursively
-delete `transcripts/`: preserve audio, metadata, models, environment, helpers, unrelated
-user material, and local ZIP archives unless separately authorized. Keep raw text ignored
-until deletion. At review time `git ls-files` found no tracked transcripts/audio/ZIPs;
-the 45 ASR files are ignored and no `.partial` files remain. Verify again during cleanup.
+After both post-commit review axes returned no actionable findings, cleanup removed
+exactly the **45** `transcripts/<inventory-id>.asr.jsonl` files. Each filename and its
+metadata video ID were checked against this inventory before removal. No other paths
+were targeted. No raw-text temporary copies or partial files were found.
+
+Verification after deletion:
+
+- Recursive workspace scan including hidden/ignored paths: no `*.asr.jsonl`,
+  `*.asr.jsonl.partial`, `*.transcript.*`, `*.vtt`, or `*.srt` files remain.
+- Git index: no transcript-related paths or raw caption entries; raw files were never
+  committed. The ignored directory remains ignored for any future transcription.
+- Preserved: 45 audio files, 46 metadata files (including playlist metadata), models,
+  environment, transcription helper/logs, and unrelated user material. ZIP paths were
+  never targeted. There was no recursive directory deletion.
+
+Future regenerated transcripts require a fresh scope-specific approval gate; this record
+authorizes only the completed cleanup above. Durable citations and lesson reviews work
+without raw text. Re-verifying exact wording would require retranscription or media review.

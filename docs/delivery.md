@@ -4,7 +4,8 @@ Parent: [Spec: agent-first competitive 6v6 singles MCP builder](https://github.c
 This implementation is a working server delivery, **not completion of the full parent**.
 The initial server delivery deferred #8 and playlist sign-off in #9 after the 45-caption
 availability check. The user has now resumed lesson review following local transcription.
-All 45 ASR texts were reviewed; audiovisual gaps, coverage approval, and cleanup remain open.
+All 45 ASR texts were reviewed; the user explicitly accepted the documented gaps and
+approved cleanup. The 45 raw ASR files were removed; audiovisual verification remains absent.
 
 | Slice | Delivered evidence | Remaining limitation |
 | --- | --- | --- |
@@ -14,8 +15,8 @@ All 45 ASR texts were reviewed; audiovisual gaps, coverage approval, and cleanup
 | #5 Challenge/rules | Approval-gated fixed-target CLI, machine-readable Markdown, get_ruleset, default/malformed/ambiguous handling | Agent/operator is responsible for obtaining genuine human approval |
 | #6 Validation | Stable findings; six-member/numeric/ban/duplicate/identifier/ability/form checks; limited direct-source combinations | Full historical/event/hidden-ability/gimmick compatibility stays unknown, never official AG legality |
 | #7 Coverage/matchups | Deterministic base chart, dual types/immunities, damaging-move coverage, conditional caveats | Abilities/items/battle-state effects not applied; no damage/speed/win claims |
-| #8 Playlist skills | 45/45 complete ASR-text reviews; timestamped lessons/exclusions; four focused reasoning skills plus two existing workflow skills; citation/inventory checks | Not audiovisual verification; visual-only/exact-mechanics/name/timing gaps need scope acceptance; coverage approval and conditional cleanup remain pending |
-| #9 Complete workflow | Real stdio fixture-backed end-to-end acceptance, live smoke command, installation/contracts/source docs | Cannot sign off parent workflow/playlist approval until #8 evidence is complete or the user explicitly accepts reduced scope |
+| #8 Playlist skills | 45/45 ASR-text reviews; timestamped lessons/exclusions; four reasoning skills plus two workflow skills; scenario/citation checks; explicit coverage/gap approval and verified removal of 45 raw transcripts | ASR-only scope explicitly accepted; audiovisual, visual-only, exact-mechanics/name/timing gaps remain disclosed, not resolved |
+| #9 Complete workflow | Real stdio fixture-backed acceptance, live smoke command, installation/contracts/source docs; playlist scope accepted and cleanup audited | Issue closure not performed; no claim of full audiovisual verification or current competitive validity |
 
 ## Verification record
 
@@ -31,7 +32,8 @@ All 45 ASR texts were reviewed; audiovisual gaps, coverage approval, and cleanup
   deliberately excluded from core acceptance.
 - Dependency audit after exact pins: no reported vulnerabilities (`npm audit`).
 - At the initial server delivery no transcripts had been generated or deleted. The
-  resumed playlist slice reviewed 45 ignored ASR files and has not deleted them.
+  resumed playlist slice reviewed 45 ignored ASR files, then deleted them only after
+  explicit user approval of coverage and verification gaps.
   Archive inputs remain untouched and ignored.
   Existing untracked agent instructions/docs are user material and are not included in
   implementation commits. Issue closure is not performed.
@@ -52,14 +54,23 @@ The [scenario record](skill-scenarios.md) covers reasoning and evidence boundari
 Independent document walkthrough: 20/20 scenarios supported after three clarity fixes.
 Verification for this slice: `npm run typecheck`, focused `test/skills.test.mjs` and
 `test/workflow.test.mjs`, and `npm test` (15/15 passing). Live-source smoke was not rerun:
-no server or retrieval behavior changed. No transcript cleanup has been performed.
+no server or retrieval behavior changed. Transcript cleanup was subsequently performed
+as recorded below.
 
-Remaining acceptance: ask the user to approve **ASR-text coverage** and explicitly accept
-the documented audiovisual/visual-only/mechanics/name/timing gaps, or obtain additional
-verification if they decline. Only after approval remove the 45 identified ASR files
-and any identified raw temporary copies; verify workspace and Git-index absence. Preserve
-audio, metadata, environment/models, helpers, ZIPs, and unrelated user material. No missing
-video text is hidden, but no audiovisual-completeness claim is made.
+The user then explicitly approved **ASR-text coverage** and accepted the documented
+audiovisual/visual-only/mechanics/name/timing gaps, including row 13's unknown short tail.
+After post-commit review, exactly 45 inventory-matched ASR files were deleted. A recursive
+hidden/ignored workspace scan and Git-index check found no raw transcript/caption files
+or partial copies. Audio, metadata, models/environment, helpers/logs, and unrelated user
+material were preserved; ZIPs were not targeted. See the ledger's exact cleanup record.
+This is accepted scoped coverage, not an audiovisual-completeness claim.
+
+Post-commit review against user-confirmed baseline `b358f86`:
+
+- **Standards:** no actionable findings.
+- **Spec:** no actionable findings; ASR grounding spot-checks supported the sampled
+  Web sequencing, role-compression, and calculation-order citations.
+- Both axes explicitly distinguished document checks from media/mechanics verification.
 
 ## Post-commit review
 

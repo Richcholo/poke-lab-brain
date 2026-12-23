@@ -5,8 +5,8 @@ An agent assembles the team; this is not an optimizer, simulator, or winning-tea
 
 **Delivery status:** the server and deterministic workflow are implemented. All 45 playlist
 machine transcripts have been substantively reviewed and distilled into four focused
-skills. This is **ASR-text review, not audiovisual verification**. Coverage/gap approval
-and transcript cleanup remain pending; see the [coverage ledger](docs/playlist-coverage.md)
+skills. This is **ASR-text review, not audiovisual verification**. The user approved the
+documented gaps and the 45 raw ASR files were removed; see the [coverage ledger](docs/playlist-coverage.md)
 and [delivery gaps](docs/delivery.md) before treating issue #1 as done.
 
 ## Install and connect
@@ -55,8 +55,8 @@ relative `skills/`, `docs/`, and `examples/` layout when copying; the skills' ci
 and workflow references depend on it.
 Lesson summaries credit Pinkacross and retain timestamped citations and historical
 format context. Exact mechanics, current viability, visual examples, and ASR names
-are not certified; consult the ledger's per-video exclusions. Raw transcripts stay
-ignored until explicit coverage approval, then only the identified raw text is removed.
+are not certified; consult the ledger's per-video exclusions. Raw transcript text was
+removed after explicit coverage approval; audio, metadata, and helpers were preserved.
 
 ## Tools
 
