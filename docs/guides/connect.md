@@ -403,9 +403,10 @@ It reads the pinned local dex and does not need the network. Next call
 `search_knowledge` with `{"kind":"ruleset"}` to inspect the active challenge/profile.
 For live usage research, use `{"kind":"usage","format":"gen9ou"}`, or follow
 [team research](../../skills/team-research/SKILL.md).
-Set `POKE_LAB_TOOL_PROFILE` in the server environment to `core` (default) or `full`;
-both currently expose the same six tools because deeper engines are not implemented yet.
-Use `poke_module` to list, describe, and call registered tools; old tool names are errors.
+Set `POKE_LAB_TOOL_PROFILE` in the server environment to `core` (default) or `full`.
+Core advertises six tools and calls the registered `damage`, `speed`, and `ev_benchmark`
+calculators through `poke_module`; full also advertises those three directly. Use
+`poke_module` to list, describe, and call registered tools; old tool names are errors.
 
 Common problems:
 

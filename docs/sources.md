@@ -7,6 +7,8 @@ permission to republish copyrighted content.
 | Source | Verified coverage / suitability | Terms and attribution |
 | --- | --- | --- |
 | [`@pkmn/dex`](https://www.npmjs.com/package/@pkmn/dex/v/0.11.3) | Pinned species/forms, stats, abilities, items, moves, type chart, and asynchronous learnsets; no full legality validator | MIT package; derives from Pokémon Showdown, MIT; see notices below |
+| [`@smogon/calc`](https://www.npmjs.com/package/@smogon/calc/v/0.12.0) | Pinned Gen 9 damage and Speed calculations with exact rolls, KO chances, field/status/item/ability modifiers; not a simulator or legality validator | MIT package from Smogon damage-calc contributors; see notices below |
+| [`@pkmn/data`](https://www.npmjs.com/package/@pkmn/data/v/0.11.3) | Pinned adapter exposing pkmn species/move data to the calculator; paired with `@pkmn/dex` | MIT package from pkmn contributors; see notices below |
 | [`/sets/FORMAT.json`](https://data.pkmn.cc/sets/gen9nationaldex.json) | Named source templates; alternatives can be arrays even for EVs/items/moves. Values may be elided. No guarantee all slash combinations are valid | Sets/analyses are © Smogon and contributors; fetched on demand with attribution, not bundled or licensed as our code |
 | [`/teams/FORMAT.json`](https://data.pkmn.cc/teams/gen9nationaldex.json) | Curated sample-team data; six-member source rosters; names/authors can be inaccurate, defaults elided. References identify this source/index, not original posts | Smogon/contributor source material via pkmn; preserve source fields, including happiness/Hidden Power type, rather than inventing defaults |
 | [Smogon monthly stats](https://www.smogon.com/stats/) | Monthly `FORMAT-RATING.txt` tables; rank, species, usage percent, raw count. Live 2026-11 National Dex table verified | Aggregate statistics described as public domain by pkmn; attribute Smogon statistics project |
@@ -40,10 +42,11 @@ Live verification established those exact targets. The server always requests ca
 URLs first, permits only their matching mirror path, records canonical provenance, and
 refuses any second/other redirect. Do not replace this with unrestricted redirect following.
 
-## MIT notices for mechanics dependencies
+## MIT notices for mechanics and calculation dependencies
 
 Copyright (c) 2020-2026 pkmn contributors — [pkmn/ps license](https://github.com/pkmn/ps/blob/main/LICENSE).
 Copyright (c) 2011-2026 Guangcong Luo and other contributors, http://pokemonshowdown.com/
+@smogon/calc contributors — [smogon/damage-calc license](https://github.com/smogon/damage-calc/blob/master/LICENSE).
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of
 this software and associated documentation files (the "Software"), to deal in

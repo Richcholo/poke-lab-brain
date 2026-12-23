@@ -7,13 +7,14 @@ import pkg from '../package.json' with {type: 'json'};
 import {connect, call, fixture} from './client.mjs';
 
 const core = ['status', 'search_knowledge', 'validate_team', 'audit_team', 'search_teams', 'poke_module'];
+const calculators = ['damage', 'speed', 'ev_benchmark'];
 const legacy = ['lookup_pokemon', 'search_sets', 'get_usage', 'get_ruleset', 'check_type_coverage', 'evaluate_matchup'];
 
 test('core and full discovery expose only registered canonical tools, never legacy aliases', async t => {
   for (const profile of [undefined, 'core', 'full']) {
     const client = await connect(t, {profile});
     const {tools} = await client.listTools();
-    assert.deepEqual(tools.map(tool => tool.name), core);
+    assert.deepEqual(tools.map(tool => tool.name), profile === 'full' ? [...core, ...calculators] : core);
     for (const tool of tools) {
       for (const branch of tool.inputSchema.anyOf ?? tool.inputSchema.oneOf ?? [tool.inputSchema]) {
         assert.equal(branch.additionalProperties, false, tool.name);
@@ -24,7 +25,7 @@ test('core and full discovery expose only registered canonical tools, never lega
   }
 });
 
-test('status reports unavailable engines and live challenge state without creating team state', async t => {
+test('status reports installed engines and live challenge state without creating team state', async t => {
   const root = await mkdtemp(join(tmpdir(), 'poke-status-'));
   t.after(() => rm(root, {recursive: true, force: true}));
   for (const profile of ['core', 'full']) {
@@ -36,9 +37,12 @@ test('status reports unavailable engines and live challenge state without creati
     assert.equal(output.data.engines.mechanics.available, true);
     assert.equal(output.data.engines.mechanics.snapshot, output.sources[0].snapshot);
     assert.equal(output.data.engines.structuralAnalysis.available, true);
-    for (const name of ['damage', 'speed', 'evBenchmark', 'formatValidation']) {
-      assert.equal(output.data.engines[name].available, false);
+    for (const name of ['damage', 'speed', 'evBenchmark']) {
+      assert.equal(output.data.engines[name].available, true);
+      assert.equal(output.data.engines[name].snapshot, output.sources.find(source => source.url.includes('@smogon/calc')).snapshot);
     }
+    assert.ok(output.sources.some(source => source.snapshot.startsWith('@pkmn/data@0.11.3;')));
+    assert.equal(output.data.engines.formatValidation.available, false);
     assert.deepEqual(output.data.knowledgeIndex, {available: false, snapshot: null});
     assert.deepEqual(output.data.slots, {available: false, exists: false});
     assert.equal(output.data.rulesProfiles.namedFormatsEnforced, false);
@@ -57,16 +61,18 @@ test('status reports unavailable engines and live challenge state without creati
   const active = await call(client, 'status');
   assert.equal(active.status, 'ok');
   assert.equal(active.data.challenge.profile.levelCap, 50);
-  assert.equal(active.sources.length, 2);
+  assert.equal(active.sources.length, 4);
   assert.deepEqual(await readdir(root), ['challenge.md']);
 });
 
 test('gateway discovery and calls share schemas, results, and validation with direct tools', async t => {
+  const full = await connect(t, {profile: 'full'});
+  const {tools: allTools} = await full.listTools();
   for (const profile of ['core', 'full']) {
     const client = await connect(t, {profile});
     const {tools} = await client.listTools();
     const listed = await call(client, 'poke_module', {action: 'list'});
-    assert.deepEqual(listed.data.tools, tools.filter(tool => tool.name !== 'poke_module')
+    assert.deepEqual(listed.data.tools, allTools.filter(tool => tool.name !== 'poke_module')
       .map(({name, description}) => ({name, description})));
     for (const [name, args] of [
       ['status', {}], ['search_knowledge', {kind: 'pokemon', query: 'Pikachu', limit: 1}],
@@ -78,7 +84,7 @@ test('gateway discovery and calls share schemas, results, and validation with di
       assert.equal((await client.callTool({name: 'poke_module', arguments: {action: 'call', name, args: {unexpected: true}}})).isError, true);
     }
     assert.deepEqual(await call(client, 'poke_module', {action: 'call', name: 'status'}), await call(client, 'status'));
-    for (const name of [...legacy, 'damage', 'speed', 'ev_benchmark', 'slots', 'ablate', 'what_if', 'optimize', 'verify', 'constructor', '__proto__', 'poke_module']) {
+    for (const name of [...legacy, 'slots', 'ablate', 'what_if', 'optimize', 'verify', 'constructor', '__proto__', 'poke_module']) {
       for (const action of ['describe', 'call']) {
         assert.equal((await client.callTool({name: 'poke_module', arguments: {action, name}})).isError, true, `${action} ${name}`);
       }

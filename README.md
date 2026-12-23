@@ -3,8 +3,10 @@
 Local stdio MCP tools for evidence-grounded competitive 6v6 singles team building.
 An agent assembles the team; this is not an optimizer, simulator, or winning-team guarantee.
 
-**V2 migration:** six core tools now preserve v1 research and structural checks.
-Calculators, indexed knowledge, realistic audits, and persistent slots are not implemented yet.
+**V2 migration:** six core tools preserve v1 research and structural checks.
+`damage`, `speed`, and `ev_benchmark` add certified Gen 9 singles calculations and
+minimum-EV benchmarks through the gateway (direct in the `full` profile). Indexed
+knowledge, realistic threat audits, and persistent slots are not implemented yet.
 The [v1 verification record](docs/delivery.md) remains unchanged.
 
 ## Quick start
@@ -79,10 +81,10 @@ The skills work without local media or transcription tools.
 ## Tools
 
 `POKE_LAB_TOOL_PROFILE` selects `core` (default) or `full`; other values fail startup.
-The default advertises exactly the six tools below. Full adds registered canonical module
-tools directly for debugging, using the same registry and validation as the gateway.
-There are no module tools yet, so both profiles currently advertise the same six tools.
-Legacy v1 names are not registered, even through the gateway.
+The default advertises the six core tools below; the calculators are registered and
+callable through `poke_module`. Full also advertises `damage`, `speed`, and
+`ev_benchmark` directly, using the same registry and validation. Legacy v1 names are
+not registered, even through the gateway.
 
 All inputs reject unknown properties. Names are at most 100 characters; queries 200.
 `limit` is 1–20 (default 10). Format IDs must be lowercase `gen` + generation 1–9 +
@@ -96,6 +98,9 @@ alphanumeric format identifier. Source format is context, never a rules-enforcem
 | `audit_team` | `roster`, optional `opponent` | `data.analysis`: `structural_coverage` without opponent, `structural_matchup` with opponent; type-chart evidence only, not realistic threat verdicts |
 | `search_teams` | `query`, optional `format`, `limit` | Source-linked references and six-member structured source rosters where available |
 | `poke_module` | `action`: `list`, `describe`, or `call` (below) | Registered tool summaries, one schema, or the exact target result |
+| `damage` | `attacker`, `defender`, `move`, optional `isCrit`, `useZ`, `field` | Exact supported single-hit rolls, conditional KO fractions, entry/residual and second-hit evidence, and provenance; unsupported or missing state stays `unresolved` |
+| `speed` | `attacker`, `defender`, optional `attackerMove`, `defenderMove`, `field` | Final Speed, priority, margin and move order (ties included); unsupported timing stays `unresolved` |
+| `ev_benchmark` | `speed` or `damage` fields plus `target`, `stat`, optional `maxEV` | Minimum EV in one stat within 252/510 budgets for `outspeed`, `ohko`, `two_hit_ko`, `survive_one`, or `survive_two`; `met`, `unreachable`, or `unresolved` |
 
 `search_knowledge` accepts exactly one of these shapes:
 
@@ -109,8 +114,21 @@ Gateway calls use `{"action":"list"}` for names/descriptions only,
 `{"action":"call","name":"audit_team","args":{"roster":[]}}`.
 `args` defaults to `{}`. Only registered tools may be described or called; gateway
 self-access and legacy names are errors. Target validation and the 2 MB response cap
-apply equally to direct and gateway calls. Calculators and sandbox operations remain
-unregistered until implemented.
+apply equally to direct and gateway calls. Sandbox operations and future engines remain
+unregistered.
+
+Calculators require complete sets (level, nature, ability, explicit item choice,
+status, gender, health, and every EV/IV) plus an explicit `field` (`{}` for clear).
+Omitted boosts and flags mean zero/inactive; `item: ""` means no item. Results include
+the exact inputs, modifiers, and pinned engine/mechanics/adapter snapshots. Only a
+certified stable-state move/ability/item subset returns numeric claims; multi-hit,
+status/OHKO moves, unsupported transitions, and missing state stay `unresolved`.
+Damage probabilities are conditional on the move hitting with the supplied critical
+state and exclude secondary effects, opponent actions, and battle simulation.
+Two-hit evidence uses uninterrupted turns with fixed field/boost durations.
+`ev_benchmark` varies only the named stat from 0 while other EVs stay fixed;
+`outspeed` uses the resulting move order (including priority and Trick Room), and
+ties do not qualify.
 
 Absent source `format` for sets/teams returns `needs_context`; it does not default to OU.
 Usage defaults to the previous **UTC calendar month**, rating 0, without substituting a
@@ -193,9 +211,11 @@ entry. Spawn/acquisition checks remain unsupported.
 ## Sources and refresh
 
 See [source suitability, terms, and attribution](docs/sources.md).
-Mechanics are installed offline from exact locked `@pkmn/dex@0.11.3`; upgrading mechanics
-requires updating the dependency, recorded source identity, and acceptance expectations.
-The retrieval timestamp records this pinned distribution's initial acquisition, not each lookup.
+Mechanics are installed offline from exact locked `@pkmn/dex@0.11.3`, with calculation
+logic from `@smogon/calc@0.12.0` and its `@pkmn/data@0.11.3` adapter; upgrading any of
+them requires updating the dependency, recorded source identity, and acceptance
+expectations. The retrieval timestamp records each pinned distribution's initial
+acquisition, not each lookup.
 
 Network research refreshes on **every call**. At most eight validated snapshots are kept
 in process memory, keyed by canonical URL. Failure may return the previous snapshot with
@@ -222,5 +242,5 @@ No live source is required for the deterministic suite. For a focused loop, buil
 run `node --test test/validation.test.mjs` (or another single test file).
 
 Deferred: official OU/NatDex/AG rules and banlists, Cobbleverse archive/spawn/trainer
-adapters, doubles, UI/hosting, damage calculations, battle simulation, measured win rates,
-automated optimization, and RCT/bot behavior. Local ZIPs remain private and untracked.
+adapters, doubles, UI/hosting, battle simulation, measured win rates, automated
+optimization, and RCT/bot behavior. Local ZIPs remain private and untracked.

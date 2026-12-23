@@ -56,11 +56,18 @@ after any linked change; state which power, bulk, Speed or team duty the gain co
 
 ## Verify and return
 
-This MCP supplies no final-stat, Speed or damage calculator. Use a compatible external
-calculator or verified reference. Record URL/version, both sets, level, health, boosts,
-status, field and transformations needed to reproduce each result. Mark each target
-**met**, **missed** or **unverified** with the result or missing check. If evidence is
-missing, keep a supported baseline and specify the test. Never invent precise spreads.
+Use `speed` for final Speed and move order, `damage` for exact single-hit rolls and
+conditional KO fractions, and `ev_benchmark` for minimum investment in one stat within
+252/510 budgets. They are registered in `poke_module` (`describe`, then `call`) and
+advertised directly in the `full` profile. Supply complete sets, level, health, status,
+gender, field (`{}` for clear), and all EVs/IVs; results include inputs, modifiers and
+engine snapshots. Check `calc_breakdown.unresolved` and limitations: only certified
+stable-state move/ability/item subsets are exact, and unsupported or missing state
+returns `unresolved` without numeric claims. For unsupported cases use a compatible
+external calculator or verified reference and record URL/version and the inputs needed
+to reproduce it. Mark each target **met**, **missed** or **unverified** with the result
+or missing check. If evidence is missing, keep a supported baseline and specify the test.
+Never invent precise spreads.
 
 Return one concrete set with known fields, its job, benchmark results and tradeoffs.
 Run `validate_team` on the full six. Resolve `fail` findings and surface `unknown`

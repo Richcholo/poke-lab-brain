@@ -21,7 +21,7 @@ Record **threat/set → entry opportunity → primary response → cost and fail
 3. **Setup:** Name the denial play, then grant one realistic setup turn. Who survives, disrupts, forces out or finishes the boosted threat? Explain the follow-up. Flag **missing setup answers** if no credible stop remains.
 4. **Progress:** Against recovery and repeated switches, show how the hazard plan or breaker creates lasting progress toward the win condition. Retest with the busiest check weakened or a shared transformation spent. Flag a **potential auto-loss** if a plausible sweep or defensive lock leaves no playable line.
 
-Use **covered** for a supported line at the required frequency, **conditional** for a specific dependency, **exposed** for no line, **unknown** for missing evidence. Chart tools establish neither safe switches nor outcomes. Verify exact Speed, damage and survival separately with cited inputs and results; leave unsupported benchmarks unknown. MCP supplies no battle simulation or win rates.
+Use **covered** for a supported line at the required frequency, **conditional** for a specific dependency, **exposed** for no line, **unknown** for missing evidence. Chart tools establish neither safe switches nor outcomes. Use `speed`, `damage` and `ev_benchmark` via `poke_module` (or directly in the full profile) with complete cited inputs for supported exact Speed, damage and survival checks; leave unsupported benchmarks unknown. MCP supplies no battle simulation or win rates.
 
 ## Utility audit
 
