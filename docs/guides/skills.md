@@ -22,14 +22,14 @@ read the linked file directly.
 
 | Skill ID | Decision |
 | --- | --- |
-| [philosophy](../../.agents/skills/philosophy.md) | Win condition, consistency and one-change testing |
-| [archetype](../../.agents/skills/archetype.md) | Pace, renewable defense and role budget |
+| [philosophy](../../.agents/skills/philosophy.md) | Build/revise from favorites: win condition, consistency and one-change testing |
+| [archetype](../../.agents/skills/archetype.md) | Classify an existing team: pace, renewable defense and role budget |
 | [synergy-and-cores](../../.agents/skills/synergy-and-cores.md) | Partners, pivots and role compression |
-| [set-optimization](../../.agents/skills/set-optimization.md) | Moves, ability, item and shared-resource tradeoffs |
+| [set-optimization](../../.agents/skills/set-optimization.md) | One member's moves, ability, item and shared-resource tradeoffs |
 | [stat-benchmarks](../../.agents/skills/stat-benchmarks.md) | Named numerical outcomes and allocation costs |
 | [hazard-planning](../../.agents/skills/hazard-planning.md) | Field investment, preservation and entry budgets |
-| [threatlist-and-matchup-audit](../../.agents/skills/threatlist-and-matchup-audit.md) | Evidence-backed responses, bottlenecks and scope |
-| [gameplan-and-sequencing](../../.agents/skills/gameplan-and-sequencing.md) | Leads, positioning, risk and commit timing |
+| [threatlist-and-matchup-audit](../../.agents/skills/threatlist-and-matchup-audit.md) | Supplied-roster audit: responses, bottlenecks and scope |
+| [gameplan-and-sequencing](../../.agents/skills/gameplan-and-sequencing.md) | Finished-team piloting: leads, positioning, risk and commit timing |
 
 Descriptions make all eight model-invokable. Load only the skill needed for the
 current decision; a handoff is not an instruction to preload all eight. Discovery

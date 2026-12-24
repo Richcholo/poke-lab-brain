@@ -289,7 +289,7 @@ export async function benchmark() {
     review: manifest.review, deterministicPassed: cases.every(entry => entry.passed), releaseReady: false,
     blockers: ['Independent review of the benchmark expected-result references is pending.',
       'Independent review of the clean-tree v1/v2 compatibility replay adapter is pending.',
-      'Complete threat-state evidence for certified numeric coverage is required; approved local profiles keep all 560 scenario verdicts unknown.'], cases};
+      'Complete threat-state evidence for certified numeric coverage is required; approved local profiles keep all scenario verdicts unknown because source fields are missing.'], cases};
   await writeFile(resolve(root, 'reports/pokebench.json'), `${JSON.stringify(report, null, 2)}\n`, {mode: 0o600});
   return report;
 }

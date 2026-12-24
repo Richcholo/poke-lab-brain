@@ -64,14 +64,14 @@ eight focused reasoning skills own the strategic decisions:
 
 | Skill | Use for |
 | --- | --- |
-| [Philosophy](.agents/skills/philosophy.md) | Win condition, consistency, testing and revision |
-| [Archetype](.agents/skills/archetype.md) | Choose a pace, defensive backbone and role mix |
+| [Philosophy](.agents/skills/philosophy.md) | Build or revise from favorites: win condition, baseline and one-change tests |
+| [Archetype](.agents/skills/archetype.md) | Classify an existing team's pace, defensive backbone and role mix |
 | [Synergy and cores](.agents/skills/synergy-and-cores.md) | Partners, pivot routes, role compression and hazard plan |
-| [Set optimization](.agents/skills/set-optimization.md) | Role-specific moves, item, ability and support costs |
+| [Set optimization](.agents/skills/set-optimization.md) | One member's moves, item, ability and support costs |
 | [Stat benchmarks](.agents/skills/stat-benchmarks.md) | Named Speed, damage, survival and investment targets |
 | [Hazard planning](.agents/skills/hazard-planning.md) | Entry hazards, removal, denial and repeated entries |
-| [Threatlist and matchup audit](.agents/skills/threatlist-and-matchup-audit.md) | Metagame or supplied opponents, speed control and setup gaps |
-| [Gameplan and sequencing](.agents/skills/gameplan-and-sequencing.md) | Human singles leads, switches, risk and endgame |
+| [Threatlist and matchup audit](.agents/skills/threatlist-and-matchup-audit.md) | Supplied opponent rosters: speed control, setup gaps and responses |
+| [Gameplan and sequencing](.agents/skills/gameplan-and-sequencing.md) | Pilot a finished team: leads, switches, risk and endgame |
 
 These are Markdown skills. Explicitly supply the appropriate repository file to your
 agent, or install them using a client skill folder; see [load the skills](docs/guides/skills.md).
