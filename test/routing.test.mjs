@@ -63,6 +63,11 @@ test('summaries separate the eight-case live target from fixtures and unrun sess
   assert.equal(gradeRun({...input, runs: [{...run, completed: false}]}).passed, 0);
 });
 
+test('routing provenance accepts multi-segment OpenCode model IDs', () => {
+  assert.equal(gradeRun({...input, environment: {...environment, model: 'yudin/O/deepseek-v4.1-flash-1214'}}).environment.model,
+    'yudin/O/deepseek-v4.1-flash-1214');
+});
+
 test('routing provenance rejects impossible UTC recording dates', () => {
   assert.throws(() => gradeRun({...input,
     environment: {...environment, recordedAt: '2026-02-30T00:00:00.000Z'}}));

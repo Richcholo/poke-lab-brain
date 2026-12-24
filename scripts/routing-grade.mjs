@@ -53,7 +53,7 @@ export function gradeRun(input) {
   const env = input.environment;
   exactKeys(env, ['model', 'toolProfile', 'opencodeVersion', 'serverVersion', 'repoCommit', 'skillDigest',
     'coreConfigDigest', 'evidenceDigest', 'scenarioDigest', 'platform', 'recordedAt']);
-  if (typeof env.model !== 'string' || !/^[\w.-]+\/[\w.-]+(?:#[\w.-]+)?$/.test(env.model) ||
+  if (typeof env.model !== 'string' || !/^[\w.-]+(?:\/[\w.-]+)+(?:#[\w.-]+)?$/.test(env.model) ||
       env.model.length > 200 || env.toolProfile !== 'core' ||
       !['opencodeVersion', 'serverVersion', 'platform'].every(key => isToken(env[key])) ||
       typeof env.repoCommit !== 'string' || !/^[a-f0-9]{40}$/.test(env.repoCommit) ||
