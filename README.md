@@ -75,6 +75,9 @@ eight focused reasoning skills own the strategic decisions:
 
 These are Markdown skills. Explicitly supply the appropriate repository file to your
 agent, or install them using a client skill folder; see [load the skills](docs/guides/skills.md).
+MCP-only clients can discover and load all eight from any working directory: each is
+listed as a read-only `skill://<name>` resource (`text/markdown`) and as an MCP prompt
+with the same name and description, returning the exact Markdown content.
 OpenCode V2 discovers `.agents/skills/*.md` directly. Preserve the relative
 `.agents/skills/`, `docs/`, and `examples/` layout when copying.
 

@@ -1,8 +1,9 @@
 import {Server} from '@modelcontextprotocol/sdk/server/index.js';
 import {StdioServerTransport} from '@modelcontextprotocol/sdk/server/stdio.js';
-import {CallToolRequestSchema, ListToolsRequestSchema, type Tool} from '@modelcontextprotocol/sdk/types.js';
+import {CallToolRequestSchema, ListToolsRequestSchema, ListResourcesRequestSchema, ReadResourceRequestSchema,
+  ListPromptsRequestSchema, GetPromptRequestSchema, ErrorCode, McpError, type Tool} from '@modelcontextprotocol/sdk/types.js';
 import {z} from 'zod';
-import {readFile} from 'node:fs/promises';
+import {readFile, readdir} from 'node:fs/promises';
 import {query, limit, name, format, roster, result} from './contracts.js';
 import {lookupPokemon, mechanicsSource} from './mechanics.js';
 import {searchSets, searchTeams, getUsage} from './sources.js';
@@ -20,7 +21,7 @@ import {evidenceResult} from './evidence.js';
 const profile = z.enum(['core', 'full']).parse(process.env.POKE_LAB_TOOL_PROFILE ?? 'core');
 const {version} = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
 const server = new Server({name: 'poke-lab-brain', version}, {
-  capabilities: {tools: {}},
+  capabilities: {tools: {}, resources: {}, prompts: {}},
   instructions: 'Use status for engines, snapshots, profiles, and slots. search_knowledge queries the offline index; legacy sets/usage research can retrieve attributed sources only when no index exists. Evaluation never retrieves live data. validate_team applies challenge and Cobbleverse rules only through explicit scope. audit_team keeps OU and National Dex separate; unavailable profiles and unsupported scenarios remain unresolved, not exposed. Use the eight focused skills for strategic judgment and concise research/challenge guides for workflow. Discover calculations and sandbox tools with poke_module list, describe, call. Sandbox comparisons never change slots; verify previews by default and promotion needs explicit apply, current context, and pinned main/candidate heads.',
 });
 const tools = new Map<string, {description: string; schema: z.ZodType; core: boolean; readOnly: boolean; run: (args: never) => Promise<object>}>();
@@ -132,5 +133,37 @@ server.setRequestHandler(CallToolRequestSchema, async request => {
   } catch (error) {
     return {isError: true, content: [{type: 'text', text: (error instanceof Error ? error.message : 'Tool failed').slice(0, 2000)}]};
   }
+});
+const skillsDirectory = new URL('../.agents/skills/', import.meta.url);
+async function loadSkills() {
+  const entries = await readdir(skillsDirectory, {withFileTypes: true});
+  return Promise.all(entries
+    .filter(entry => entry.isFile() && /^[\w-]+\.md$/.test(entry.name))
+    .map(async entry => {
+      const slug = entry.name.slice(0, -3);
+      const text = await readFile(new URL(entry.name, skillsDirectory), 'utf8');
+      const frontmatter = /^---\r?\nname: ([\w-]+)\r?\ndescription: ([^\r\n]+?)\r?\n---(?:\r?\n|$)/.exec(text);
+      if (frontmatter?.[1] !== slug || !frontmatter[2]) throw new Error(`Invalid skill frontmatter: ${entry.name}`);
+      return {slug, description: frontmatter[2], text};
+    }));
+}
+async function findSkill(match: (skill: {slug: string}) => boolean, label: string) {
+  const skill = (await loadSkills()).find(match);
+  if (!skill) throw new McpError(ErrorCode.InvalidParams, `Unknown skill ${label}`);
+  return skill;
+}
+server.setRequestHandler(ListResourcesRequestSchema, async () => ({resources: (await loadSkills()).map(({slug, description}) => ({
+  uri: `skill://${slug}`, name: slug, description, mimeType: 'text/markdown',
+}))}));
+server.setRequestHandler(ReadResourceRequestSchema, async request => {
+  const skill = await findSkill(({slug}) => request.params.uri === `skill://${slug}`, 'resource');
+  return {contents: [{uri: `skill://${skill.slug}`, mimeType: 'text/markdown', text: skill.text}]};
+});
+server.setRequestHandler(ListPromptsRequestSchema, async () => ({prompts: (await loadSkills()).map(({slug, description}) => ({
+  name: slug, description,
+}))}));
+server.setRequestHandler(GetPromptRequestSchema, async request => {
+  const skill = await findSkill(({slug}) => request.params.name === slug, 'prompt');
+  return {description: skill.description, messages: [{role: 'user', content: {type: 'text', text: skill.text}}]};
 });
 await server.connect(new StdioServerTransport());
