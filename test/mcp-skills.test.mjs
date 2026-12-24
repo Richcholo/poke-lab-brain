@@ -1,13 +1,14 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
 import {connect} from './client.mjs';
 
 const skills = ['philosophy', 'archetype', 'synergy-and-cores', 'set-optimization',
   'stat-benchmarks', 'hazard-planning', 'threatlist-and-matchup-audit', 'gameplan-and-sequencing'];
 
-test('MCP resources and prompts expose all eight skills byte-for-byte', async t => {
-  const client = await connect(t);
+test('MCP resources and prompts expose all eight skills byte-for-byte from outside the repo', async t => {
+  const client = await connect(t, {cwd: tmpdir()});
   const files = await Promise.all(skills.map(async slug => {
     const text = await readFile(new URL(`../.agents/skills/${slug}.md`, import.meta.url), 'utf8');
     const description = /^---\r?\nname: [\w-]+\r?\ndescription: ([^\r\n]+)\r?\n---/.exec(text)?.[1];

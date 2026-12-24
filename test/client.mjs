@@ -4,6 +4,7 @@ import {createServer} from 'node:http';
 import {appendFile, mkdtemp, rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
 
 export async function fixture(t, responder) {
   const server = createServer((req, res) => responder(decodeURIComponent(req.url.slice(1)), res));
@@ -12,7 +13,7 @@ export async function fixture(t, responder) {
   return `http://127.0.0.1:${server.address().port}`;
 }
 
-export async function connect(t, {root, upstream, profile} = {}) {
+export async function connect(t, {root, upstream, profile, cwd} = {}) {
   if (!root) {
     root = await mkdtemp(join(tmpdir(), 'poke-client-'));
     t.after(() => rm(root, {recursive: true, force: true}));
@@ -22,8 +23,10 @@ export async function connect(t, {root, upstream, profile} = {}) {
   if (profile !== undefined) env.POKE_LAB_TOOL_PROFILE = profile;
   const transport = new StdioClientTransport({
     command: process.execPath,
-    args: [...(upstream ? ['--import', './test/upstream.mjs'] : []), 'dist/server.js'],
+    args: [...(upstream ? ['--import', new URL('./upstream.mjs', import.meta.url).href] : []),
+      fileURLToPath(new URL('../dist/server.js', import.meta.url))],
     env,
+    cwd,
     stderr: 'pipe',
   });
   let diagnostics = '';
