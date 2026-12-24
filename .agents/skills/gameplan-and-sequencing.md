@@ -1,6 +1,6 @@
 ---
 name: gameplan-and-sequencing
-description: Pilot a finished team in human 6v6 singles. Use for lead selection, mid-game positioning, switching decisions, or sequencing a win condition.
+description: Pilot a finished human 6v6 singles team in battle with fixed sets: lead selection, first actions, mid-game positioning, switching, or sequencing a win condition. Not for team building or threat audits.
 ---
 
 # Gameplan and sequencing

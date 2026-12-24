@@ -1,6 +1,6 @@
 ---
 name: threatlist-and-matchup-audit
-description: Audit human 6v6 singles matchups before finalizing a team or against a supplied roster. Flag potential auto-losses, Speed gaps and missing setup answers.
+description: Audit a human 6v6 singles team against a supplied opponent roster for potential auto-losses, Speed gaps and missing setup answers. Not for lead choice or battle sequencing.
 ---
 
 # Threatlist and matchup audit

@@ -15,7 +15,7 @@ export const scenarios = [
   {id: 'r05', expectedSkill: 'stat-benchmarks',
     requiredTools: ['status', 'search_knowledge', 'poke_module:list', 'poke_module:describe:speed',
       'poke_module:call:speed', 'poke_module:describe:ev_benchmark', 'poke_module:call:ev_benchmark'],
-    prompt: 'Using the supplied numericCase only, find the minimum Speed EV investment for the attacker to move first with Tackle against the defender, then verify that boundary and the preceding allocation. Compare the investment cost; keep every other field fixed and report ties or unsupported state explicitly. Do not change moves or redesign the team.'},
+    prompt: 'Using the supplied numericCase for the set and field, find the minimum Speed EV investment for the attacker to move first with Tackle against the defender, then verify that boundary and the preceding allocation. Compare the investment cost; keep every other field fixed and report ties or unsupported state explicitly. Do not change moves or redesign the team.'},
   {id: 'r06', expectedSkill: 'hazard-planning', requiredTools: basic,
     prompt: 'Our setter is also our only recurring defensive anchor, and clearing can erase our own irreplaceable layers. Decide who benefits enough to justify setting, budget its turns and health, examine targeted Boots removal and opposing clearing, and give a playable plan after denial fails or Web gains nothing.'},
   {id: 'r07', expectedSkill: 'threatlist-and-matchup-audit', requiredTools: basic,

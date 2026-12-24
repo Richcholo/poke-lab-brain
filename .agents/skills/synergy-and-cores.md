@@ -1,6 +1,6 @@
 ---
 name: synergy-and-cores
-description: Choose singles partners, repair overloaded cores, trace pivot entry and exit routes, or judge type overlap and role compression.
+description: Choose singles partners, repair overloaded cores, trace a member's entry and exit route, or judge type overlap and role compression. Not for one member's moves, item or ability choice.
 ---
 
 # Synergy and cores

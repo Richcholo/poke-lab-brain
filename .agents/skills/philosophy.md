@@ -1,6 +1,6 @@
 ---
 name: philosophy
-description: Start, test or revise a human 6v6 singles team, clarify its win condition or decide whether a gimmick earns its cost.
+description: Build or revise a human 6v6 singles team from favorites: establish a shared win condition, choose an attributed baseline and test one controlled revision without inventing results.
 ---
 
 # Teambuilding philosophy

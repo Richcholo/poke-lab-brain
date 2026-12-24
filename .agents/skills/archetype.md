@@ -1,6 +1,6 @@
 ---
 name: archetype
-description: Choose or classify a human 6v6 singles team’s playstyle, or diagnose roles that conflict with its pace and win condition.
+description: Classify an existing human 6v6 singles team’s playstyle, or diagnose roles that conflict with its pace and win condition. Not for initial team building or battle sequencing.
 ---
 
 # Archetype

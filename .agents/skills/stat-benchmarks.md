@@ -1,13 +1,13 @@
 ---
 name: stat-benchmarks
-description: Verify a named Speed, survival, KO or repeat-entry target; compare EV, IV and nature allocations and the opportunity cost of a copied spread.
+description: Verify a named Speed, survival, KO or repeat-entry target; compare EV, IV and nature allocations and the opportunity cost of a copied spread. Not for moves, items or team redesign.
 ---
 
 # Stat benchmarks
 
 ## Pin the outcome
 
-Call `status` and read `search_knowledge` (`kind: "ruleset"`). Require the actual
+Before any calculator call, call `status` and read `search_knowledge` (`kind: "ruleset"`), even when the prompt supplies the set and field. Require the actual
 level, concrete sets, all EVs/IVs, nature, ability, item, health, status, gender,
 relevant boosts and field. Verify identities with `kind: "pokemon"`; a set source
 needs its format, date and snapshot. A historical spread is a hypothesis, not a

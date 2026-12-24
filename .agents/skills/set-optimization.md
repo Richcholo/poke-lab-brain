@@ -1,6 +1,6 @@
 ---
 name: set-optimization
-description: Choose a singles member's moves, item, ability and shared transformation for its team role; compare the utility and support costs of alternative sets.
+description: Choose one member's moves, item, ability and shared transformation for its team role; compare the utility and support costs of alternative sets. Not for partner choice, EV math or battle sequencing.
 ---
 
 # Set optimization
