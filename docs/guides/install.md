@@ -123,8 +123,7 @@ The command also exits nonzero if the pinned manifest, v1 source/runtime, v2 run
 harness, offline guard, dependency lock, installed dependency-version digest, node
 version or evidence hash differs from the recorded baseline in `benchmarks/v1-v2.json`.
 Commit and dirty-file provenance are recorded in the report but not compared. The
-current baseline is an interim partial record produced from a dirty tree (recorded in
-`benchmarks/v1-v2.json`); a clean-tree final rerun is still a release blocker.
+pinned baseline records a clean-tree rerun with an empty tracked-change list.
 Repinning requires independent review.
 Named validation results are observations, not certified legality: partial source
 sets and event/GO diagnostics need independent review. Apart from the explicitly
