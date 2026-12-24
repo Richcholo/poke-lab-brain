@@ -121,9 +121,11 @@ file hashes, calls, and canonical lookup/structural comparisons. Raw results go 
 `.local/replay/results.json`; the summary goes to ignored `reports/v1-v2.json`.
 The command also exits nonzero if the pinned manifest, v1 source/runtime, v2 runtime,
 harness, offline guard, dependency lock, installed dependency-version digest, node
-version or evidence hash differs from the recorded baseline in `benchmarks/v1-v2.json`;
-the commit and dirty-file provenance are recorded, not compared because the baseline
-records one final rerun. Repinning requires independent review.
+version or evidence hash differs from the recorded baseline in `benchmarks/v1-v2.json`.
+Commit and dirty-file provenance are recorded in the report but not compared. The
+current baseline is an interim partial record produced from a dirty tree (recorded in
+`benchmarks/v1-v2.json`); a clean-tree final rerun is still a release blocker.
+Repinning requires independent review.
 Named validation results are observations, not certified legality: partial source
 sets and event/GO diagnostics need independent review. Apart from the explicitly
 recorded Level 100 PokePaste assumption, no source defaults or production threat index

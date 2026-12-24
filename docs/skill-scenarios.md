@@ -69,10 +69,15 @@ derived for this builder. Historical examples do not establish present mechanics
 
 ## Isolated live routing
 
-**Target: 8/8 live cases. Current recorded live result: 6/8 at commit
-`905bc6fe507ab6c622d14b18e79f25616d1dbdff`; reviewed routing fixes are pending a fresh
-eight-session rerun. Fixture results and artifact discovery are not live routing
-evidence. No prior session may be reused as a routing sample.**
+**Target: 8/8 live cases. Current recorded live result: 4/8 at commit
+`ba4b86d2cc6ab31d6d1f248150723a705fc0ae9d` using `yudin/O/deepseek-v4.1-flash-1214`
+(core profile, OpenCode 2.6.7, server 0.1.0). r01 loaded three extra skills
+(archetype, gameplan-and-sequencing, threatlist-and-matchup-audit); r04 loaded extra
+synergy-and-cores; r05 omitted search_knowledge; r08 loaded extra
+threatlist-and-matchup-audit. r02, r03, r06 and r07 passed. The earlier 6/8 result at
+`905bc6fe507ab6c622d14b18e79f25616d1dbdff` used a different model and is historical
+only. Fixture results and artifact discovery are not live routing evidence. No prior
+session may be reused as a routing sample.**
 
 The version-controlled [scenario manifest](../scripts/routing-scenarios.mjs) owns
 eight prompts and tool expectations. Run `node scripts/routing-scenarios.mjs r01`

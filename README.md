@@ -315,9 +315,10 @@ network connections blocked and writes normalized local results to ignored
 `reports/pokebench.json`. Missing selectors or any failing/non-deterministic case fail
 the command. Expected-result review and release readiness are reported separately;
 a green regression run alone is not a reviewed release or a measured v1/v2 gain.
-The [pinned A/B record](benchmarks/v1-v2.json) distinguishes unsupported v1 features
-from the limited six-team compatibility replay; the [case manifest](benchmarks/pokebench.json) names the
-versioned inputs and independent reference basis for each selector.
+The [A/B record](benchmarks/v1-v2.json) is an interim partial baseline (recorded from
+a dirty tree; a clean-tree final rerun is pending) and distinguishes unsupported v1
+features from the limited six-team compatibility replay; the [case manifest](benchmarks/pokebench.json) names the
+versioned inputs and reference basis for each selector.
 The [calculation reference](benchmarks/calculation-reference.json) works PB04–PB06
 from separately implemented, checksummed simulator source; it is not reviewer sign-off
 or an independent mechanics dataset. All benchmark records contribute to the input digest.

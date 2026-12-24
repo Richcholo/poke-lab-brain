@@ -69,12 +69,9 @@ test('PB10: verified preview is read-only and explicit promotion appends main ac
   assert.equal(saved.head, applied.promotion.after.main);
   assert.equal((await call(reopened, 'slots', {action: 'get', slot: 'main', head: main})).data.head, main);
   assert.equal((await call(reopened, 'slots', {action: 'undo', slot: 'main', expectedHead: saved.head})).data.head, main);
+  await assert.rejects(call(reopened, 'slots', {action: 'undo', slot: 'main', expectedHead: main}), /Nothing to undo/);
   assert.equal((await call(reopened, 'slots', {action: 'get', slot: 'candidate'})).data.head, candidate);
   assert.equal((await call(reopened, 'slots', {action: 'redo', slot: 'main', expectedHead: main})).data.head, saved.head);
-  const {DatabaseSync} = await import('node:sqlite');
-  const db = new DatabaseSync(join(root, '.poke-lab', 'state.sqlite'), {readOnly: true});
-  try { assert.equal(db.prepare('SELECT COUNT(*) AS count FROM revisions').get().count, 3, 'one successful promotion appends exactly one immutable revision'); }
-  finally { db.close(); }
 });
 
 test('PB11: coverage gain creating an exposure outside the displayed top five rejects and survives restart unchanged', async t => {

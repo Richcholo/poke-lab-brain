@@ -11,7 +11,7 @@
     {"id": "PB04", "file": "test/calculation.test.mjs", "reference": "benchmarks/calculation-reference.json#PB04: worked rolls and ordered-pair fractions from separately implemented pinned simulator source; not a reviewer attestation."},
     {"id": "PB05", "file": "test/calculation.test.mjs", "reference": "benchmarks/calculation-reference.json#PB05: worked EV thresholds, preceding failing spreads, hazards and recovery from pinned simulator source; not a reviewer attestation."},
     {"id": "PB06", "file": "test/calculation.test.mjs", "reference": "benchmarks/calculation-reference.json#PB06: worked stat, priority, modifier and investment rules from pinned simulator source; not a reviewer attestation."},
-    {"id": "PB07", "file": "test/audit.test.mjs", "reference": "Separate profile rankings from explicitly reviewed synthetic scenarios; not a production metagame sample."},
+    {"id": "PB07", "file": "test/audit.test.mjs", "reference": "Separate profile rankings from synthetic fixture scenarios with a self-authored reviewBasis; not independently reviewed and not a production metagame sample."},
     {"id": "PB08", "file": "test/audit.test.mjs", "reference": "Repeated-entry diagnostic evidence; spec PB08."},
     {"id": "PB09", "file": "test/audit.test.mjs", "reference": "Explicit trainer setup scenario; spec PB09."},
     {"id": "PB10", "file": "test/verify.test.mjs", "reference": "Explicit application adds exactly one main revision; spec PB10."},
