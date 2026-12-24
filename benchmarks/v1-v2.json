@@ -8,7 +8,7 @@
     "manifest": "benchmarks/replay.json",
     "v2Commit": "980595986929ccab3f278528718a39e90d2ce067",
     "v2TrackedChanges": ["README.md", "benchmarks/default-profiles.json", "benchmarks/v1-v2.json", "docs/guides/install.md", "scripts/pokebench.mjs", "test/pokebench.test.mjs"],
-    "provenanceNote": "Interim partial baseline recorded from the dirty tree above. harnessSha256 is the scripts/pokebench.mjs content later committed at 0f688f8baaff0480536477d15c37a21c9da4c6b0; src/dist pins are unchanged from v2Commit. A clean-tree final rerun is required before release.",
+    "provenanceNote": "Interim partial baseline recorded from the dirty tree above; the subsequent commit 0f688f8baaff0480536477d15c37a21c9da4c6b0 also contains docs/skill-scenarios.md, which is not in the recorded dirty list. harnessSha256 is that commit's scripts/pokebench.mjs content; src/dist pins are unchanged from v2Commit. This baseline is not reproducible from a single commit; a clean-tree final rerun is required before release.",
     "node": "v24.20.0",
     "network": "denied",
     "repeats": 2,

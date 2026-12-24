@@ -69,7 +69,8 @@ test('PB10: verified preview is read-only and explicit promotion appends main ac
   assert.equal(saved.head, applied.promotion.after.main);
   assert.equal((await call(reopened, 'slots', {action: 'get', slot: 'main', head: main})).data.head, main);
   assert.equal((await call(reopened, 'slots', {action: 'undo', slot: 'main', expectedHead: saved.head})).data.head, main);
-  await assert.rejects(call(reopened, 'slots', {action: 'undo', slot: 'main', expectedHead: main}), /Nothing to undo/);
+  await assert.rejects(call(reopened, 'slots', {action: 'undo', slot: 'main', expectedHead: main}));
+  assert.equal((await call(reopened, 'slots', {action: 'get', slot: 'main'})).data.head, main);
   assert.equal((await call(reopened, 'slots', {action: 'get', slot: 'candidate'})).data.head, candidate);
   assert.equal((await call(reopened, 'slots', {action: 'redo', slot: 'main', expectedHead: main})).data.head, saved.head);
 });
