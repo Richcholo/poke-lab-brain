@@ -69,20 +69,21 @@ derived for this builder. Historical examples do not establish present mechanics
 
 ## Isolated live routing
 
-**Target: 8/8 live cases. Current recorded live result: 4/8 at commit
-`ba4b86d2cc6ab31d6d1f248150723a705fc0ae9d` using `yudin/O/deepseek-v4.1-flash-1214`
+**Target: 8/8 live cases. Current recorded live result: 8/8 at commit
+`4a1e14a2ac197736657f6fab41f318196106b34d` using `yudin/O/deepseek-v4.1-flash-1214`
 (core profile, OpenCode 2.6.7, server 0.1.0, win32-x64, recorded
-2026-12-24T02:38:37.771Z; skillDigest `b4f3caca2f090b3fcf2e0e62eec4eaf9e19d695185ace27c313444ed089c46a8`,
-scenarioDigest `1b304b1facfdffc814c807b75ae6dad236cc6a562f1105c537b84f6826b35e0a`,
-coreConfigDigest `c1ef4b1df1a6ae64ea12ffef4c6132312b23a4170303b773030657951f0a39dd`,
+2026-12-24T05:28:00.791Z; skillDigest `5b00fd29013318a9fea1cfbac4f88abc988a25102b5293e2855963f5a450b872`,
+scenarioDigest `16219630a98836f6b302208db7dd225b3d31fff79d68b0fa5c09aa7c1fb0f88e`,
+coreConfigDigest `b85c163758d0878816575b80df1a0a75b1cd8f6717a00959b271fa7fbb9db605`,
 evidenceDigest `c5aab66d645fa64a646810f51810688da41b64f6a665326dec9d7af50513f9de`;
-sanitized summary at ignored `.local/routing/rerun-ba4b86d/summary.json`). r01 loaded
-three extra skills (archetype, gameplan-and-sequencing, threatlist-and-matchup-audit);
-r04 loaded extra synergy-and-cores; r05 omitted search_knowledge; r08 loaded extra
-threatlist-and-matchup-audit. r02, r03, r06 and r07 passed. The earlier 6/8 result at
-`905bc6fe507ab6c622d14b18e79f25616d1dbdff` used a different model and is historical
-only. Fixture results and artifact discovery are not live routing evidence. No prior
-session may be reused as a routing sample.**
+sanitized summary at ignored `.local/routing/rerun-4a1e14a/summary.json`). All eight
+fresh sessions loaded only their expected skill and completed their required calls;
+recorded failed attempts remain visible in the observations but no required call is
+missing. The earlier 4/8 result at
+`ba4b86d2cc6ab31d6d1f248150723a705fc0ae9d` and 6/8 result at
+`905bc6fe507ab6c622d14b18e79f25616d1dbdff` are historical only. Fixture results and
+artifact discovery are not live routing evidence. No prior session may be reused as a
+routing sample.**
 
 The version-controlled [scenario manifest](../scripts/routing-scenarios.mjs) owns
 eight prompts and tool expectations. Run `node scripts/routing-scenarios.mjs r01`

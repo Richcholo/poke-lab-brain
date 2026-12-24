@@ -284,11 +284,12 @@ export async function benchmark() {
       passed: runs.every(run => run.passed) && deterministic, deterministic, calls: runs[0].calls,
       evidenceHash: runs[0].evidenceHash, results: runs[0].results});
   }
-  // shortcut: release certification awaits reviewed profiles, A/B replay and live routing; wire their attestations before release.
+  // shortcut: release certification awaits independent result/replay review and complete threat-state evidence; wire attestations before release.
   const report = {schemaVersion: 1, versions: manifest.versions, inputDigest: inputDigest.digest('hex'), profile: manifest.profile, network: 'denied',
     review: manifest.review, deterministicPassed: cases.every(entry => entry.passed), releaseReady: false,
-    blockers: ['Independent review of expected results is pending.', 'Independent review and final-release rerun of the partial v1/v2 compatibility replay are required.',
-      'Complete threat-state evidence for certified numeric coverage and separate live routing evidence are required.'], cases};
+    blockers: ['Independent review of the benchmark expected-result references is pending.',
+      'Independent review of the clean-tree v1/v2 compatibility replay adapter is pending.',
+      'Complete threat-state evidence for certified numeric coverage is required; approved local profiles keep all 560 scenario verdicts unknown.'], cases};
   await writeFile(resolve(root, 'reports/pokebench.json'), `${JSON.stringify(report, null, 2)}\n`, {mode: 0o600});
   return report;
 }

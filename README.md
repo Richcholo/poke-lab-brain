@@ -339,7 +339,8 @@ results local. This does not establish exact matchup outcomes, performance gains
 Cobbleverse support, or a completed PB01 challenge-scope comparison.
 
 Known release blockers: complete threat-state evidence for certified numeric coverage,
-independent benchmark expected-result review, review of the partial v1/v2 replay,
-and the eight-of-eight live routing target.
+independent review of the benchmark expected-result references, and independent review
+of the clean-tree v1/v2 replay adapter. The eight-of-eight live routing target is
+recorded separately in local evidence and is not inferred by the offline benchmark.
 Doubles, UI/hosting, full battle simulation, measured win rates, unrestricted team
 generation, and RCT/bot behavior remain out of scope. Local ZIPs stay private/untracked.
