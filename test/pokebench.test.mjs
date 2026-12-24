@@ -107,6 +107,21 @@ test('calculation references retain PB04–PB06 derivations and all nine pinned 
   }
 });
 
+test('workbench references retain PB07/PB08/PB11/PB12 derivations and all ten pinned source files', async () => {
+  const reference = JSON.parse(await readFile(new URL('../benchmarks/workbench-reference.json', import.meta.url), 'utf8'));
+  assert.equal(reference.sources.length, 10);
+  assert.equal(new Set(reference.sources.map(source => source.file)).size, 10);
+  for (const source of reference.sources) {
+    const bytes = await readFile(new URL(`../${reference.sourceRoot}${source.file}`, import.meta.url));
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), source.sha256, source.file);
+  }
+  assert.ok(typeof reference.basis === 'string' && reference.basis.trim());
+  for (const id of ['PB07', 'PB08', 'PB11', 'PB12']) {
+    assert.ok(Array.isArray(reference[id]?.derivation) && reference[id].derivation.length > 0, id);
+    assert.ok(reference[id].derivation.every(step => typeof step === 'string' && step.trim()), id);
+  }
+});
+
 test('benchmark evidence normalizes only local provenance paths and local modification dates', () => {
   assert.deepEqual(normalizeEvidence({sources: [{url: 'file:///private/team/challenge.md', retrievedAt: '2026-01-01', snapshot: 'abc'},
     {url: 'https://example.org/source', retrievedAt: '2026-02-01', snapshot: 'def'}], contextId: 'pinned', verdict: 'exposed'}),

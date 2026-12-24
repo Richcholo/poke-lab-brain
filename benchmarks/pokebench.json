@@ -11,11 +11,11 @@
     {"id": "PB04", "file": "test/calculation.test.mjs", "reference": "benchmarks/calculation-reference.json#PB04: worked rolls and ordered-pair fractions from separately implemented pinned simulator source; not a reviewer attestation."},
     {"id": "PB05", "file": "test/calculation.test.mjs", "reference": "benchmarks/calculation-reference.json#PB05: worked EV thresholds, preceding failing spreads, hazards and recovery from pinned simulator source; not a reviewer attestation."},
     {"id": "PB06", "file": "test/calculation.test.mjs", "reference": "benchmarks/calculation-reference.json#PB06: worked stat, priority, modifier and investment rules from pinned simulator source; not a reviewer attestation."},
-    {"id": "PB07", "file": "test/audit.test.mjs", "reference": "Separate profile rankings from synthetic fixture scenarios with a self-authored review basis; not independently reviewed and not a production metagame sample."},
-    {"id": "PB08", "file": "test/audit.test.mjs", "reference": "Repeated-entry diagnostic evidence; spec PB08."},
+    {"id": "PB07", "file": "test/audit.test.mjs", "reference": "benchmarks/workbench-reference.json#PB07: worked boosted-Surf arithmetic and lexical top-five tie-breaks from pinned simulator source; not a reviewer attestation."},
+    {"id": "PB08", "file": "test/audit.test.mjs", "reference": "benchmarks/workbench-reference.json#PB08: worked Surf rolls, entry hazards, repeated-entry and missing-slot literals from pinned simulator source; not a reviewer attestation."},
     {"id": "PB09", "file": "test/audit.test.mjs", "reference": "Explicit trainer setup scenario; spec PB09."},
     {"id": "PB10", "file": "test/verify.test.mjs", "reference": "Preview is read-only and explicit promotion appends exactly one main revision across restart; spec PB10."},
-    {"id": "PB11", "file": "test/verify.test.mjs", "reference": "Any new exposure rejects, including outside top five; spec PB11."},
-    {"id": "PB12", "file": "test/sandbox.test.mjs", "reference": "Distinct candidate budget and literal interaction/tie/stop expectations; spec PB12."}
+    {"id": "PB11", "file": "test/verify.test.mjs", "reference": "benchmarks/workbench-reference.json#PB11: worked Surf/Thunderbolt rolls, covered/exposed counts and top-five tie-breaks from pinned simulator source; not a reviewer attestation."},
+    {"id": "PB12", "file": "test/sandbox.test.mjs", "reference": "benchmarks/workbench-reference.json#PB12: worked Magikarp/Pikachu arithmetic plus budget, dedup, tie-break and interaction literals from pinned simulator source; not a reviewer attestation."}
   ]
 }
