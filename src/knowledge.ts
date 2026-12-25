@@ -61,7 +61,7 @@ function localPath(root: string, value: string): string {
   if (!value || value.split(/[\\/]/).includes('..')) throw new Error('Knowledge paths cannot contain traversal');
   const path = resolve(root, value);
   const rest = relative(root, path);
-  if (rest.startsWith(`..${sep}`) || rest === '..' || isAbsolute(rest)) throw new Error('Knowledge paths must stay inside POKE_LAB_ROOT');
+  if (rest.startsWith(`..${sep}`) || rest === '..' || isAbsolute(rest)) throw new Error('Knowledge paths must stay inside the workspace root');
   return path;
 }
 

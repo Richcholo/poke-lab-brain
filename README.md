@@ -51,7 +51,8 @@ local stdio; there is no HTTP listener or authentication setup.
 After connecting, `status` with `{}` reports available capabilities. For a local lookup,
 use `search_knowledge` with `{"kind":"pokemon","query":"Pikachu"}`.
 `challenge.md` is selected from `POKE_LAB_ROOT`; without the variable, the server uses
-the package root (the checkout containing `dist/server.js`). Stdout carries MCP only; diagnostics use stderr. Network
+the package root (the checkout containing `dist/server.js`). Stdout carries MCP only;
+diagnostics use stderr. Network
 research needs outbound HTTPS. If your network needs a proxy or custom trusted CA,
 explicitly forward your organization's Node proxy/CA settings in the client
 environment; never disable certificate verification.
@@ -276,7 +277,8 @@ URLs are not an archive. Identical analysis inputs and pinned snapshots are dete
 Evaluation uses only pinned local evidence and never performs a live refresh.
 
 Build the offline index explicitly with `node dist/knowledge.js --input <manifest.json>`
-under the resolved workspace (`POKE_LAB_ROOT` when set, otherwise the package root). The input must be inside that workspace.
+under the resolved workspace (`POKE_LAB_ROOT` when set, otherwise the package root).
+The input must be inside that workspace.
 Alternatively, `--archive <bundle.zip>` accepts a bounded ZIP containing only
 `manifest.json` with that same record schema; it does not interpret arbitrary game
 archives. Inputs are bounded, attributed local records; see the

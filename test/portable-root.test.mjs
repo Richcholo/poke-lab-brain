@@ -1,5 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {existsSync} from 'node:fs';
 import {mkdir, mkdtemp, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -35,7 +36,8 @@ test('unset POKE_LAB_ROOT resolves the package root for status, search, audit an
   t.after(() => rm(cwd, {recursive: true, force: true}));
 
   const status = await call(client, 'status');
-  assert.equal(status.data.challenge.active, false);
+  // The malformed cwd decoy would set active true; the package root has no challenge.md by default.
+  assert.equal(status.data.challenge.active, existsSync(join(packageRoot, 'challenge.md')));
   assert.equal(status.data.knowledgeIndex.available, expected.available);
   assert.deepEqual(status.data.profiles.activeProfiles, expected.formats);
 
