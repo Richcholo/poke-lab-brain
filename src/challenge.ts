@@ -1,10 +1,11 @@
 import {constants} from 'node:fs';
-import {open, realpath, rename, lstat, unlink} from 'node:fs/promises';
+import {open, rename, lstat, unlink} from 'node:fs/promises';
 import {join, resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {z} from 'zod';
 import {baselineLimitations, name, result, type Source} from './contracts.js';
 import {banTables, mechanicsSource, supported} from './mechanics.js';
+import {workspaceRoot} from './root.js';
 import {createHash} from 'node:crypto';
 
 const list = z.array(name).max(200);
@@ -33,7 +34,7 @@ export function parseProfile(text: string) {
 }
 
 export async function loadChallenge() {
-  const root = await realpath(process.env.POKE_LAB_ROOT ?? process.cwd());
+  const root = await workspaceRoot();
   const path = join(root, 'challenge.md');
   let handle;
   try {
@@ -70,7 +71,7 @@ export async function getRuleset() {
 export async function saveChallenge(text: string, approved: boolean) {
   if (!approved) throw new Error('Explicit user approval required: review the exact document, then run with --approve');
   parseProfile(text);
-  const root = await realpath(process.env.POKE_LAB_ROOT ?? process.cwd());
+  const root = await workspaceRoot();
   const target = join(root, 'challenge.md');
   try {
     const info = await lstat(target);

@@ -14,12 +14,17 @@ export async function fixture(t, responder) {
 }
 
 export async function connect(t, {root, upstream, profile, cwd} = {}) {
-  if (!root) {
+  if (root === undefined) {
     root = await mkdtemp(join(tmpdir(), 'poke-client-'));
     t.after(() => rm(root, {recursive: true, force: true}));
   }
-  const env = {...process.env, POKE_LAB_ROOT: root, ...(upstream ? {TEST_UPSTREAM: upstream} : {})};
+  // root: null omits POKE_LAB_ROOT so the package-root fallback is exercised from cwd.
+  const env = {...process.env, ...(root === null ? {} : {POKE_LAB_ROOT: root}), ...(upstream ? {TEST_UPSTREAM: upstream} : {})};
   delete env.POKE_LAB_TOOL_PROFILE;
+  if (root === null) {
+    delete env.POKE_LAB_ROOT;
+    delete env.POKE_LAB_INDEX;
+  }
   if (profile !== undefined) env.POKE_LAB_TOOL_PROFILE = profile;
   const transport = new StdioClientTransport({
     command: process.execPath,

@@ -3,6 +3,7 @@ import {lstatSync, mkdirSync, realpathSync} from 'node:fs';
 import {join} from 'node:path';
 import {DatabaseSync} from 'node:sqlite';
 import {result, type Member} from './contracts.js';
+import {workspaceRootSync} from './root.js';
 import {slotSchema, teamInput, type SlotArgs, type TeamInput} from './workbench-contracts.js';
 
 type Slot = {head: string; past: string; future: string};
@@ -18,7 +19,7 @@ function exists(path: string) {
   }
 }
 function open(write = false): DatabaseSync | undefined {
-  const root = realpathSync(process.env.POKE_LAB_ROOT ?? process.cwd());
+  const root = workspaceRootSync();
   const directory = join(root, '.poke-lab');
   if (!exists(directory)) {
     if (!write) return;

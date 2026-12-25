@@ -44,8 +44,9 @@ folder is the server's `POKE_LAB_ROOT`:
 
 - It selects `challenge.md` for ruleset research and `status`; validation applies it
   only with explicit `scope.challenge: true`.
-- Without `POKE_LAB_ROOT`, the server uses the client process's working directory,
-  which is often the client's install folder. Set the variable explicitly.
+- Without `POKE_LAB_ROOT`, the server uses the package root (the checkout containing
+  `dist/server.js`), not the client's working directory. Set the variable explicitly
+  to use a separate team folder.
 - The folder may be empty. An invalid or malformed `challenge.md` is reported as
   unknown rather than silently using defaults.
 

@@ -14,7 +14,7 @@ Every client ultimately needs these settings:
 | Argument | Absolute path to `dist/server.js` inside your checkout |
 | Environment | `POKE_LAB_ROOT` = absolute path to an existing team folder |
 | Tool profile | Optional `POKE_LAB_TOOL_PROFILE=full`; default `core` advertises six tools and discovers deeper tools through `poke_module` |
-| Working directory | Optional. Only used as fallback when `POKE_LAB_ROOT` is unset |
+| Working directory | Ignored for workspace resolution; when `POKE_LAB_ROOT` is unset the package root is used |
 
 Launch `node` directly. Do not use `npm start`, `npx`, or a shell wrapper that prints a
 banner to stdout: stdout must carry MCP messages only. Paths with spaces are fine when
@@ -211,8 +211,9 @@ server status.
 ## JetBrains AI Assistant
 
 Open **Settings | Tools | AI Assistant | MCP**, choose **Add**, and paste the standard
-`mcpServers` JSON from above. If the dialog has no environment-variable field, set its
-**CWD** to your team folder instead (the server then uses the process working directory).
+`mcpServers` JSON from above. If the dialog has no environment-variable field, the server
+uses the package root containing `dist/server.js`; configure `POKE_LAB_ROOT` in a client
+that supports environment variables to select a separate team folder.
 Choose project or global scope as appropriate.
 
 ## Factory Droid

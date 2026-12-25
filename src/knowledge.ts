@@ -1,6 +1,6 @@
 import {createHash, randomUUID} from 'node:crypto';
 import {constants} from 'node:fs';
-import {lstat, mkdir, open, realpath, rename, unlink} from 'node:fs/promises';
+import {lstat, mkdir, open, rename, unlink} from 'node:fs/promises';
 import {dirname, isAbsolute, join, relative, resolve, sep} from 'node:path';
 import {DatabaseSync} from 'node:sqlite';
 import {pathToFileURL} from 'node:url';
@@ -8,6 +8,7 @@ import {crc32} from 'node:zlib';
 import {fromBufferPromise} from 'yauzl';
 import {z} from 'zod';
 import {format, limit, name, query, result} from './contracts.js';
+import {workspaceRoot} from './root.js';
 import {knowledgeKinds, type KnowledgeKind, type KnowledgeRecord, type KnowledgeFilter, type KnowledgeRead} from './workbench-contracts.js';
 
 const maxInputBytes = 8 * 1024 * 1024;
@@ -78,7 +79,7 @@ async function noSymlinks(root: string, path: string, allowMissing = false) {
 }
 
 async function locations() {
-  const root = await realpath(process.env.POKE_LAB_ROOT ?? process.cwd());
+  const root = await workspaceRoot();
   const index = localPath(root, process.env.POKE_LAB_INDEX || '.poke-lab/knowledge.sqlite');
   return {root, index};
 }
