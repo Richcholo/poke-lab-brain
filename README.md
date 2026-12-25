@@ -198,6 +198,25 @@ from ordinary chart coverage. Matching Mega Stone/Z-Crystal possession alone doe
 activation; uncertain activation stays unknown, while an unusable Mega Stone is inert.
 No coverage result proves a counter, safe switch, speed advantage, or victory.
 
+### Cobbleverse spawn scope
+
+Alongside format and challenge scope, the MCP server has an opt-in Cobbleverse
+acquisition scope. Pass `scope.cobbleverse` with explicit spawn `buckets` (for example
+`common`, `uncommon`, `rare`, `ultra-rare`) and exact `conditions` tokens to
+`validate_team`. Spawn evidence is read from the local knowledge index
+(`search_knowledge` kind `spawn`) built from a locally supplied Cobbleverse datapack
+spawn-pool snapshot; the server ships and redistributes no datapack.
+
+Each spawn record lists observed bucket/condition alternatives for a species, with
+`complete: false`, and weight-zero entries marked `unresolved` (never forbidden).
+Validation passes availability only when a selected bucket option has every one of its
+conditions explicitly supplied and none is forbidden. A bucket without the exact
+conditions, an unindexed species or form, or a record whose only spawns are unresolved
+stays `unknown` (`AVAILABILITY_UNRESOLVED`). Form-specific spawn entries, disabled spawn
+files, and species absent from the indexed snapshot are not inferred; missing evidence
+is never treated as a ban. Spawn-pool membership alone does not prove acquisition,
+event availability, or full format legality.
+
 ## Challenge approval
 
 Follow [challenge approval](docs/guides/challenge.md). Propose the full document,
