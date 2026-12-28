@@ -11,7 +11,7 @@ Select **four threads** and process all public pages through each capture’s re
 | Good Cores | One thread each for `gen9ou` and `gen9nationaldex` | `core` |
 | Role Compendium | One thread each for `gen9ou` and `gen9nationaldex` | `role_compendium` |
 
-**Pending source review** — Confirm canonical thread URLs and IDs, designated resource post IDs, accepted layouts, heading maps and aliases before capture. Never fill a gap from another format.
+**Pending source review** — Canonical thread URLs and IDs are recorded in `node dist/forum.js sources`; confirm designated resource post IDs, accepted layouts, access rules, heading maps and aliases before capture. Never fill a gap from another format.
 
 **Deferred** — Lower tiers, Cobbleverse resources, Viability Rankings, Metagame Changes, Checks & Counters and forum Sample Sets. V2 `sets` stays unchanged.
 

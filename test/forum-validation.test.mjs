@@ -18,7 +18,7 @@ async function tree(dir) {
   return files;
 }
 
-test('sources reports four pending-review slots without fabricating references or touching state', async t => {
+test('sources reports identified thread references and pending-review fields without touching state', async t => {
   const root = await setupWorkspace(t, {capture: false});
   const output = forumCli(root, ['sources'], {offline: true});
   assert.equal(output.status, 0, output.stderr);
@@ -26,15 +26,20 @@ test('sources reports four pending-review slots without fabricating references o
   assert.equal(report.schemaVersion, 1);
   assert.equal(report.status, 'pending_source_review');
   assert.equal(report.slots.length, 4);
-  assert.deepEqual(report.slots.map(slot => `${slot.format}/${slot.kind}`), [
-    'gen9ou/core', 'gen9ou/role_compendium', 'gen9nationaldex/core', 'gen9nationaldex/role_compendium',
+  assert.deepEqual(report.slots.map(slot => [slot.format, slot.kind, slot.threadUrl, slot.threadId]), [
+    ['gen9ou', 'core', 'https://www.smogon.com/forums/threads/sv-ou-good-cores.3732908/', '3732908'],
+    ['gen9ou', 'role_compendium', 'https://www.smogon.com/forums/threads/sv-ou-role-compendium.3713852/', '3713852'],
+    ['gen9nationaldex', 'core', 'https://www.smogon.com/forums/threads/national-dex-good-cores-updated-5-14-23.3716581/', '3716581'],
+    ['gen9nationaldex', 'role_compendium',
+      'https://www.smogon.com/forums/threads/national-dex-role-compendium-newly-updated-6-21-25.3716506/', '3716506'],
   ]);
   for (const slot of report.slots) {
     assert.equal(slot.status, 'pending_source_review');
-    assert.equal(slot.threadUrl, null);
-    assert.equal(slot.threadId, null);
+    assert.equal(slot.threadUrl.endsWith(`.${slot.threadId}/`), true);
     assert.deepEqual(slot.resourcePostIds, []);
     assert.equal(slot.access, 'pending review');
+    assert.deepEqual(slot.headings, {});
+    assert.deepEqual(slot.aliases, {});
   }
   assert.deepEqual(await readdir(root), ['sources.json']);
 });

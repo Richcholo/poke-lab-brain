@@ -139,7 +139,17 @@ export const forumSourcesSchema = z.strictObject({
 export type ForumSources = z.infer<typeof forumSourcesSchema>;
 export type ForumSourceThread = z.infer<typeof forumSourceThreadSchema>;
 
-export const pendingForumSourceSlots = forumFormats.flatMap(formatValue => forumKinds.map(kind => ({
-  format: formatValue, kind, status: 'pending_source_review' as const,
-  threadUrl: null, threadId: null, resourcePostIds: [], access: 'pending review', headings: {}, aliases: {},
-})));
+export const pendingForumSourceSlots = [
+  {format: 'gen9ou', kind: 'core', status: 'pending_source_review' as const,
+    threadUrl: 'https://www.smogon.com/forums/threads/sv-ou-good-cores.3732908/', threadId: '3732908',
+    resourcePostIds: [], access: 'pending review', headings: {}, aliases: {}},
+  {format: 'gen9ou', kind: 'role_compendium', status: 'pending_source_review' as const,
+    threadUrl: 'https://www.smogon.com/forums/threads/sv-ou-role-compendium.3713852/', threadId: '3713852',
+    resourcePostIds: [], access: 'pending review', headings: {}, aliases: {}},
+  {format: 'gen9nationaldex', kind: 'core', status: 'pending_source_review' as const,
+    threadUrl: 'https://www.smogon.com/forums/threads/national-dex-good-cores-updated-5-14-23.3716581/', threadId: '3716581',
+    resourcePostIds: [], access: 'pending review', headings: {}, aliases: {}},
+  {format: 'gen9nationaldex', kind: 'role_compendium', status: 'pending_source_review' as const,
+    threadUrl: 'https://www.smogon.com/forums/threads/national-dex-role-compendium-newly-updated-6-21-25.3716506/', threadId: '3716506',
+    resourcePostIds: [], access: 'pending review', headings: {}, aliases: {}},
+];

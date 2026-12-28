@@ -8,13 +8,21 @@ See the [V3 design](../v3-forum-knowledge.md) and the
 
 ## Source review before any real capture
 
-**Real source slots are pending review.** Until a reviewer records the canonical thread
-URL and ID, designated resource post IDs, accepted access rules, recognized headings,
-and unambiguous aliases for a slot, that slot cannot be built. Never fill a slot from
-another format or from memory.
+**Canonical thread references are recorded; the remaining source fields are pending
+review.** Until a reviewer confirms the designated resource post IDs, accepted access
+rules, recognized headings and unambiguous aliases for a slot, that slot cannot be
+built. Never fill a slot from another format or from memory.
+
+| Slot | Canonical thread |
+| --- | --- |
+| `gen9ou` / `core` | https://www.smogon.com/forums/threads/sv-ou-good-cores.3732908/ |
+| `gen9ou` / `role_compendium` | https://www.smogon.com/forums/threads/sv-ou-role-compendium.3713852/ |
+| `gen9nationaldex` / `core` | https://www.smogon.com/forums/threads/national-dex-good-cores-updated-5-14-23.3716581/ |
+| `gen9nationaldex` / `role_compendium` | https://www.smogon.com/forums/threads/national-dex-role-compendium-newly-updated-6-21-25.3716506/ |
 
 `node dist/forum.js sources` reports the four slots (`gen9ou` and `gen9nationaldex`
-crossed with `core` and `role_compendium`) and marks each one `pending_source_review`.
+crossed with `core` and `role_compendium`) with these thread URLs and IDs, and marks
+each one `pending_source_review` until the remaining fields are confirmed.
 
 A reviewed sources file is local JSON with this shape (see the synthetic
 [fixture](../../test/fixtures/forum/sources.json)):
