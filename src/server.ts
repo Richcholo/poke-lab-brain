@@ -12,6 +12,8 @@ import {validateTeam} from './validation.js';
 import {checkTypeCoverage, evaluateMatchup} from './analysis.js';
 import {damageSchema, damage, speedSchema, speed, benchmarkSchema, evBenchmark, engineSource, adapterSource} from './calculation.js';
 import {knowledgeSearchSchema, searchKnowledge, knowledgeStatus} from './knowledge.js';
+import {searchForum} from './forum.js';
+import {forumSearchSchema} from './forum-contracts.js';
 import {evaluateTeam, evaluationContext, profileStatus} from './evaluation.js';
 import {slots, resolveTeam, slotStatus} from './slots.js';
 import {whatIf, ablate, optimize, verify} from './sandbox.js';
@@ -42,12 +44,13 @@ tool('status', 'Report installed versions, tool and rules profiles, available en
     }, [...rules.sources, engineSource, adapterSource], rules.limitations, rules.status);
   });
 tool('search_knowledge', 'Search the attributed offline knowledge index by bounded kind, text, identifier, format, month, or rating. Without an index, pokemon/ruleset and legacy sets/usage research retain their canonical v1 behavior; evaluations never use live research.',
-  z.union([knowledgeSearchSchema,
+  z.union([knowledgeSearchSchema, forumSearchSchema,
     z.strictObject({kind: z.literal('pokemon'), query, limit}),
     z.strictObject({kind: z.literal('sets'), species: name, format: format.optional(), query: query.optional(), limit}),
     z.strictObject({kind: z.literal('usage'), format, month: z.string().regex(/^20\d{2}-(0[1-9]|1[0-2])$/).optional(), rating: z.number().int().min(0).max(3000).optional(), limit}),
     z.strictObject({kind: z.literal('ruleset')}),
   ]), async args => {
+    if (args.kind === 'core' || args.kind === 'role_compendium') return searchForum(args);
     if (args.kind !== 'ruleset' && (await knowledgeStatus()).available) {
       const indexed = args.kind === 'sets' && 'species' in args ? {...args, query: [args.species, args.query].filter(Boolean).join(' ')} : args;
       const {species: _, ...filters} = {...indexed, species: undefined};

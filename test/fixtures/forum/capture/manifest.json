@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "threads": [
+    {
+      "format": "gen9ou",
+      "kind": "core",
+      "threadUrl": "https://www.smogon.com/forums/threads/fixture-ou-cores.900001/",
+      "threadId": "900001",
+      "lastPage": 2,
+      "pages": [
+        {
+          "page": 1,
+          "url": "https://www.smogon.com/forums/threads/fixture-ou-cores.900001/",
+          "file": "pages/gen9ou-core-1.html",
+          "bytes": 2259,
+          "sha256": "sha256:1d53e57001db3a4c48818cda56c51444f86edf14aef4ddddf04abc4e1673c1b1",
+          "fetchedAt": "2026-01-10T10:00:00.000Z",
+          "postIds": [
+            "100",
+            "101"
+          ]
+        },
+        {
+          "page": 2,
+          "url": "https://www.smogon.com/forums/threads/fixture-ou-cores.900001/page-2",
+          "file": "pages/gen9ou-core-2.html",
+          "bytes": 624,
+          "sha256": "sha256:9ff6b01a8ed2f12635b424b54b9f07ff35be39f173ad8bc7413a22110b33ad75",
+          "fetchedAt": "2026-01-10T10:00:05.000Z",
+          "postIds": [
+            "103",
+            "104"
+          ]
+        }
+      ]
+    },
+    {
+      "format": "gen9ou",
+      "kind": "role_compendium",
+      "threadUrl": "https://www.smogon.com/forums/threads/fixture-ou-roles.900002/",
+      "threadId": "900002",
+      "lastPage": 1,
+      "pages": [
+        {
+          "page": 1,
+          "url": "https://www.smogon.com/forums/threads/fixture-ou-roles.900002/",
+          "file": "pages/gen9ou-role_compendium-1.html",
+          "bytes": 1661,
+          "sha256": "sha256:54091c447f026729380f22cb684b2b94ba1f634b8f460419e570aab9919b9386",
+          "fetchedAt": "2026-01-10T10:00:10.000Z",
+          "postIds": [
+            "200",
+            "201",
+            "202"
+          ]
+        }
+      ]
+    },
+    {
+      "format": "gen9nationaldex",
+      "kind": "core",
+      "threadUrl": "https://www.smogon.com/forums/threads/fixture-nd-cores.900003/",
+      "threadId": "900003",
+      "lastPage": 1,
+      "pages": [
+        {
+          "page": 1,
+          "url": "https://www.smogon.com/forums/threads/fixture-nd-cores.900003/",
+          "file": "pages/gen9nationaldex-core-1.html",
+          "bytes": 805,
+          "sha256": "sha256:856fd2b7f11ed8bd2691da0b8f8875b5b8e5cdb6db4c3977257c49ea81e95d77",
+          "fetchedAt": "2026-01-10T10:00:15.000Z",
+          "postIds": [
+            "300",
+            "301"
+          ]
+        }
+      ]
+    },
+    {
+      "format": "gen9nationaldex",
+      "kind": "role_compendium",
+      "threadUrl": "https://www.smogon.com/forums/threads/fixture-nd-roles.900004/",
+      "threadId": "900004",
+      "lastPage": 2,
+      "pages": [
+        {
+          "page": 1,
+          "url": "https://www.smogon.com/forums/threads/fixture-nd-roles.900004/",
+          "file": "pages/gen9nationaldex-role_compendium-1.html",
+          "bytes": 559,
+          "sha256": "sha256:36f187dfaaaa77e4c21e40f708f2c9f9586ff991d90671410701fa4ac255ae5b",
+          "fetchedAt": "2026-01-10T10:00:20.000Z",
+          "postIds": [
+            "400"
+          ]
+        },
+        {
+          "page": 2,
+          "url": "https://www.smogon.com/forums/threads/fixture-nd-roles.900004/page-2",
+          "file": "pages/gen9nationaldex-role_compendium-2.html",
+          "bytes": 460,
+          "sha256": "sha256:94948e5705d246c9b05344024b552fccc9e58079ccee8ec308ec44323f5aef07",
+          "fetchedAt": "2026-01-10T10:00:25.000Z",
+          "postIds": [
+            "401"
+          ]
+        }
+      ]
+    }
+  ]
+}

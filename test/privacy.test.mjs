@@ -5,9 +5,11 @@ import {fileURLToPath} from 'node:url';
 
 const cwd = fileURLToPath(new URL('../', import.meta.url));
 test('generated state, indexes, archives, reports, traces and local configuration stay ignored', () => {
-  const privateFiles = ['.poke-lab/state.sqlite', '.poke-lab/knowledge.sqlite', 'reports/pokebench.json',
-    '.local/routing/raw.jsonl', '.local/routing/summary.json', '.local/replay/metadata.json',
-    '.local/replay/imports/team.txt', 'data/game.zip', 'challenge.md',
+  const privateFiles = ['.poke-lab/state.sqlite', '.poke-lab/knowledge.sqlite', '.poke-lab/forum.sqlite', 'reports/pokebench.json',
+    'reports/forum-report.json', '.local/knowledge-build/forum/run/manifest.json',
+    '.local/knowledge-build/forum/run/pages/gen9ou-core-1.html', '.local/routing/raw.jsonl',
+    '.local/routing/summary.json', '.local/replay/metadata.json', '.local/replay/imports/team.txt',
+    'data/game.zip', 'challenge.md',
     '.env', '.mcp.json', 'opencode.json', '.opencode/opencode.json',
     '.continue/mcpServers/poke-lab-brain.yaml', '.continue/mcpServers/custom-server.json',
     '.devin/mcp_config.json', '.warp/.mcp.json', '.factory/mcp.json',

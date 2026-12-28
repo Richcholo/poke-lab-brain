@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "mappingVersion": "fixture-mapping@1",
+  "threads": [
+    {
+      "format": "gen9nationaldex",
+      "kind": "role_compendium",
+      "threadUrl": "https://www.smogon.com/forums/threads/fixture-nd-roles.900004/",
+      "threadId": "900004",
+      "resourcePostIds": ["400"],
+      "access": {"approved": true, "notes": "Synthetic fixture; public static HTML."},
+      "headings": {"Physical Wall": "physical-wall", "Special Wall": "special-wall", "Pivot": "pivot"},
+      "aliases": {}
+    },
+    {
+      "format": "gen9ou",
+      "kind": "core",
+      "threadUrl": "https://www.smogon.com/forums/threads/fixture-ou-cores.900001/",
+      "threadId": "900001",
+      "resourcePostIds": ["100"],
+      "access": {"approved": true, "notes": "Synthetic fixture; public static HTML."},
+      "headings": {"Offensive Cores": "offensive", "Defensive Cores": "defensive", "Balanced Cores": null},
+      "aliases": {"Tusk": "Great Tusk", "Gambit": "Kingambit", "Valiant": "Iron Valiant"}
+    },
+    {
+      "format": "gen9nationaldex",
+      "kind": "core",
+      "threadUrl": "https://www.smogon.com/forums/threads/fixture-nd-cores.900003/",
+      "threadId": "900003",
+      "resourcePostIds": ["300"],
+      "access": {"approved": true, "notes": "Synthetic fixture; public static HTML."},
+      "headings": {"Offensive Cores": "offensive", "Balanced Cores": null},
+      "aliases": {}
+    },
+    {
+      "format": "gen9ou",
+      "kind": "role_compendium",
+      "threadUrl": "https://www.smogon.com/forums/threads/fixture-ou-roles.900002/",
+      "threadId": "900002",
+      "resourcePostIds": ["200"],
+      "access": {"approved": true, "notes": "Synthetic fixture; public static HTML."},
+      "headings": {"Physical Wall": "physical-wall", "Phys. Wall": "physical-wall", "Special Wall": "special-wall", "Pivot": "pivot"},
+      "aliases": {"Tusk": "Great Tusk"}
+    }
+  ]
+}
