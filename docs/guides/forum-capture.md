@@ -47,7 +47,8 @@ A reviewed sources file is local JSON with this shape (see the synthetic
 ```
 
 All four `(format, kind)` slots are required. Core heading values are `offensive`,
-`defensive`, `balanced`, or `null` when the heading states no style. Role headings map
+`defensive`, `balanced`, `hyper-offense`, `offense`, `bulky-offense`, `balance`,
+`stall`, `offensive-cores`, or `null` when the heading states no style. Role headings map
 the original heading text to a stable role ID. Keep `access.approved` false or omit a
 slot if access rules or layout are unresolved; do not capture.
 

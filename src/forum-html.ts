@@ -91,14 +91,46 @@ export function findAll(node: HtmlNode, predicate: (node: HtmlNode) => boolean, 
 }
 
 export type ParsedPost = {postId: string | null; author: string | null; body: HtmlNode | null};
-export type ParsedPage = {threadId: string; page: number; posts: ParsedPost[]};
+export type ParsedPage = {threadId: string; page: number; layout: 'fixture' | 'xenforo'; posts: ParsedPost[]};
 
 const isPost = (node: HtmlNode) => hasClass(node, ['forum-post']) || node.attrs['data-post-id'] !== undefined;
+const isXenforoPost = (node: HtmlNode) => node.tag === 'article' && hasClass(node, ['message']) &&
+  (hasClass(node, ['js-post']) || /^js-post-\d+$/.test(node.attrs.id ?? ''));
+
+function parseXenforoPage(doc: HtmlNode, expected: {threadId: string; page: number}): ParsedPage {
+  const canonical = findFirst(doc, node => node.tag === 'link' &&
+    (node.attrs.rel ?? '').toLowerCase().split(/\s+/).includes('canonical'));
+  const href = canonical?.attrs.href ?? '';
+  const match = /^https:\/\/www\.smogon\.com\/forums\/threads\/([a-z0-9][a-z0-9-]*)\.(\d+)\/(?:page-(\d+))?$/.exec(href);
+  if (!match) throw new Error(`Unrecognized forum page layout: missing forum-thread container (thread ${expected.threadId}, page ${expected.page})`);
+  const threadId = match[2]!;
+  if (threadId !== expected.threadId) throw new Error(`Forum page thread identity mismatch: expected ${expected.threadId}, found ${threadId}`);
+  const page = match[3] ? Number(match[3]) : 1;
+  if (page !== expected.page) throw new Error(`Forum page number mismatch: expected ${expected.page}, found ${page}`);
+  const postNodes: HtmlNode[] = [];
+  const collect = (node: HtmlNode) => {
+    for (const child of elementChildren(node)) {
+      if (isXenforoPost(child)) { postNodes.push(child); continue; }
+      if (isIgnoredNode(child) && child.tag !== 'nav') continue;
+      collect(child);
+    }
+  };
+  collect(doc);
+  if (!postNodes.length) throw new Error(`Unrecognized forum page layout: no forum posts (thread ${expected.threadId}, page ${expected.page})`);
+  return {threadId, page, layout: 'xenforo', posts: postNodes.map(post => {
+    const postId = /^js-post-((?:0|[1-9]\d*))$/.exec(post.attrs.id ?? '')?.[1] ?? null;
+    const authorNode = findFirst(post, node => node.tag === 'h4' && hasClass(node, ['message-name']), isIgnoredNode);
+    const author = cleanText(authorNode ? textContent(authorNode) : '') || null;
+    const body = findFirst(post, node => hasClass(node, ['bbwrapper']), isIgnoredNode);
+    if (!body) throw new Error(`Unrecognized forum page layout: post missing bbWrapper (thread ${expected.threadId}, page ${expected.page})`);
+    return {postId, author, body};
+  })};
+}
 
 export function parseForumPage(html: string, expected: {threadId: string; page: number}): ParsedPage {
   const doc = parseHtml(html);
   const container = findFirst(doc, node => hasClass(node, ['forum-thread']) || node.attrs['data-thread-id'] !== undefined);
-  if (!container) throw new Error(`Unrecognized forum page layout: missing forum-thread container (thread ${expected.threadId}, page ${expected.page})`);
+  if (!container) return parseXenforoPage(doc, expected);
   const threadId = container.attrs['data-thread-id'];
   if (threadId !== expected.threadId) throw new Error(`Forum page thread identity mismatch: expected ${expected.threadId}, found ${threadId ?? 'none'}`);
   const page = container.attrs['data-page'];
@@ -113,7 +145,7 @@ export function parseForumPage(html: string, expected: {threadId: string; page: 
   };
   collect(container);
   if (!postNodes.length) throw new Error(`Unrecognized forum page layout: no forum posts (thread ${expected.threadId}, page ${expected.page})`);
-  return {threadId, page: expected.page, posts: postNodes.map(post => {
+  return {threadId, page: expected.page, layout: 'fixture', posts: postNodes.map(post => {
     const authorAttr = post.attrs['data-author']?.trim();
     const authorNode = findFirst(post, node => hasClass(node, ['post-author']), isIgnoredNode);
     const author = authorAttr || cleanText(authorNode ? textContent(authorNode) : '') || null;
@@ -125,13 +157,16 @@ export function parseForumPage(html: string, expected: {threadId: string; page: 
   })};
 }
 
+const isPaginationNode = (node: HtmlNode) => hasClass(node, ['pagination', 'pager']) ||
+  classTokens(node).some(token => token.startsWith('pagenav'));
+
 export function parsePaginationLinks(html: string): {href: string; rel: string}[] {
   const doc = parseHtml(html);
   const links: {href: string; rel: string}[] = [];
   const visit = (node: HtmlNode, inPagination: boolean) => {
     for (const child of elementChildren(node)) {
       if (isIgnoredNode(child) && child.tag !== 'nav') continue;
-      const pagination = inPagination || hasClass(child, ['pagination', 'pager']);
+      const pagination = inPagination || isPaginationNode(child);
       if (child.tag === 'a') {
         const rel = (child.attrs.rel ?? '').toLowerCase();
         if (pagination || rel.split(/\s+/).includes('next')) links.push({href: child.attrs.href ?? '', rel});

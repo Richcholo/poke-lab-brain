@@ -28,7 +28,9 @@ const speciesIdSchema = z.string().regex(/^[a-z0-9][a-z0-9-]*$/).refine(value =>
   return species.exists && species.id === value && species.gen <= 9 &&
     (!species.isNonstandard || ['Past', 'LGPE'].includes(species.isNonstandard));
 }, 'Unknown Gen 9 form ID');
-const styleSchema = z.enum(['offensive', 'defensive', 'balanced']);
+export const forumStyleIds = ['offensive', 'defensive', 'balanced', 'hyper-offense', 'offense', 'bulky-offense',
+  'balance', 'stall', 'offensive-cores'] as const;
+const styleSchema = z.enum(forumStyleIds);
 const roleIdSchema = z.string().regex(/^[a-z0-9][a-z0-9-]{0,60}$/);
 
 export function pageUrl(threadUrl: string, page: number) {

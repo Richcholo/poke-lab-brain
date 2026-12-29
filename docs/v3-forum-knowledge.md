@@ -23,7 +23,7 @@ Resolve exact names, unambiguous sprite labels and reviewed aliases against the 
 
 | Kind | One record per distinct claim per post | Quarantine rule |
 | --- | --- | --- |
-| `core` | `data.memberIds` holds two or three distinct, sorted Dex form IDs. Include `data.style` only when explicitly labeled offensive, defensive or balanced. | One ambiguous member invalidates the group. Never split `A + B/C` or extract pairs from a team. |
+| `core` | `data.memberIds` holds two or three distinct, sorted Dex form IDs. Include `data.style` only when explicitly labeled with one of the reviewed style IDs (`offensive`, `defensive`, `balanced`, `hyper-offense`, `offense`, `bulky-offense`, `balance`, `stall`, `offensive-cores`). | One ambiguous member invalidates the group. Never split `A + B/C` or extract pairs from a team. |
 | `role_compendium` | Pair one form’s `data.speciesId` with a stable `data.roleId`. Preserve the original `data.roleLabel` from the format’s reviewed heading map. | Quarantine an unknown heading and its assignments. Under a known heading, keep independently clear entries. |
 
 Derive `id` from the SHA-256 of canonical `[format, kind, threadId, postId, claimKey]`. The key is the sorted member list or `[speciesId, roleId]`. Collapse repeats within a post, including reversed pairs. Quarantine conflicting labels for one key. Preserve separate posts even when they agree.

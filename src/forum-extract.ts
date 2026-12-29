@@ -1,5 +1,5 @@
-import {forumCoreText, forumRecordId, forumRecordSchema, forumRoleText, postUrl, speciesForm, type ForumFormat,
-  type ForumKind, type ForumRecord, type ForumSourceThread} from './forum-contracts.js';
+import {forumCoreText, forumRecordId, forumRecordSchema, forumRoleText, forumStyleIds, postUrl, speciesForm,
+  type ForumFormat, type ForumKind, type ForumRecord, type ForumSourceThread} from './forum-contracts.js';
 import {classTokens, cleanText, elementChildren, isIgnoredNode, parseForumPage, textContent, type HtmlNode} from './forum-html.js';
 
 export type CapturedPage = {page: number; url: string; sha256: string; fetchedAt: string; html: string};
@@ -147,8 +147,55 @@ function roleRecord(source: ForumSourceThread, page: CapturedPage, postId: strin
   });
 }
 
+function finalizeCoreCandidates(source: ForumSourceThread, page: CapturedPage, candidates: CoreCandidate[],
+  records: ForumRecord[], unresolvedEntries: UnresolvedEntry[], counters: {ignored: number; duplicate: number}) {
+  const groups = new Map<string, CoreCandidate[]>();
+  for (const candidate of candidates) {
+    const key = candidate.ids.join('|');
+    groups.set(key, [...(groups.get(key) ?? []), candidate]);
+  }
+  for (const group of groups.values()) {
+    const labels = new Set(group.map(candidate => candidate.style ?? 'none'));
+    if (labels.size > 1) {
+      for (const candidate of group) {
+        unresolvedEntries.push(unresolved({source, page, postId: candidate.postId, author: candidate.author},
+          candidate.block, 'conflicting_style', ['style']));
+      }
+      continue;
+    }
+    const [first, ...rest] = group;
+    if (!first) continue;
+    records.push(coreRecord(source, first.page, first.postId, first.author, first.ids, first.style));
+    counters.duplicate += rest.length;
+  }
+}
+
+function finalizeRoleCandidates(source: ForumSourceThread, page: CapturedPage, candidates: RoleCandidate[],
+  records: ForumRecord[], unresolvedEntries: UnresolvedEntry[], counters: {ignored: number; duplicate: number}) {
+  const groups = new Map<string, RoleCandidate[]>();
+  for (const candidate of candidates) {
+    const key = `${candidate.speciesId}|${candidate.roleId}`;
+    groups.set(key, [...(groups.get(key) ?? []), candidate]);
+  }
+  for (const group of groups.values()) {
+    const labels = new Set(group.map(candidate => candidate.roleLabel));
+    if (labels.size > 1) {
+      for (const candidate of group) {
+        unresolvedEntries.push(unresolved({source, page, postId: candidate.postId, author: candidate.author},
+          candidate.block, 'conflicting_role_label', ['roleLabel']));
+      }
+      continue;
+    }
+    const [first, ...rest] = group;
+    if (!first) continue;
+    records.push(roleRecord(source, first.page, first.postId, first.author, first.speciesId, first.roleId, first.roleLabel));
+    counters.duplicate += rest.length;
+  }
+}
+
 function extractCorePage(source: ForumSourceThread, page: CapturedPage, parsed: ReturnType<typeof parseForumPage>,
   records: ForumRecord[], unresolvedEntries: UnresolvedEntry[], counters: {ignored: number; duplicate: number}) {
+  if (parsed.layout === 'xenforo') { extractRealCorePage(source, page, parsed, records, unresolvedEntries, counters); return; }
   for (const post of parsed.posts) {
     const heading = {value: null as string | null};
     const ctxBase = {source, page};
@@ -196,7 +243,7 @@ function extractCorePage(source: ForumSourceThread, page: CapturedPage, parsed: 
         return;
       }
       const explicit = uniqueStyles[0];
-      if (explicit !== undefined && !['offensive', 'defensive', 'balanced'].includes(explicit)) {
+      if (explicit !== undefined && !(forumStyleIds as readonly string[]).includes(explicit)) {
         unresolvedEntries.push(unresolved(ctx, location, 'invalid_style', ['style']));
         return;
       }
@@ -224,30 +271,13 @@ function extractCorePage(source: ForumSourceThread, page: CapturedPage, parsed: 
       }
     };
     if (post.body) visit(post.body);
-    const groups = new Map<string, CoreCandidate[]>();
-    for (const candidate of candidates) {
-      const key = candidate.ids.join('|');
-      groups.set(key, [...(groups.get(key) ?? []), candidate]);
-    }
-    for (const group of groups.values()) {
-      const labels = new Set(group.map(candidate => candidate.style ?? 'none'));
-      if (labels.size > 1) {
-        for (const candidate of group) {
-          unresolvedEntries.push(unresolved({source, page, postId: candidate.postId, author: candidate.author},
-            candidate.block, 'conflicting_style', ['style']));
-        }
-        continue;
-      }
-      const [first, ...rest] = group;
-      if (!first) continue;
-      records.push(coreRecord(source, first.page, first.postId, first.author, first.ids, first.style));
-      counters.duplicate += rest.length;
-    }
+    finalizeCoreCandidates(source, page, candidates, records, unresolvedEntries, counters);
   }
 }
 
 function extractRolePage(source: ForumSourceThread, page: CapturedPage, parsed: ReturnType<typeof parseForumPage>,
   records: ForumRecord[], unresolvedEntries: UnresolvedEntry[], counters: {ignored: number; duplicate: number}) {
+  if (parsed.layout === 'xenforo') { extractRealRolePage(source, page, parsed, records, unresolvedEntries, counters); return; }
   for (const post of parsed.posts) {
     const heading = {value: null as string | null};
     const candidates: RoleCandidate[] = [];
@@ -304,25 +334,238 @@ function extractRolePage(source: ForumSourceThread, page: CapturedPage, parsed: 
       }
     };
     if (post.body) visit(post.body);
-    const groups = new Map<string, RoleCandidate[]>();
-    for (const candidate of candidates) {
-      const key = `${candidate.speciesId}|${candidate.roleId}`;
-      groups.set(key, [...(groups.get(key) ?? []), candidate]);
-    }
-    for (const group of groups.values()) {
-      const labels = new Set(group.map(candidate => candidate.roleLabel));
-      if (labels.size > 1) {
-        for (const candidate of group) {
-          unresolvedEntries.push(unresolved({source, page, postId: candidate.postId, author: candidate.author},
-            candidate.block, 'conflicting_role_label', ['roleLabel']));
+    finalizeRoleCandidates(source, page, candidates, records, unresolvedEntries, counters);
+  }
+}
+
+type CoreLink = {href: string; text: string; core: boolean};
+type CoreSegment = {heading: string | null; text: string; sprites: string[]; links: CoreLink[]};
+type RoleLinePart = {kind: 'text'; value: string} | {kind: 'sprite'; value: string};
+
+const zeroWidth = /[\u200b-\u200d\ufeff]/g;
+const cleanRoleText = (value: string) => cleanText(value.replace(zeroWidth, ''));
+const stripTrailingSeparators = (value: string) => value.replace(/[\s:\-\u2013\u2014]+$/, '').trim();
+
+function normalizeRoleHeading(text: string, headings: Record<string, string | null>) {
+  const cleaned = stripTrailingSeparators(cleanRoleText(text).split('|')[0] ?? '');
+  if (!cleaned) return '';
+  if (Object.hasOwn(headings, cleaned)) return cleaned;
+  const withoutNotes = stripTrailingSeparators(cleanRoleText(cleaned.replace(/\([^)]*\)/g, ' ')));
+  return withoutNotes || cleaned;
+}
+
+function normalizeParentHeading(text: string) {
+  return stripTrailingSeparators(cleanRoleText(text).replace(/^\s*\d+[.)]\s*/, ''));
+}
+
+function extractRealCorePage(source: ForumSourceThread, page: CapturedPage, parsed: ReturnType<typeof parseForumPage>,
+  records: ForumRecord[], unresolvedEntries: UnresolvedEntry[], counters: {ignored: number; duplicate: number}) {
+  for (const post of parsed.posts) {
+    if (!post.body || post.postId === null || !source.resourcePostIds.includes(post.postId)) continue;
+    const postId = post.postId;
+    const author = post.author;
+    const candidates: CoreCandidate[] = [];
+    let blockIndex = 0;
+    const nextLocation = () => blockLocation(page.page, postId, ++blockIndex);
+    const attempt = (sprites: string[], heading: string | null) => {
+      const location = nextLocation();
+      if (!heading || !Object.hasOwn(source.headings, heading)) { counters.ignored++; return; }
+      if (author === null) {
+        unresolvedEntries.push(unresolved({source, page, postId, author}, location, 'missing_attribution', ['author']));
+        return;
+      }
+      if (sprites.length !== 2 && sprites.length !== 3) { counters.ignored++; return; }
+      const resolved: string[] = [];
+      for (const label of sprites) {
+        const item = resolveAtom({text: label, imgs: [], imgAltMissing: false}, source.aliases, 'memberIds');
+        if (!item.ok) { unresolvedEntries.push(unresolved({source, page, postId, author}, location, item.reason, item.missing)); return; }
+        resolved.push(item.id);
+      }
+      if (new Set(resolved).size !== resolved.length) {
+        unresolvedEntries.push(unresolved({source, page, postId, author}, location, 'duplicate_member', ['memberIds']));
+        return;
+      }
+      const ids = [...resolved].sort();
+      const headingStyle = source.headings[heading];
+      if (headingStyle !== null && headingStyle !== undefined && !(forumStyleIds as readonly string[]).includes(headingStyle)) {
+        unresolvedEntries.push(unresolved({source, page, postId, author}, location, 'invalid_style', ['style']));
+        return;
+      }
+      const style = headingStyle ?? undefined;
+      candidates.push({ids, ...(style ? {style} : {}), block: location, page, postId, author});
+    };
+    const pairSegments = (segments: CoreSegment[]) => {
+      const blank = (segment: CoreSegment) => !segment.sprites.length && !segment.links.length && !segment.text;
+      const nextNonBlank = (start: number) => {
+        for (let i = start; i < segments.length; i++) if (!blank(segments[i]!)) return i;
+        return -1;
+      };
+      for (let i = 0; i < segments.length; i++) {
+        const segment = segments[i]!;
+        if (blank(segment)) continue;
+        const annotation = (text: string) => !text || /^[+-]/.test(text);
+        if (segment.sprites.length) {
+          if (segment.links.length) {
+            if (!segment.text && segment.links.some(link => link.core)) attempt(segment.sprites, segment.heading);
+            continue;
+          }
+          const nextIndex = nextNonBlank(i + 1);
+          if (nextIndex === -1) continue;
+          const next = segments[nextIndex]!;
+          if (next.links.length && !next.sprites.length) {
+            if (next.links.some(link => link.core) && annotation(next.text)) {
+              attempt(segment.sprites, segment.heading ?? next.heading);
+              i = nextIndex;
+            } else if (!next.links.some(link => link.core) && !next.text) {
+              blockIndex++;
+              counters.ignored++;
+              i = nextIndex;
+            }
+          }
+          continue;
         }
+        if (segment.links.length && segment.links.some(link => link.core) && !segment.text) {
+          const nextIndex = nextNonBlank(i + 1);
+          if (nextIndex === -1) continue;
+          const next = segments[nextIndex]!;
+          if (next.sprites.length && !next.links.length && !next.text) {
+            attempt(next.sprites, segment.heading ?? next.heading);
+            i = nextIndex;
+          }
+        }
+      }
+    };
+    const processContainer = (container: HtmlNode, initialHeading: string | null) => {
+      let heading = initialHeading;
+      let current: CoreSegment | null = null;
+      const segments: CoreSegment[] = [];
+      const ensure = () => current ??= {heading, text: '', sprites: [], links: []};
+      const flushSegment = () => { if (current) { segments.push(current); current = null; } };
+      const flushAll = () => { flushSegment(); pairSegments(segments); segments.length = 0; };
+      const hasContent = () => current !== null && current.text !== '' ||
+        (current !== null && (current.sprites.length > 0 || current.links.length > 0));
+      const walk = (node: HtmlNode) => {
+        for (const child of node.children) {
+          if (typeof child === 'string') {
+            const text = cleanText(child);
+            if (text) {
+              const segment = ensure();
+              segment.text = cleanText(segment.text ? `${segment.text} ${text}` : text);
+            }
+            continue;
+          }
+          if (isIgnoredNode(child)) continue;
+          if (child.tag === 'br') { flushSegment(); continue; }
+          if (child.tag === 'img' || child.tag === 'lightbox-image') continue;
+          if (child.tag === 'mini-sprite') { ensure().sprites.push(cleanText(textContent(child))); continue; }
+          if (child.tag === 'a') {
+            const href = child.attrs.href ?? '';
+            ensure().links.push({href, text: cleanText(textContent(child)), core: /^https:\/\/pokepast\.es\//.test(href)});
+            continue;
+          }
+          if (child.tag === 'details') {
+            flushAll();
+            const summary = elementChildren(child).find(entry => entry.tag === 'summary');
+            const summaryText = summary ? cleanText(textContent(summary)) : '';
+            let innerHeading = heading;
+            if (summaryText && Object.hasOwn(source.headings, summaryText)) innerHeading = summaryText;
+            else if (summaryText && summaryText.toLowerCase() !== 'list') innerHeading = summaryText;
+            const outer = heading;
+            heading = innerHeading;
+            for (const entry of elementChildren(child)) if (entry !== summary) walk(entry);
+            flushAll();
+            heading = outer;
+            continue;
+          }
+          if (child.tag === 'b' || child.tag === 'strong') {
+            const text = cleanText(textContent(child));
+            if (text && Object.hasOwn(source.headings, text) && !hasContent()) {
+              flushSegment();
+              heading = text;
+              continue;
+            }
+            walk(child);
+            continue;
+          }
+          if (child.tag === 'summary') continue;
+          walk(child);
+        }
+      };
+      walk(container);
+      flushAll();
+    };
+    processContainer(post.body, null);
+    finalizeCoreCandidates(source, page, candidates, records, unresolvedEntries, counters);
+  }
+}
+
+function extractRealRolePage(source: ForumSourceThread, page: CapturedPage, parsed: ReturnType<typeof parseForumPage>,
+  records: ForumRecord[], unresolvedEntries: UnresolvedEntry[], counters: {ignored: number; duplicate: number}) {
+  for (const post of parsed.posts) {
+    if (!post.body || post.postId === null || !source.resourcePostIds.includes(post.postId)) continue;
+    const postId = post.postId;
+    const author = post.author;
+    const lines: RoleLinePart[][] = [];
+    let line: RoleLinePart[] = [];
+    const flush = () => { if (line.length) { lines.push(line); line = []; } };
+    const walk = (node: HtmlNode) => {
+      for (const child of node.children) {
+        if (typeof child === 'string') { line.push({kind: 'text', value: child}); continue; }
+        if (isIgnoredNode(child)) continue;
+        if (child.tag === 'br') { flush(); continue; }
+        if (child.tag === 'img' || child.tag === 'lightbox-image') continue;
+        if (child.tag === 'mini-sprite') { line.push({kind: 'sprite', value: cleanText(textContent(child))}); continue; }
+        walk(child);
+      }
+    };
+    walk(post.body);
+    flush();
+    const entries: {rawLabel: string; parent: string | null; sprites: string[]}[] = [];
+    let parent: string | null = null;
+    for (const parts of lines) {
+      const sprites = parts.filter((part): part is {kind: 'sprite'; value: string} => part.kind === 'sprite').map(part => part.value);
+      if (!sprites.length) {
+        const text = cleanRoleText(parts.filter((part): part is {kind: 'text'; value: string} => part.kind === 'text')
+          .map(part => part.value).join(''));
+        if (text) parent = normalizeParentHeading(text);
         continue;
       }
-      const [first, ...rest] = group;
-      if (!first) continue;
-      records.push(roleRecord(source, first.page, first.postId, first.author, first.speciesId, first.roleId, first.roleLabel));
-      counters.duplicate += rest.length;
+      const labelParts: string[] = [];
+      for (const part of parts) {
+        if (part.kind === 'sprite') break;
+        labelParts.push(part.value);
+      }
+      const rawLabel = normalizeRoleHeading(cleanRoleText(labelParts.join('')), source.headings);
+      entries.push({rawLabel, parent, sprites});
     }
+    const counts = new Map<string, number>();
+    for (const entry of entries) counts.set(entry.rawLabel, (counts.get(entry.rawLabel) ?? 0) + 1);
+    const candidates: RoleCandidate[] = [];
+    let blockIndex = 0;
+    for (const entry of entries) {
+      const lookupKey = (counts.get(entry.rawLabel) ?? 0) > 1 && entry.parent ? `${entry.parent} / ${entry.rawLabel}` : entry.rawLabel;
+      const roleLabel = lookupKey;
+      for (const spriteLabel of entry.sprites) {
+        const location = blockLocation(page.page, postId, ++blockIndex);
+        if (!Object.hasOwn(source.headings, lookupKey)) {
+          unresolvedEntries.push(unresolved({source, page, postId, author}, location, 'unknown_heading', ['roleId']));
+          continue;
+        }
+        const roleId = source.headings[lookupKey];
+        if (typeof roleId !== 'string' || !roleId) {
+          unresolvedEntries.push(unresolved({source, page, postId, author}, location, 'unknown_heading', ['roleId']));
+          continue;
+        }
+        if (author === null) {
+          unresolvedEntries.push(unresolved({source, page, postId, author}, location, 'missing_attribution', ['author']));
+          continue;
+        }
+        const item = resolveAtom({text: spriteLabel, imgs: [], imgAltMissing: false}, source.aliases, 'speciesId');
+        if (!item.ok) { unresolvedEntries.push(unresolved({source, page, postId, author}, location, item.reason, item.missing)); continue; }
+        candidates.push({speciesId: item.id, roleId, roleLabel, block: location, page, postId, author});
+      }
+    }
+    finalizeRoleCandidates(source, page, candidates, records, unresolvedEntries, counters);
   }
 }
 
