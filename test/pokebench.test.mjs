@@ -5,7 +5,7 @@ import {copyFile, mkdir, mkdtemp, readFile, readdir, rm, writeFile} from 'node:f
 import {createHash} from 'node:crypto';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {normalizedResults, normalizeEvidence, parseImportable, adaptPokepaste, replay, replayManifestHash, installedReplayDependencies} from '../scripts/pokebench.mjs';
+import {gen9Readiness, normalizedResults, normalizeEvidence, parseImportable, adaptPokepaste, replay, replayManifestHash, installedReplayDependencies} from '../scripts/pokebench.mjs';
 
 test('approved PokePaste adaptation defaults only omitted levels and records each assumption', () => {
   const input = 'Mew\nEVs: 4 Def\n- Tackle\n\nPikachu (F)\nLevel: 50\nIVs: 0 Atk\n- Thunderbolt';
@@ -128,6 +128,20 @@ test('benchmark evidence normalizes only local provenance paths and local modifi
   {sources: [{url: 'file:///<workspace>/challenge.md', retrievedAt: '<local-file-mtime>', snapshot: 'abc'},
     {url: 'https://example.org/source', retrievedAt: '2026-02-01', snapshot: 'def'}], contextId: 'pinned', verdict: 'exposed'});
   assert.notDeepEqual(normalizeEvidence({verdict: 'exposed'}), normalizeEvidence({verdict: 'covered'}));
+});
+
+test('Gen 9 release evaluation ignores missing Champions evidence and requires both Gen 9 proofs', async () => {
+  const manifest = JSON.parse(await readFile(new URL('../benchmarks/pokebench.json', import.meta.url)));
+  const cases = manifest.cases.map(({id, format}) => ({id, passed: !format}));
+  const profiles = ['gen9ou', 'gen9nationaldex'].map(id => ({id, verified: true, releaseReady: true}));
+  profiles.push({id: 'gen9championsou', available: false}, {id: 'gen9championsnationaldex', verified: false});
+  assert.deepEqual(gen9Readiness('approved', cases, profiles), {gen9DeterministicPassed: true, releaseReady: true});
+  assert.equal(gen9Readiness('pending', cases, profiles).releaseReady, false);
+  profiles[1].verified = false;
+  assert.equal(gen9Readiness('approved', cases, profiles).releaseReady, false);
+  profiles[1].verified = true;
+  cases.find(row => row.id === 'PB13').passed = false;
+  assert.equal(gen9Readiness('approved', cases, profiles).releaseReady, false);
 });
 
 test('benchmark comparison keeps failures and ignores event arrival order', () => {

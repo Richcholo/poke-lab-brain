@@ -1,5 +1,6 @@
 import {z} from 'zod';
 import {name, roster, stats, type Member, type Source} from './contracts.js';
+import {calculationContextSchema} from './calculation-context.js';
 import {damageSchema} from './calculation.js';
 
 export const slotName = z.enum(['main', 'candidate', 'ref']);
@@ -8,7 +9,7 @@ export const pinnedTeam = z.strictObject({slot: slotName, head});
 export const teamInput = z.union([roster, pinnedTeam]);
 export type TeamInput = z.infer<typeof teamInput>;
 export const scopeSchema = z.strictObject({
-  format: damageSchema.shape.context.unwrap().shape.format.optional(),
+  format: calculationContextSchema.shape.format.optional(),
   challenge: z.boolean().default(false),
   cobbleverse: z.strictObject({buckets: z.array(name).min(1).max(30), conditions: z.array(name).max(50).default([])}).optional(),
   opponent: roster.optional(), trainer: name.optional(),
@@ -46,7 +47,7 @@ export const scenarioSchema = z.strictObject({id: name, label: name,
   chip: z.number().int().min(0).max(10000).default(0),
   boosts: damageSchema.shape.attacker.shape.boosts.optional(),
 });
-export const threatProfileSchema = z.strictObject({id: name, format: damageSchema.shape.context.unwrap().shape.format,
+export const threatProfileSchema = z.strictObject({id: name, format: calculationContextSchema.shape.format,
   reviewed: z.literal(true), reviewBasis: z.string().min(1).max(2000), scenarios: z.array(scenarioSchema).min(1).max(60)});
 
 export const slotSchema = z.discriminatedUnion('action', [

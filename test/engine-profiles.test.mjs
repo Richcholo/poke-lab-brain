@@ -24,7 +24,9 @@ test('stale Champions evidence or mod pins cannot invalidate the other admitted 
   delete evidence.gen9championsou.scopes['gen9championsou-speed'];
   await writeFile(join(root, 'benchmarks/event-evidence.json'), JSON.stringify(evidence));
   const stale = profiles();
-  assert.equal(stale[2].available, false);
+  assert.equal(stale[2].available, true);
+  assert.equal(stale[2].numericCompatibility.verified, false);
+  assert.equal(stale[2].unresolved[0].code, 'MISSING_EVIDENCE');
   assert.deepEqual(stale[2].certifiedScopes, []);
   assert.deepEqual(stale[3], baseline[3]);
   const pins = JSON.parse(await readFile('benchmarks/engine-pins.json', 'utf8'));

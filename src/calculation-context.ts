@@ -35,6 +35,9 @@ export const calculationContextSchema = z.strictObject({
   horizon: z.array(event).min(1).max(16), maxBranches: z.number().int().min(1).max(4096).default(256),
 }).describe('Combatants give current state before the finite horizon. Supply ability condition and item history on each side. Entry and exit use member 0 for the lead, 1–5 for the declared bench. Omit context for legacy calculations.');
 export type CalculationContext = z.infer<typeof calculationContextSchema>;
+export const isChampions = (format?: string) => format === 'gen9championsou' || format === 'gen9championsnationaldex';
+export const championsTraining = {unit: 'stat point', perStat: 32, total: 66};
+export const evTraining = {unit: 'EV', perStat: 252, total: 510};
 export const calculationContract = {
   schemaVersion: 1,
   legacy: 'Omitted context keeps Gen 9 calculator interpretation: boosts precede entry adjustments; omitted boosts/flags are zero/inactive; explicit field {} is clear; two uses are uninterrupted.',

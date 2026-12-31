@@ -20,7 +20,7 @@ const triggers = new Map([['dauntlessshield', 'shieldBoost'], ['intrepidsword', 
 const abilities = new Set(['synchronize', 'pressure', 'goodasgold', 'moldbreaker', 'teravolt', 'turboblaze',
   'regenerator', 'blaze', 'technician', 'overgrow', 'thickfat', ...triggers.keys()]);
 const actions = new Set(['tackle', 'nightslash', 'shadowclaw', 'thunderwave', 'defog', 'courtchange', 'tidyup']);
-const championsActions = new Set(['earthquake', 'thunderwave']);
+const championsActions = new Set(['earthquake', 'thunderwave', 'defog', 'courtchange']);
 const needRoll = Symbol('next damage roll');
 
 export class Boundary extends Error {
@@ -273,6 +273,7 @@ export function executeEvents(input: Input, gen: Generation) {
   const pending: number[][] = [[]];
   type Path = Extract<ReturnType<typeof replay>, {state: object}>;
   const groups = new Map<string, {path: Path; mass: number}>();
+  const firstRolls: number[] = [];
   let count = 0;
   let denominator = 1;
   while (pending.length) {
@@ -283,6 +284,12 @@ export function executeEvents(input: Input, gen: Generation) {
       const path = replay(battle, input, gen, teams, tape);
       if (path.speed) return path.speed;
       count++;
+      if (!path.rolls && path.damage.length) {
+        const index = tape[0];
+        requireState(index !== undefined && path.damage.length === tape.length, 'Unverified simulator distribution.');
+        requireState(firstRolls[index] === undefined || firstRolls[index] === path.damage[0], 'Inconsistent first hit.');
+        firstRolls[index] = path.damage[0]!;
+      }
       denominator = Math.max(denominator, 16 ** tape.length);
       const key = JSON.stringify([path.damage, path.state, path.failure, path.knockoutBy]);
       const group = groups.get(key) ?? {path, mass: 0};
@@ -303,11 +310,8 @@ export function executeEvents(input: Input, gen: Generation) {
     return {state, damage, failure, knockoutBy, probability: {numerator: mass * total, denominator: total}};
   });
   requireState(JSON.stringify(branches).length < 800000, 'State evidence exceeds the response budget.', 'budget_limit');
-  let rolls = paths[0]!.path.rolls;
-  if (!rolls && paths[0]!.path.damage.length) {
-    requireState(denominator === 16 && paths.every(group => group.path.damage.length === 1), 'Unverified simulator distribution.');
-    rolls = paths.flatMap(({path, mass}) => Array<number>(mass * denominator).fill(path.damage[0]!));
-  }
+  if (firstRolls.length) requireState(firstRolls.filter(Number.isInteger).length === 16, 'Incomplete simulator rolls.');
+  const rolls = firstRolls.length ? firstRolls : paths[0]!.path.rolls;
   return {branches, rolls, enumerated: count,
     failure: branches.every(branch => branch.failure) ? branches[0]!.failure : undefined};
 }

@@ -59,6 +59,47 @@ for (const format of ['gen9championsou', 'gen9championsnationaldex']) {
       rolls: national ? [75, 76, 77, 78, 79, 80, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89] : [39, 40, 40, 41, 41, 42, 42, 43, 43, 44, 44, 45, 45, 46, 46, 47]},
     'Defense 98 at level 50 and 192 at level 100 give 47 and 89 before randomness. Shuca consumes to halve the doubled Ground damage.');
 
+  const example = id => cases.find(row => row.id === format + '-' + id);
+  const mega = example('mega');
+  const activation = mega.input.context.horizon[0];
+  const stone = mega.input.attacker;
+  add('resource', 'mega-reuse', {attacker: stone, past, horizon: [activation, activation]}, {...mega.expected, status: 'proved_failure'},
+    'The first hit spends Mega. A second attempt leaves the form, item, HP and single-hit distribution unchanged.');
+  add('resource', 'mega-incompatible', {past, horizon: [activation]},
+    {status: 'proved_failure', attacker: {...unhurt, ...unused}, defender: unhurt}, 'A stone-free Venusaur cannot Mega Evolve or spend the resource.');
+  add('resource', 'mega-followup', {attacker: stone, past, horizon: [activation, action]},
+    {...mega.expected, secondRolls: mega.expected.rolls, defender: {...unhurt, hp: national
+      ? [101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131]
+      : [49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65]}},
+    'The Mega form persists and can attack normally. Two independent hits deal 90–106 at level 50 and 170–200 at level 100.');
+  const bro = {species: 'Slowbro', item: '', maxHP: national ? 331 : 170};
+  add('recovery', 'exit-suppressed', {defender: {...slowbro, health: 100}, horizon: [exit], past: {defender: {ability: 'suppressed'}}},
+    {attacker: unhurt, defender: {...bro, hp: 100, active: false, completed: {healing: 0}}}, 'Suppression prevents switch-out recovery.');
+  add('recovery', 'entry-faint', {defender: {...slowbro, health: national ? 41 : 21}, field, horizon: [entry]},
+    {attacker: unhurt, defender: {...bro, hp: 0, active: false, completed: {healing: 0}}, field}, 'Neutral Stealth Rock takes the last eighth. A faint does not trigger recovery.');
+  add('recovery', 'reentry-twice', {defender: {...slowbro, health: 100}, field, horizon: [exit, entry, exit, entry]},
+    {attacker: unhurt, defender: {...bro, hp: national ? 238 : 149, active: true, completed: {healing: national ? 220 : 91}}, field},
+    'The second exit caps recovery from 135 to 170 before 21 chip at level 50. At level 100 the second cycle goes 169 → 279 → 238.');
+  const berry = example('shuca');
+  const fullRolls = national ? [150, 152, 154, 156, 158, 160, 160, 162, 164, 166, 168, 170, 172, 174, 176, 178] : [78, 80, 80, 82, 82, 84, 84, 86, 86, 88, 88, 90, 90, 92, 92, 94];
+  const fullDamage = {maxHP: national ? 297 : 153, hp: national ? [119, 121, 123, 125, 127, 129, 131, 133, 135, 137, 139, 141, 143, 145, 147] : [59, 61, 63, 65, 67, 69, 71, 73, 75]};
+  for (const state of ['consumed', 'removed', 'lost']) {
+    add('berry', 'shuca-' + state, {defender: {...berry.input.defender, item: ''}, past: {defender: {item: {state, name: 'Shuca Berry'}}}},
+      {attacker: unhurt, rolls: fullRolls, defender: {...fullDamage, item: '', itemState: state, previousItem: 'Shuca Berry'}},
+      'A previously lost berry cannot halve the doubled Ground damage.');
+  }
+  const quake = example('earthquake').expected;
+  add('berry', 'shuca-neutral', {defender: {...venusaur, item: 'Shuca Berry'}},
+    {...quake, defender: {...quake.defender, item: 'Shuca Berry', itemState: 'held'}}, 'A neutral Ground hit does not activate Shuca.');
+  add('berry', 'shuca-suppressed', {defender: berry.input.defender, field: {isMagicRoom: true}},
+    {attacker: unhurt, rolls: fullRolls, defender: {...fullDamage, item: 'Shuca Berry', itemState: 'held'}},
+    'Magic Room suppresses Shuca without consuming it. Ground damage remains doubled.');
+  add('berry', 'shuca-followup', {defender: berry.input.defender, horizon: [action, action]},
+    {...berry.expected, secondRolls: fullRolls, defender: {...berry.expected.defender, hp: national
+      ? [30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72]
+      : [12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36]}},
+    'The berry halves only the first hit. All 256 pairs survive with total damage 117–141 at level 50 or 225–267 at level 100.');
+
   if (!national) continue;
   add('immunity', 'gold-blocks', {attacker: {...slowbro, moves: ['Thunder Wave']}, horizon: [{...action, move: 'Thunder Wave'}],
     defender: {...venusaur, species: 'Gholdengo', gender: 'N', ability: 'Good as Gold', moves: ['Recover']}},
@@ -75,4 +116,25 @@ for (const format of ['gen9championsou', 'gen9championsnationaldex']) {
     rolls: [55, 55, 56, 57, 57, 58, 59, 59, 60, 61, 61, 62, 63, 63, 64, 65],
     defender: {...wolf, hp: [260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270], boosts: {def: 0}, entry: {boost: 'none', onceUsed: true}}},
   'Switching clears the Defense boost but preserves the spent once-per-battle trigger. Defense 266 gives 65 before randomness.');
+  const applied = example('shield-first').expected;
+  const used = example('shield-reentry').expected;
+  add('entry', 'shield-applied', {defender: {...shield.defender, boosts: {def: 1}}, past: {defender: {entry: {boost: 'applied', onceUsed: true}}}},
+    applied, 'The declared stage already includes the first boost. No entry is due.');
+  add('entry', 'shield-suppressed', {defender: shield.defender, past: {defender: {...shield.past.defender, ability: 'suppressed'}}, horizon: [entry, action]},
+    {...used, defender: {...used.defender, entry: {boost: 'none', onceUsed: false}}}, 'Suppression leaves Defense at 266 without spending the trigger.');
+  const gold = example('gold-blocks').input.defender;
+  const immune = {hp: 315, maxHP: 315, status: '', item: ''};
+  const hazards = {attackerSide: field.defenderSide, defenderSide: {isSR: false, spikes: 2}};
+  function statusMove(species, ability, move) {
+    return {attacker: {...venusaur, species, ability, moves: [move]}, defender: gold, horizon: [{...action, move}], field: hazards};
+  }
+  add('immunity', 'gold-bypass', statusMove('Tinkaton', 'Mold Breaker', 'Thunder Wave'),
+    {attacker: {hp: 311, maxHP: 311}, defender: {...immune, status: 'par'}, field: hazards},
+    'Mold Breaker bypasses Good as Gold. Thunder Wave paralyzes Steel/Ghost without touching hazards.');
+  add('immunity', 'gold-defog', statusMove('Corviknight', 'Pressure', 'Defog'),
+    {status: 'proved_failure', attacker: {hp: 337, maxHP: 337}, defender: {...immune, boosts: {evasion: 0}}, field: hazards},
+    'Targeted Defog fails before evasion or hazards change.');
+  add('immunity', 'gold-court-change', statusMove('Cinderace', 'Blaze', 'Court Change'),
+    {attacker: {hp: 301, maxHP: 301}, defender: immune, field: {attackerSide: hazards.defenderSide, defenderSide: hazards.attackerSide}},
+    'Court Change targets the field and swaps hazards without making either side enter.');
 }

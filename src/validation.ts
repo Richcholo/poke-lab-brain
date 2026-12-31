@@ -39,11 +39,13 @@ export async function validateTeam({roster, scope}: {roster: Member[]; scope?: S
   record(roster.length === 6 ? 'pass' : 'fail', 'TEAM_SIZE', 'A complete team requires exactly six members.');
   if (scope?.challenge && !challenge?.active) record('unknown', 'CHALLENGE_UNAVAILABLE', 'Explicit challenge scope requires an approved challenge.md.');
   if (scope?.format) {
-    if (!named?.validator) {
-      record('unknown', 'FORMAT_UNAVAILABLE', named?.error ?? scope.format + ': compatible pinned runtime unavailable.');
+    const unproved = champions && engine.available && !engine.numericCompatibility.verified;
+    if (!named?.validator || unproved) {
+      const reason = unproved ? 'Missing verified Champions evidence.' : named?.error ?? scope.format + ': compatible pinned runtime unavailable.';
+      record('unknown', unproved ? 'MISSING_EVIDENCE' : 'FORMAT_UNAVAILABLE', reason);
       return result({status: errors.length ? 'fail' as const : 'unknown' as const, scope: scope.format, errors,
         warnings: [], unresolved, checks, availability, rulesChecked: null}, sources,
-        ['Only team size was checked. The selected format lacks a compatible pinned runtime.'], 'unavailable');
+        ['Only team size was checked. ' + reason], unproved ? 'unresolved' : 'unavailable');
     } else {
       sources.push(named.source);
       if (champions) sources.push({...championsSource, format: scope.format});

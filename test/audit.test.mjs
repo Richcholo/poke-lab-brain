@@ -7,7 +7,6 @@ import {spawnSync} from 'node:child_process';
 import {connect, call, expandEvidence} from './client.mjs';
 import {pikachu, blastoise, source, attribution, profiles, trainer} from './fixtures/evaluation/manual-spec-examples.mjs';
 import {cases} from '../benchmarks/event-reference.mjs';
-import {cases as champions} from '../benchmarks/champions-reference.mjs';
 
 const roster = Array(6).fill(pikachu);
 async function workspace(t, records) {
@@ -159,8 +158,9 @@ function scenarioProfile(scenario, format = 'gen9ou') {
       scenarios: [{id: 'state', label: 'Synthetic response-state regression', ...scenario}]}}];
 }
 
-test('Champions audits use format-specific HP and keep undeclared horizons unknown', async t => {
-  for (const format of ['gen9championsou', 'gen9championsnationaldex']) {
+for (const [benchmark, format] of [['PB14', 'gen9championsou'], ['PB15', 'gen9championsnationaldex']]) {
+  test(benchmark + ': audit uses format-specific HP and keeps undeclared horizons unknown', async t => {
+    const {cases: champions} = await import('../benchmarks/champions-reference.mjs');
     const {input, expected} = champions.find(row => row.id === format + '-audit-earthquake');
     const {attacker: threat, defender, field, move, context} = input;
     const {health, status, gender, ...member} = defender;
@@ -182,8 +182,8 @@ test('Champions audits use format-specific HP and keep undeclared horizons unkno
     const implicit = await audit(client, {...args, opponent: [member]});
     assert.ok(implicit.data.profiles[0].rows.every(row => row.verdict === 'unknown'));
     assert.ok(implicit.data.unresolved.some(reason => reason.code === 'missing_history'));
-  }
-});
+  });
+}
 
 test('missing history stays visible through audit and blocks optimization and promotion of a legal team', async t => {
   const scope = {format: 'gen9ou'};

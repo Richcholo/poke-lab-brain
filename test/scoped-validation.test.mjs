@@ -87,18 +87,18 @@ test('named formats use pinned validators, not source metadata', async t => {
   assert.ok(missing.data.unresolved.some(finding => finding.code === 'MISSING_SET_DATA' && finding.memberIndex === 0));
 });
 
-test('Champions legality uses stat points, mod items and each pinned ruleset through core and full', async t => {
-  const {root, client} = await workspace(t);
-  const full = await connect(t, {root, profile: 'full'});
-  const statPoints = {...zero, hp: 2, spa: 32, spe: 32};
-  const ivs = {hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31};
-  const team = [
-    ['Heatran', 'Flash Fire', 'Magma Storm', 'Heatranite'], ['Raichu', 'Static', 'Thunderbolt'],
-    ['Blastoise', 'Torrent', 'Surf'], ['Charizard', 'Blaze', 'Flamethrower'],
-    ['Venusaur', 'Overgrow', 'Energy Ball'], ['Dragonite', 'Inner Focus', 'Dragon Claw'],
-  ].map(([species, ability, move, item = '']) => ({species, ability, moves: [move], item,
-    level: 80, nature: 'Serious', statPoints, ivs}));
-  for (const format of ['gen9championsou', 'gen9championsnationaldex']) {
+for (const [benchmark, format] of [['PB14', 'gen9championsou'], ['PB15', 'gen9championsnationaldex']]) {
+  test(benchmark + ': Champions legality uses stat points, mod items and pinned rules through core and full', async t => {
+    const {root, client} = await workspace(t);
+    const full = await connect(t, {root, profile: 'full'});
+    const statPoints = {...zero, hp: 2, spa: 32, spe: 32};
+    const ivs = {hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31};
+    const team = [
+      ['Heatran', 'Flash Fire', 'Magma Storm', 'Heatranite'], ['Raichu', 'Static', 'Thunderbolt'],
+      ['Blastoise', 'Torrent', 'Surf'], ['Charizard', 'Blaze', 'Flamethrower'],
+      ['Venusaur', 'Overgrow', 'Energy Ball'], ['Dragonite', 'Inner Focus', 'Dragon Claw'],
+    ].map(([species, ability, move, item = '']) => ({species, ability, moves: [move], item,
+      level: 80, nature: 'Serious', statPoints, ivs}));
     const args = {roster: team, scope: {format}};
     const legal = await call(client, 'validate_team', args);
     assert.deepEqual(await call(full, 'validate_team', args), legal);
@@ -123,7 +123,12 @@ test('Champions legality uses stat points, mod items and each pinned ruleset thr
     const missing = await call(client, 'validate_team', {...args, roster: [{...team[0], statPoints: undefined}, ...team.slice(1)]});
     assert.equal(missing.data.status, 'unknown');
     assert.ok(missing.data.unresolved.some(finding => finding.code === 'MISSING_SET_DATA' && finding.message.includes('statPoints')));
-  }
+  });
+}
+
+test('ordinary validation rejects stat points', async t => {
+  const {client} = await workspace(t);
+  const statPoints = zero;
   const ordinary = await call(client, 'validate_team', {roster: [{...member, statPoints}, ...roster.slice(1)]});
   assert.equal(ordinary.data.status, 'fail');
   assert.equal(ordinary.data.errors[0].code, 'TRAINING_UNIT');

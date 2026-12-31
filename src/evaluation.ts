@@ -7,6 +7,7 @@ import {dex, id, mechanicsSource} from './mechanics.js';
 import {loadChallenge} from './challenge.js';
 import {readKnowledge} from './knowledge.js';
 import {validateTeam} from './validation.js';
+import {isChampions} from './calculation-context.js';
 import {engineProfiles} from './engine-profiles.js';
 import {knowledgeKinds, scopeSchema, scenarioSchema, threatProfileSchema, type Scope, type TeamEvaluation,
   type AuditProfile, type MatchupRow, type Finding, type Verdict, type KnowledgeRead, type KnowledgeRecord} from './workbench-contracts.js';
@@ -114,7 +115,7 @@ const impossible = (fraction: {numerator: number; denominator: number}) => fract
 
 async function matchup(roster: Member[], threatId: string, scenario: Scenario, format: string, provenance: object): Promise<MatchupRow> {
   const row = unknownRow(threatId, scenario.id, 'No complete certified response is available.', [{scenario, provenance, assumptions, teamOptions: teamOptions(roster)}]);
-  if (format.startsWith('gen9champions') && (!scenario.context || scenario.chip)) {
+  if (isChampions(format) && (!scenario.context || scenario.chip)) {
     row.unresolved = [scenario.context ? finding('CHIP_UNRESOLVED', 'Champions pre-entry chip lacks verified HP evidence.')
       : finding('missing_history', 'Champions requires an explicit calculation context and horizon.')];
     return row;

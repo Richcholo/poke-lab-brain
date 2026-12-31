@@ -5,19 +5,18 @@ import {cases, sources} from '../benchmarks/event-reference.mjs';
 import {benchmarkSchema, damageSchema, speedSchema} from '../dist/calculation.js';
 
 const root = new URL('../', import.meta.url);
-export function verifyReferences(champions) {
-  if (champions) {
-    const text = readFileSync(new URL('benchmarks/champions-reference.mjs', root), 'utf8');
-    assert.equal(hash('sha256', text.replaceAll('\r\n', '\n')), '1060ba4f80433b4d63160265ea4b4d759bc23151079bf5018eae987ac4686cb6', 'Unreviewed Champions reference');
-    assert.equal(hash('sha256', JSON.stringify(champions.cases)), 'fe8c8910435cba3b0b889540f0d1e6e3f49f646dce96ae20c94d312afe569fa3', 'Changed Champions cases');
-    for (const {file, sha256} of champions.sources) assert.equal(hash('sha256', readFileSync(new URL(file, root))), sha256, file);
-  }
-  const text = readFileSync(new URL('benchmarks/event-reference.mjs', root), 'utf8');
-  const digest = hash('sha256', text.replaceAll('\r\n', '\n'));
-  assert.equal(digest, '6d2d84a1c851d56e55facef3178b6b24c24a4acbf8e9163e3e9ffd83bfb9beda', 'Unreviewed event reference');
-  assert.equal(hash('sha256', JSON.stringify(cases)), 'ebb458ab0b80f550cd4bfc503293af7d864df0e7c485b41f21cd304781067cd4', 'Changed mandatory cases');
+function verifyReference(name, {cases, sources}, digest, caseDigest) {
+  const text = readFileSync(new URL('benchmarks/' + name, root), 'utf8');
+  assert.equal(hash('sha256', text.replaceAll('\r\n', '\n')), digest, 'Unreviewed reference: ' + name);
+  assert.equal(hash('sha256', JSON.stringify(cases)), caseDigest, 'Changed mandatory cases: ' + name);
   for (const {file, sha256} of sources) assert.equal(hash('sha256', readFileSync(new URL(file, root))), sha256, file);
   return digest;
+}
+export function verifyReferences(champions) {
+  if (champions) verifyReference('champions-reference.mjs', champions,
+    'd95f71011ac9511728abdd2f83f94b844cd27d9351c4f3fb54e8fcc24d58c6db', '76c4dcc59bf0e3074f95078357c24383c7ceff34847d5598e70c3e958b48899f');
+  return verifyReference('event-reference.mjs', {cases, sources},
+    '6d2d84a1c851d56e55facef3178b6b24c24a4acbf8e9163e3e9ffd83bfb9beda', 'ebb458ab0b80f550cd4bfc503293af7d864df0e7c485b41f21cd304781067cd4');
 }
 
 export function checkCase({id, tool, format, input, expected}, {status, data: output}) {

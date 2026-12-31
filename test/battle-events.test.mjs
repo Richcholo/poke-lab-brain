@@ -156,7 +156,7 @@ test('PB13: Gen 9 event claims match independent cases through the full tools an
   const core = await connect(t);
   for (const row of cases) {
     const [direct, gateway] = await Promise.all([call(full, row.tool, row.input),
-      core.callTool({name: 'poke_module', arguments: {action: 'call', name: row.tool, args: row.input}})]);
+      core.callTool({name: 'poke_module', arguments: {action: 'call', name: row.tool, args: row.tool === 'ev_benchmark' ? {...row.input, maxEV: 252} : row.input}})]);
     assert.deepEqual(direct, gateway.structuredContent, row.id);
     checkCase(row, direct);
   }
