@@ -54,7 +54,7 @@ Slot mutations and explicit verified promotion persist under `.poke-lab/` in thi
 folder. Reads and scratch comparisons create no state. The offline index builder
 writes a separate knowledge database; the server opens that index read-only.
 Challenge approval remains a separate CLI step described in the
-[README](../../README.md#challenge-approval).
+[challenge guide](challenge.md).
 
 ## Record absolute paths
 

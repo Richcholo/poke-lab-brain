@@ -394,7 +394,7 @@ the agent at the Markdown files, as described in [load the skills](skills.md).
 ## First tool call and troubleshooting
 
 After connecting, the client's MCP/tool list should show the six
-[core tools](../../README.md#tools). Call `status` with `{}` for capabilities, then
+[core tools](../../README.md#14-deterministic-mcp-tools). Call `status` with `{}` for capabilities, then
 invoke `search_knowledge` with:
 
 ```json

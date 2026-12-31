@@ -93,7 +93,7 @@ Add `poke-lab-brain` to your MCP config:
 Restart your client, then ask your agent to run `status` to confirm the connection.
 
 > [!TIP]
-> *(Want offline Smogon sets/usage lookup? Build the local knowledge index once with `node dist/knowledge.js --input ...` — see [docs/guides/setup.md](docs/guides/setup.md).)*
+> See the [install guide](docs/guides/install.md#install-the-approved-local-threat-profiles) to build the local knowledge index from the pinned threat profiles.
 
 ---
 
@@ -129,4 +129,4 @@ Looking for the strict engineering contracts, state hashes, security limits, or 
 
 - **Architecture & Contracts:** `docs/architecture.md`
 - **Research & Source Handling:** `docs/guides/research.md`
-- **Local Knowledge Index & Snapshots:** `docs/guides/setup.md`
+- [Local knowledge index and snapshots](docs/guides/install.md#install-the-approved-local-threat-profiles)
