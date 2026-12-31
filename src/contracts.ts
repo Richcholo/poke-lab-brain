@@ -21,6 +21,7 @@ export const member = z.strictObject({
   level: z.number().int().min(-1000).max(1000).optional(),
   nature: name.optional(),
   evs: stats(10000).optional(),
+  statPoints: stats(10000).optional().describe('Champions only. Supply all six stat investments in points, up to 32 each and 66 total.'),
   ivs: stats(10000).optional(),
   teraType: name.optional(),
 });

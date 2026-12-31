@@ -7,6 +7,7 @@ import {spawnSync} from 'node:child_process';
 import {connect, call, expandEvidence} from './client.mjs';
 import {pikachu, blastoise, source, attribution, profiles, trainer} from './fixtures/evaluation/manual-spec-examples.mjs';
 import {cases} from '../benchmarks/event-reference.mjs';
+import {cases as champions} from '../benchmarks/champions-reference.mjs';
 
 const roster = Array(6).fill(pikachu);
 async function workspace(t, records) {
@@ -152,11 +153,37 @@ test('summary preserves ranked evidence while full detail retains every determin
   assert.deepEqual(summary.data.profiles[0].bottlenecks, full.data.profiles[0].bottlenecks);
 });
 
-function scenarioProfile(scenario) {
-  return [{kind: 'profiles', id: 'manual-state', text: attribution, format: 'gen9ou', source: {...source, format: 'gen9ou'},
-    data: {id: 'manual-state', format: 'gen9ou', reviewed: true, reviewBasis: attribution,
+function scenarioProfile(scenario, format = 'gen9ou') {
+  return [{kind: 'profiles', id: 'manual-state', text: attribution, format, source: {...source, format},
+    data: {id: 'manual-state', format, reviewed: true, reviewBasis: attribution,
       scenarios: [{id: 'state', label: 'Synthetic response-state regression', ...scenario}]}}];
 }
+
+test('Champions audits use format-specific HP and keep undeclared horizons unknown', async t => {
+  for (const format of ['gen9championsou', 'gen9championsnationaldex']) {
+    const {input, expected} = champions.find(row => row.id === format + '-audit-earthquake');
+    const {attacker: threat, defender, field, move, context} = input;
+    const {health, status, gender, ...member} = defender;
+    const records = scenarioProfile({threat, field, move, context}, format);
+    const {scenarios} = records[0].data;
+    scenarios.push({...scenarios[0], id: 'chipped', chip: 1});
+    const {client} = await workspace(t, records);
+    const args = {roster: [member], scope: {format}};
+    const result = await audit(client, args);
+    const [row, chipped] = result.data.profiles[0].rows;
+    const calculation = row.evidence.find(item => item.memberIndex === 0).evidence[0].calculation;
+    assert.equal(calculation.status, 'ok');
+    assert.equal(calculation.data.claims[0].format, format);
+    assert.equal(calculation.data.claims[0].certified, true);
+    assert.equal(calculation.data.branches[0].state.defender.maxHP, expected.defender.maxHP);
+    assert.deepEqual(calculation.data.rolls, expected.rolls);
+    assert.equal(chipped.verdict, 'unknown');
+    assert.equal(chipped.unresolved[0].code, 'CHIP_UNRESOLVED');
+    const implicit = await audit(client, {...args, opponent: [member]});
+    assert.ok(implicit.data.profiles[0].rows.every(row => row.verdict === 'unknown'));
+    assert.ok(implicit.data.unresolved.some(reason => reason.code === 'missing_history'));
+  }
+});
 
 test('missing history stays visible through audit and blocks optimization and promotion of a legal team', async t => {
   const scope = {format: 'gen9ou'};

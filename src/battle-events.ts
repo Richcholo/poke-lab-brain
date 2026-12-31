@@ -4,6 +4,7 @@ import {calculate, Pokemon, Move, Field} from '@smogon/calc/dist/adaptable.js';
 import type {Generation} from '@smogon/calc/dist/data/interface.js';
 import {getFinalSpeed} from '@smogon/calc/dist/mechanics/util.js';
 import {getBerryResistType} from '@smogon/calc/dist/items.js';
+import {formatValidator} from './engine-profiles.js';
 import {dex, id} from './mechanics.js';
 import type {Battle, SpeedInput} from './calculation.js';
 import type {CalculationContext, Combatant, ContextFinding} from './calculation-context.js';
@@ -19,6 +20,7 @@ const triggers = new Map([['dauntlessshield', 'shieldBoost'], ['intrepidsword', 
 const abilities = new Set(['synchronize', 'pressure', 'goodasgold', 'moldbreaker', 'teravolt', 'turboblaze',
   'regenerator', 'blaze', 'technician', 'overgrow', 'thickfat', ...triggers.keys()]);
 const actions = new Set(['tackle', 'nightslash', 'shadowclaw', 'thunderwave', 'defog', 'courtchange', 'tidyup']);
+const championsActions = new Set(['earthquake', 'thunderwave']);
 const needRoll = Symbol('next damage roll');
 
 export class Boundary extends Error {
@@ -48,7 +50,7 @@ function prepare(input: Input, side: Side) {
         side + ': entry history disagrees with the declared events.', 'conflicting_context');
     } else requireState(!history.entry || history.entry.boost === 'none', side + ': entry effect has no verified trigger.');
     requireState(!dex.species.get(mon.species).isMega || history.activations?.includes('mega'), side + ': Mega form requires activation history.', 'missing_history');
-    return {...mon, name: mon.species, moves: [...mon.moves ?? []], ability: history.ability === 'suppressed' ? 'No Ability' : mon.ability} as PokemonSet;
+    return {...mon, evs: mon.statPoints ?? mon.evs, name: mon.species, moves: [...mon.moves ?? []], ability: history.ability === 'suppressed' ? 'No Ability' : mon.ability} as PokemonSet;
   });
   return {members, player: {name: side, team}};
 }
@@ -58,7 +60,9 @@ function setup(battle: Simulation, input: Input, side: Side, members: Member[]) 
   const field = input.field![side === 'attacker' ? 'attackerSide' : 'defenderSide'];
   const context = input.context!;
   const resources = {...context[side]!.resources};
-  const allowed = {z: battle.ruleTable.has('+tag:past'), mega: battle.ruleTable.has('+tag:past'), tera: !battle.ruleTable.has('terastalclause')};
+  const past = battle.ruleTable.has('+tag:past');
+  const allowed = {z: past && !battle.ruleTable.has('zmoveclause'), mega: past || battle.dex.currentMod === 'champions',
+    tera: battle.dex.currentMod !== 'champions' && !battle.ruleTable.has('terastalclause')};
   for (const kind of ['z', 'mega', 'tera'] as const) {
     requireState(!resources[kind] || allowed[kind] === (resources[kind] !== 'forbidden'),
       side + ': resource history conflicts with format rules.', 'conflicting_context');
@@ -66,7 +70,10 @@ function setup(battle: Simulation, input: Input, side: Side, members: Member[]) 
   team.zMoveUsed = resources.z === 'spent';
   const roster = team.pokemon.map((mon, index) => {
     const {combatant, history} = members[index]!;
-    if (typeof combatant.health === 'number') mon.hp = combatant.health;
+    if (typeof combatant.health === 'number') {
+      requireState(combatant.health <= mon.maxhp, 'Current HP exceeds maximum HP.', 'conflicting_context');
+      mon.hp = combatant.health;
+    }
     if (combatant.boosts) mon.setBoost(combatant.boosts);
     if (combatant.teraActive) mon.terastallized = combatant.teraType;
     if (combatant.status) requireState(mon.setStatus(combatant.status, mon, null, true), 'Cannot initialize status.');
@@ -126,6 +133,7 @@ function setup(battle: Simulation, input: Input, side: Side, members: Member[]) 
 }
 
 function numeric(gen: Generation, mon: Mon) {
+  if (gen.num === 0 && mon.level !== 50) return {speed: mon.getStat('spe')};
   const calc = new Pokemon(gen, mon.species.name, {level: mon.level, nature: dex.natures.get(mon.set.nature).name, gender: mon.gender || 'N',
     ability: dex.abilities.get(mon.ability).name, item: mon.ignoringItem() ? undefined : dex.items.get(mon.item).name,
     status: mon.status as Combatant['status'], evs: mon.set.evs, ivs: mon.set.ivs, boosts: mon.boosts,
@@ -149,14 +157,15 @@ function replay(battle: Simulation, input: Input, gen: Generation, teams: Record
   }
   const pair = {attacker: setup(battle, input, 'attacker', teams.attacker.members), defender: setup(battle, input, 'defender', teams.defender.members)};
   if (field.isMagicRoom) battle.field.addPseudoWeather('magicroom', battle.p1.active[0]);
+  const supportedActions = gen.num === 0 ? championsActions : actions;
   const attacker = numeric(gen, pair.attacker.current().mon);
   const defender = numeric(gen, pair.defender.current().mon);
   if ('attackerMove' in input || !('move' in input)) {
     const action = context.horizon[0]!;
     requireState(context.horizon.length === 1 && action.event === 'action' && !action.activate && action.side === 'attacker' &&
       input.attackerMove && id(input.attackerMove) === id(action.move) && input.defenderMove, 'Speed covers only the selected immediate action.');
-    const [a, d] = [dex.moves.get(input.attackerMove), dex.moves.get(input.defenderMove)];
-    requireState(actions.has(a.id) && actions.has(d.id), 'Unverified move timing.');
+    const [a, d] = [battle.dex.moves.get(input.attackerMove), battle.dex.moves.get(input.defenderMove)];
+    requireState(supportedActions.has(a.id) && supportedActions.has(d.id), 'Unverified move timing.');
     requireState(input.attacker.moves?.some(move => id(move) === a.id) && input.defender.moves?.some(move => id(move) === d.id),
       'Speed needs both selected moves in the supplied sets.', 'missing_history');
     const margin = attacker.speed - defender.speed;
@@ -208,7 +217,7 @@ function replay(battle: Simulation, input: Input, gen: Generation, teams: Record
     if (!source.hp || !target.hp) { failure ??= 'A fainted combatant cannot continue the action sequence.'; continue; }
     requireState(source.isActive && target.isActive, 'An action requires two active members.', 'conflicting_context');
     const move = battle.dex.moves.get(event.move);
-    requireState(actions.has(move.id), 'Move has no verified event coverage.');
+    requireState(supportedActions.has(move.id), 'Move has no verified event coverage.');
     requireState(source.getMoveData(move)?.pp, 'Selected move is not present or has no PP.', 'missing_history');
     requireState(!firstMove || event.side === 'attacker' && move.id === id(input.move), 'First action disagrees with selected move.', 'conflicting_context');
     const kind = event.activate ?? (firstMove && input.useZ ? 'z' : undefined);
@@ -237,7 +246,7 @@ function replay(battle: Simulation, input: Input, gen: Generation, teams: Record
     const before = consumed;
     const a = numeric(gen, source).calc;
     const d = numeric(gen, target).calc;
-    const reference = move.category === 'Status' ? undefined : calculate(gen, a, d,
+    const reference = move.category === 'Status' || !a || !d ? undefined : calculate(gen, a, d,
       new Move(gen, move.name, {isCrit: input.isCrit, ability: a.ability, item: a.item, useZ: !!zMove}), new Field({isMagicRoom: field.isMagicRoom})).damage;
     battle.randomChance = (chance, total) => total === 100 && chance === move.accuracy ? true : rng();
     battle.actions.runMove(move, source, 1, {zMove});
@@ -247,8 +256,8 @@ function replay(battle: Simulation, input: Input, gen: Generation, teams: Record
       requireState(Array.isArray(reference) && reference.length === 16 && typeof reference[0] === 'number' && consumed === before + 1 &&
         reference[tape[before]!] === damage[before], 'Calculator and simulator damage disagree.', 'missing_evidence');
       rolls ??= reference as number[];
-      if (!target.hp) knockoutBy = event.side;
     }
+    if (consumed > before && !target.hp) knockoutBy = event.side;
   }
   const state = {attacker: pair.attacker.state(), defender: pair.defender.state(),
     field: {attackerSide: pair.attacker.hazards(), defenderSide: pair.defender.hazards(), isMagicRoom: field.isMagicRoom}};
@@ -258,6 +267,8 @@ function replay(battle: Simulation, input: Input, gen: Generation, teams: Record
 export function executeEvents(input: Input, gen: Generation) {
   const {Battle, toID} = require('@pkmn/sim') as typeof import('@pkmn/sim');
   const {format, maxBranches} = input.context!;
+  const definition = gen.num === 0 ? formatValidator(format).validator?.format : undefined;
+  requireState(gen.num !== 0 || definition?.mod === 'champions', 'Champions rules unavailable.', 'unavailable_format');
   const teams = {attacker: prepare(input, 'attacker'), defender: prepare(input, 'defender')};
   const pending: number[][] = [[]];
   type Path = Extract<ReturnType<typeof replay>, {state: object}>;
@@ -266,7 +277,7 @@ export function executeEvents(input: Input, gen: Generation) {
   let denominator = 1;
   while (pending.length) {
     const tape = pending.pop()!;
-    const battle = new Battle({formatid: toID(format), seed: '1,2,3,4',
+    const battle = new Battle({formatid: toID(format), format: definition, seed: '1,2,3,4',
       p1: structuredClone(teams.attacker.player), p2: structuredClone(teams.defender.player)});
     try {
       const path = replay(battle, input, gen, teams, tape);
@@ -292,6 +303,11 @@ export function executeEvents(input: Input, gen: Generation) {
     return {state, damage, failure, knockoutBy, probability: {numerator: mass * total, denominator: total}};
   });
   requireState(JSON.stringify(branches).length < 800000, 'State evidence exceeds the response budget.', 'budget_limit');
-  return {branches, rolls: paths[0]!.path.rolls, enumerated: count,
+  let rolls = paths[0]!.path.rolls;
+  if (!rolls && paths[0]!.path.damage.length) {
+    requireState(denominator === 16 && paths.every(group => group.path.damage.length === 1), 'Unverified simulator distribution.');
+    rolls = paths.flatMap(({path, mass}) => Array<number>(mass * denominator).fill(path.damage[0]!));
+  }
+  return {branches, rolls, enumerated: count,
     failure: branches.every(branch => branch.failure) ? branches[0]!.failure : undefined};
 }

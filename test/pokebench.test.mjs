@@ -159,7 +159,7 @@ test('benchmark CLI removes raw captures when captured evidence is malformed', a
   }
   await writeFile(join(root, 'package-lock.json'), JSON.stringify({packages: {}}));
   await writeFile(join(root, 'benchmarks/pokebench.json'), JSON.stringify({versions: {}, profile: 'core',
-    cases: Array.from({length: 13}, (_, i) => ({id: `PB${String(i + 1).padStart(2, '0')}`, file: 'test/case.mjs'}))}));
+    cases: Array.from({length: 15}, (_, i) => ({id: `PB${String(i + 1).padStart(2, '0')}`, file: 'test/case.mjs'}))}));
   await writeFile(join(root, 'test/case.mjs'), `import {test} from 'node:test';
     import {appendFileSync} from 'node:fs';
     test('PB01: malformed capture', () => appendFileSync(process.env.POKEBENCH_CAPTURE, 'not json\\n'));`);

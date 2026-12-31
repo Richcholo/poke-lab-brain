@@ -9,13 +9,19 @@ import type {Scope} from './workbench-contracts.js';
 import type {Source} from './contracts.js';
 
 const require = createRequire(import.meta.url);
+export const championsSource = {url: 'https://www.npmjs.com/package/@pkmn/mods/v/0.11.3',
+  retrievedAt: '2026-12-31T00:00:00.000Z', snapshot: '@pkmn/mods@0.11.3', generation: 9} satisfies Source;
+let championsDex: typeof import('@pkmn/sim').Dex;
 export function formatValidator(format: NonNullable<Scope['format']>) {
   try {
     const metadata = JSON.parse(readFileSync(resolve(dirname(require.resolve('@pkmn/sim')), '../../../package.json'), 'utf8'));
     if (metadata.version !== '0.11.3') throw new Error('Pinned @pkmn/sim@0.11.3 is not installed');
     const engine = require('@pkmn/sim') as typeof import('@pkmn/sim');
-    if (!engine.Dex.formats.get(format).exists) throw new Error('Pinned format unavailable');
-    const validator = engine.TeamValidator.get(format);
+    const dex = format.startsWith('gen9champions')
+      ? championsDex ??= engine.Dex.mod('champions', require('@pkmn/mods/champions')) : engine.Dex;
+    const definition = dex.formats.get(format);
+    if (!definition.exists) throw new Error('Pinned format unavailable');
+    const validator = engine.TeamValidator.get(definition);
     if (validator.format.id !== format) throw new Error('Pinned format unavailable');
     return {validator, source: {url: 'https://www.npmjs.com/package/@pkmn/sim/v/0.11.3',
       retrievedAt: '2026-12-23T00:00:00.000Z', snapshot: '@pkmn/sim@0.11.3', generation: 9, format} satisfies Source};
@@ -50,7 +56,7 @@ export function engineProfiles() { return snapshot ??= profileSnapshot(); }
 async function profileSnapshot() {
   const lock = JSON.parse(await readFile(new URL('package-lock.json', root), 'utf8'));
   const pins = await readFile(new URL('benchmarks/engine-pins.json', root), 'utf8').then(JSON.parse).catch(() => null);
-  const packages = await Promise.all([...dataPackages, '@smogon/calc', ...dependencies].map(async name => {
+  const packages = await Promise.all([...dataPackages, '@smogon/calc', ...dependencies, '@pkmn/mods'].map(async name => {
     const pinned = lock.packages['node_modules/' + name];
     const expected = pins?.packages?.[name];
     let installedVersion: string | null = null;
@@ -82,44 +88,47 @@ async function profileSnapshot() {
     'dist/mechanics.js', 'dist/validation.js', 'dist/engine-profiles.js', 'dist/contracts.js']);
   const fixtures = await fileIdentity(['benchmarks/calculation-reference.json', 'benchmarks/workbench-reference.json',
     'benchmarks/event-reference.mjs', 'scripts/check-events.mjs', 'test/battle-events.test.mjs']);
+  const championsFixtures = await fileIdentity(['benchmarks/champions-reference.mjs', 'scripts/check-events.mjs', 'test/champions.test.mjs',
+    'test/scoped-validation.test.mjs', 'test/audit.test.mjs']);
   const proofs = await readFile(new URL('benchmarks/event-evidence.json', root), 'utf8').then(JSON.parse).catch(() => null);
   const bounds = {battleType: 'singles', maxTeamSize: 6, maxLegacyDamageUses: 2,
     maxEventActions: calculationContract.bounds.maxEvents, maxEventBranches: calculationContract.bounds.maxBranches};
   const upstream = {showdown: pins?.showdown ?? null, client: pins?.client ?? null};
   const profiles = calculationContextSchema.shape.format.options.map(id => {
     const champions = id === 'gen9championsou' || id === 'gen9championsnationaldex';
-    const engine = !champions ? formatValidator(id) : undefined;
+    const required = packages.filter(entry => champions || entry.name !== '@pkmn/mods');
+    const engine = required.every(entry => entry.available) ? formatValidator(id) : undefined;
     const definition = engine?.validator ? {...engine.validator.format, ruleTable: undefined} : null;
     const ruleTable = engine?.validator ? [...engine.validator.ruleTable] : null;
     const simulator = packages.find(entry => entry.name === '@pkmn/sim')!;
-    const format = {id, identity: definition ? hash({definition, runtime: simulator.runtimeIdentity}) : null, definition};
-    const rules = {identity: ruleTable ? hash({ruleTable, runtime: simulator.runtimeIdentity}) : null, ruleTable};
+    const runtime = champions ? required.filter(entry => ['@pkmn/mods', '@pkmn/sim'].includes(entry.name)).map(entry => entry.runtimeIdentity) : simulator.runtimeIdentity;
+    const format = {id, identity: definition ? hash({definition, runtime}) : null, definition};
+    const rules = {identity: ruleTable ? hash({ruleTable, runtime}) : null, ruleTable};
     const mod = {id: champions ? 'champions' : engine?.validator?.format.mod ?? 'gen9',
-      identity: definition ? hash({mod: definition.mod, runtime: simulator.runtimeIdentity}) : null};
-    const data = {identity: definition ? hash(packages.filter(entry => dataPackages.includes(entry.name)).map(entry => entry.runtimeIdentity)) : null};
+      identity: definition ? hash({mod: definition.mod, runtime}) : null};
+    const data = {identity: definition ? hash(required.filter(entry => dataPackages.includes(entry.name) || entry.name === '@pkmn/mods').map(entry => entry.runtimeIdentity)) : null};
     const expected = pins?.profiles?.[id];
-    const available = Boolean(definition && packages.every(entry => entry.available) && expected &&
+    const available = Boolean(definition && expected &&
       expected.format === format.identity && expected.rules === rules.identity && expected.mod === mod.identity && expected.data === data.identity);
     const training = champions ? {unit: 'stat point', perStat: 32, total: 66} : {unit: 'EV', perStat: 252, total: 510};
     const numericCompatibility = champions ? {verified: false, calcMode: 0, calcLevelAssumption: 50,
       levelClauseMod: id === 'gen9championsnationaldex',
-      reason: 'Champions calc assumes level 50; independent legal-level/stat evidence and compatible mod artifacts are required.'} :
+      reason: 'Champions calc assumes level 50. Other levels require verified simulator outcomes under Level Clause Mod.'} :
       {verified: false, calcMode: 9, reason: 'Installed Gen 9 integration is not V4 claim certification.'};
-    const unresolved = champions ? [
-      {code: 'FORMAT_UNAVAILABLE', message: 'The pinned installed format registry has no admitted Champions profile.'},
-      {code: 'ARTIFACT_UNVERIFIED', message: 'A source definition is known; compatible immutable @pkmn/mods Champions runtime/data artifacts have not been verified.'},
-      {code: 'NUMERIC_COMPATIBILITY', message: numericCompatibility.reason},
-    ] : [
-      ...(!available ? [{code: 'FORMAT_UNAVAILABLE', message: engine?.error ?? 'Pinned engine artifacts are unavailable or mismatched.'}] : []),
-    ];
+    const unresolved = available ? [] : [{code: 'FORMAT_UNAVAILABLE', message: engine?.error ?? 'Pinned engine artifacts are unavailable or mismatched.'}];
     const profile = {id, available, format, rules, mod, data, training, numericCompatibility};
-    const identity = hash({profile, packages, upstream, adapter, fixtures, bounds});
+    const references = champions ? championsFixtures : fixtures;
+    const identity = hash({profile, packages: required, upstream, adapter, fixtures: references, bounds});
     const proof = proofs?.[id];
-    const certifiedScopes = available && adapter.identity && fixtures.identity && proof?.profileIdentity === identity
+    const reviewed = !champions || (proof && expected?.evidence === hash(proof));
+    const certifiedScopes = available && adapter.identity && references.identity && reviewed && proof?.profileIdentity === identity
       ? Object.entries(proof.scopes ?? {}).flatMap(([caseId, digest]) => typeof digest === 'string' && /^[a-f0-9]{64}$/.test(digest)
         && caseId.startsWith(id + '-') ? [{caseId, digest}] : []) : [];
     if (available && !certifiedScopes.length) unresolved.push({code: 'MISSING_EVIDENCE', message: 'No matching verified PokeBench event cases.'});
-    return {...profile, identity, certified: false, certifiedScopes, unresolved};
+    const admitted = champions && certifiedScopes.length > 0;
+    const benchmark = champions ? id === 'gen9championsou' ? 'PB14' : 'PB15' : 'PB13';
+    return {...profile, available: champions ? admitted : available, identity, certified: false, certifiedScopes, unresolved,
+      benchmark, fixtureIdentity: references.identity, numericCompatibility: {...numericCompatibility, verified: admitted}};
   });
   const snapshot = {schemaVersion: 1, releaseReady: false, lockfileIdentity: hash(lock), pinsIdentity: hash(pins),
     packages, upstream, adapter, fixtures, bounds, contract: calculationContract, profiles};

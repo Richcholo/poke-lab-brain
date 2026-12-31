@@ -1,8 +1,8 @@
 import {result, type Member} from './contracts.js';
 import {loadChallenge} from './challenge.js';
-import {banTables, dex, id, learnset, supported} from './mechanics.js';
+import {banTables, dex as gen9, id, learnset, supported} from './mechanics.js';
 import {mechanicsSource} from './mechanics.js';
-import {engineProfiles, formatValidator} from './engine-profiles.js';
+import {championsSource, engineProfiles, formatValidator} from './engine-profiles.js';
 import {z} from 'zod';
 import {readKnowledge} from './knowledge.js';
 import type {Scope} from './workbench-contracts.js';
@@ -23,6 +23,10 @@ export async function validateTeam({roster, scope}: {roster: Member[]; scope?: S
   const availability: object[] = [];
   const engine = scope?.format && (await engineProfiles()).profiles.find(entry => entry.id === scope.format);
   const named = scope?.format && engine?.available ? formatValidator(scope.format) : undefined;
+  const champions = engine?.mod.id === 'champions';
+  const dex = champions && named?.validator ? named.validator.dex : gen9;
+  const training = champions ? 'statPoints' : 'evs';
+  const recognized = (entry: Parameters<typeof supported>[0]) => champions ? entry.exists : supported(entry);
   const checks: Check[] = [];
   const errors: Finding[] = [];
   const unresolved: Finding[] = [];
@@ -42,8 +46,10 @@ export async function validateTeam({roster, scope}: {roster: Member[]; scope?: S
         ['Only team size was checked. The selected format lacks a compatible pinned runtime.'], 'unavailable');
     } else {
       sources.push(named.source);
+      if (champions) sources.push({...championsSource, format: scope.format});
       try {
-        const team = structuredClone(roster).map(member => ({...member, name: member.species})) as NonNullable<Parameters<typeof named.validator.validateTeam>[0]>;
+        const team = structuredClone(roster).map(member => ({...member, name: member.species,
+          evs: member[training]})) as NonNullable<Parameters<typeof named.validator.validateTeam>[0]>;
         const problems = named.validator.validateTeam(structuredClone(team));
         const indexes = new Map<string, number[]>();
         for (const [index, member] of team.entries()) for (const message of named.validator.validateSet(member, {}) ?? []) {
@@ -59,7 +65,8 @@ export async function validateTeam({roster, scope}: {roster: Member[]; scope?: S
             (member.level === undefined && /\blevel\b/i.test(message)) ||
             (member.nature === undefined && /\bnature\b/i.test(message)) ||
             (member.item === undefined && /\bitem\b|\bhold/i.test(message)) ||
-            (statKeys.some(stat => member.evs?.[stat] === undefined) && /\bEVs?\b/.test(message)) ||
+            (statKeys.some(stat => member[training]?.[stat] === undefined) &&
+              (champions ? /exactly 0 Stat Points|one of your EVs/ : /\bEVs?\b/).test(message)) ||
             (statKeys.some(stat => member.ivs?.[stat] === undefined) && /\bIVs?\b/.test(message)));
           record(omitted ? 'unknown' : 'fail', 'FORMAT_LEGALITY', message, index < 0 ? undefined : index);
         }
@@ -71,13 +78,13 @@ export async function validateTeam({roster, scope}: {roster: Member[]; scope?: S
   for (const [index, member] of roster.entries()) {
     const check = (status: Check['status'], code: string, message: string) => record(status, code, message, index);
     const species = dex.species.get(member.species);
-    if (!supported(species)) { check('fail', 'UNKNOWN_SPECIES', `Unsupported species/form: ${member.species}`); continue; }
+    if (!recognized(species)) { check('fail', 'UNKNOWN_SPECIES', `Unsupported species/form: ${member.species}`); continue; }
     check('pass', 'SPECIES', species.name);
     const base = id(species.baseSpecies);
     if (profile.duplicatePolicy === 'forbid' && seen.has(base)) check('fail', 'DUPLICATE_SPECIES', 'Duplicate base species is forbidden, including alternate forms.');
     seen.add(base);
     const missing = ['ability', 'item', 'level', 'nature'].filter(key => member[key as keyof Member] === undefined);
-    for (const key of ['evs', 'ivs'] as const) if (!member[key] || statKeys.some(stat => member[key]?.[stat] === undefined)) missing.push(`${key} (all six values)`);
+    for (const key of [training, 'ivs'] as const) if (!member[key] || statKeys.some(stat => member[key]?.[stat] === undefined)) missing.push(`${key} (all six values)`);
     if (!member.moves?.length) missing.push('moves (at least one explicitly chosen move)');
     if (profile.gimmicks?.includes('tera') && member.teraType === undefined) missing.push('teraType');
     if (missing.length) check('unknown', 'MISSING_SET_DATA', `Required information missing: ${missing.join(', ')}. No defaults assumed.`);
@@ -85,21 +92,23 @@ export async function validateTeam({roster, scope}: {roster: Member[]; scope?: S
       check(member.level >= 1 && member.level <= profile.levelCap ? 'pass' : 'fail', 'LEVEL_BOUNDS', `Level must be 1–${profile.levelCap}.`);
       if (!scope?.format && species.evoLevel && member.level < species.evoLevel) check('unknown', 'EVOLUTION_LEVEL', 'Encounter/evolution exceptions below evolution level are not modeled.');
     }
-    if (member.evs) {
+    if (champions ? member.evs : member.statPoints) check('fail', 'TRAINING_UNIT', `Use only ${training} for this scope.`);
+    if (!champions && member.evs) {
       check(Object.values(member.evs).every(v => v >= 0 && v <= 252) ? 'pass' : 'fail', 'EV_BOUNDS', 'Each EV must be 0–252.');
       check(Object.values(member.evs).reduce((a, b) => a + b, 0) <= 510 ? 'pass' : 'fail', 'EV_BUDGET', 'EV total must be at most 510.');
     }
-    if (member.ivs) check(Object.values(member.ivs).every(v => v >= 0 && v <= 31) ? 'pass' : 'fail', 'IV_BOUNDS', 'Each IV must be 0–31.');
+    if (member.ivs) check(Object.values(member.ivs).every(v => champions ? v === 31 : v >= 0 && v <= 31) ? 'pass' : 'fail',
+      'IV_BOUNDS', champions ? 'Each IV must be 31.' : 'Each IV must be 0–31.');
     if (member.nature !== undefined) check(dex.natures.get(member.nature).exists ? 'pass' : 'fail', 'NATURE', 'Nature must be recognized.');
     if (member.teraType !== undefined) check(dex.types.get(member.teraType).exists ? 'pass' : 'fail', 'TERA_TYPE', 'Tera type must be recognized.');
     if (member.ability !== undefined) {
       const ability = dex.abilities.get(member.ability);
-      check(supported(ability) && Object.values(species.abilities).some(a => id(a) === ability.id) ? 'pass' : 'fail',
+      check(recognized(ability) && Object.values(species.abilities).some(a => id(a) === ability.id) ? 'pass' : 'fail',
         'ABILITY_INCOMPATIBLE', 'Ability must belong to the declared species/form.');
       if (!scope?.format && id(member.ability) === id(species.abilities.H)) check('unknown', 'HIDDEN_ABILITY_COMPATIBILITY', 'Hidden-ability acquisition and event compatibility are not established.');
     }
     const item = dex.items.get(member.item);
-    if (member.item) check(supported(item) ? 'pass' : 'fail', 'ITEM', 'Held item must be recognized.');
+    if (member.item) check(recognized(item) ? 'pass' : 'fail', 'ITEM', 'Held item must be recognized.');
     if (species.requiredItem || species.requiredItems) {
       const required = species.requiredItems ?? [species.requiredItem!];
       check(member.item === undefined ? 'unknown' : required.some(name => id(name) === item.id) ? 'pass' : 'fail', 'FORM_ITEM', `Form requires one of: ${required.join(', ')}.`);
@@ -122,18 +131,18 @@ export async function validateTeam({roster, scope}: {roster: Member[]; scope?: S
       else check(scope?.format ? 'pass' : 'unknown', 'GIMMICK_MECHANICS', scope?.format ? `${gimmick}: selected format validator checks declared legality, not battle activation.` : `${gimmick} is declared, but activation and interactions are not fully checked.`);
     }
     if (!scope?.format && (species.battleOnly || item.forcedForme || applicableMegaStone)) check('unknown', 'BATTLE_FORM_COMPATIBILITY', 'Battle transformation/forced-form requirements need additional verification.');
-    const allowed = new Map((await learnset(species)).map(move => [move.id, move.sources]));
-    const direct = await dex.learnsets.get(species.name);
-    if (!scope?.format && direct.eventOnly) check('unknown', 'EVENT_COMPATIBILITY', 'Event-only species constraints are not fully modeled.');
+    const allowed = scope?.format ? undefined : new Set((await learnset(gen9.species.get(species.name))).map(move => move.id));
+    const direct = scope?.format ? undefined : await gen9.learnsets.get(species.name);
+    if (direct?.eventOnly) check('unknown', 'EVENT_COMPATIBILITY', 'Event-only species constraints are not fully modeled.');
     const selected = new Set<string>();
     for (const moveName of member.moves ?? []) {
       const move = dex.moves.get(moveName);
-      if (!supported(move) || move.isZ || move.isMax) { check('fail', 'UNKNOWN_MOVE', `Not a supported selectable move: ${moveName}`); continue; }
+      if (!recognized(move) || move.isZ || move.isMax) { check('fail', 'UNKNOWN_MOVE', `Not a supported selectable move: ${moveName}`); continue; }
       if (selected.has(move.id)) check('fail', 'DUPLICATE_MOVE', 'Move slots must be distinct.');
       selected.add(move.id);
-      if (!allowed.has(move.id) && !scope?.format) {
+      if (allowed && !allowed.has(move.id)) {
         check(species.id === 'smeargle' || species.battleOnly ? 'unknown' : 'fail', 'MOVE_INCOMPATIBLE', `${move.name} has no supported learnset source for ${species.name}.`);
-      } else if (!scope?.format) {
+      } else if (direct) {
         const sources = direct.learnset?.[move.id] ?? [];
         const ordinary = sources.some(source => source === '9M' || /^9L\d+$/.test(source) && member.level !== undefined && Number(source.slice(2)) <= member.level);
         check(ordinary ? 'pass' : 'unknown', 'MOVE_SOURCE_COMPATIBILITY', ordinary ? `${move.name}: direct Gen 9 machine/level-up source.` : `${move.name}: historical, breeding, event, inherited, or conditional sources need full combination validation.`);

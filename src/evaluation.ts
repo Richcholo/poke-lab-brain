@@ -79,7 +79,7 @@ function assumed(member: Member | Scenario['threat']): Combatant {
   return damageSchema.shape.attacker.parse({health: 'full', status: '', gender: 'N', ...member});
 }
 const assumptions = [
-  'Explicit horizons use only the declared events. Without a horizon, scenarios use the legacy single response window.',
+  'Explicit horizons use only the declared events. Without a horizon, Champions scenarios remain unknown and other scenarios use the legacy single response window.',
   'Player starts at full health with no status before declared chip and entry hazards; omitted threat health/status use the same explicit scenario assumptions.',
   'Gender-neutral calculations do not assert actual genders; gender-dependent abilities remain unresolved.',
   'Omitted flags are inactive, boosts zero, clear field {} unless declared. No unprovided moves, spreads, abilities, items, or levels are filled.',
@@ -112,8 +112,13 @@ type DamageData = {hpAfterHit: number[]; hpAfterSecondHit: number[];
 const certain = (fraction: {numerator: number; denominator: number}) => fraction.denominator > 0 && fraction.numerator === fraction.denominator;
 const impossible = (fraction: {numerator: number; denominator: number}) => fraction.numerator === 0;
 
-async function matchup(roster: Member[], threatId: string, scenario: Scenario, provenance: object): Promise<MatchupRow> {
+async function matchup(roster: Member[], threatId: string, scenario: Scenario, format: string, provenance: object): Promise<MatchupRow> {
   const row = unknownRow(threatId, scenario.id, 'No complete certified response is available.', [{scenario, provenance, assumptions, teamOptions: teamOptions(roster)}]);
+  if (format.startsWith('gen9champions') && (!scenario.context || scenario.chip)) {
+    row.unresolved = [scenario.context ? finding('CHIP_UNRESOLVED', 'Champions pre-entry chip lacks verified HP evidence.')
+      : finding('missing_history', 'Champions requires an explicit calculation context and horizon.')];
+    return row;
+  }
   if (!scenario.threat.moves?.some(move => id(move) === id(scenario.move))) {
     row.unresolved = [finding('THREAT_MOVE_MISSING', 'Scenario move is not explicitly present in the supplied threat set.')]; return row;
   }
@@ -301,7 +306,7 @@ async function explicitProfile(roster: Member[], opponent: (Member | null)[], pr
     const member = opponent[index];
     const scenarios = member ? explicitScenarios(member) : [];
     if (!member || !scenarios.length) rows.push(unknownRow(threatId, 'missing', 'Opponent slot or selected damaging moves are missing.', [{member: member ?? null, provenance}]));
-    for (const scenario of scenarios) rows.push(await matchup(roster, threatId, scenario, provenance));
+    for (const scenario of scenarios) rows.push(await matchup(roster, threatId, scenario, format, provenance));
   }
   return {id: profileId, format, snapshot, rows, bottlenecks: rank(rows), metrics: counts(rows), unresolved: rows.flatMap(row => row.unresolved)};
 }
@@ -345,7 +350,7 @@ export async function evaluateTeam(roster: Member[], scope?: Scope): Promise<Tea
       const rows: MatchupRow[] = [];
       for (const {record, profile} of checked.valid) {
         sources.push(record.source);
-        for (const scenario of profile.scenarios) rows.push(await matchup(roster, profile.id, scenario,
+        for (const scenario of profile.scenarios) rows.push(await matchup(roster, profile.id, scenario, format,
           {kind: 'reviewed-profile', record, snapshot: read.snapshot}));
       }
       profiles.push({id: format, format, snapshot: read.snapshot ?? 'unavailable', rows, bottlenecks: rank(rows),

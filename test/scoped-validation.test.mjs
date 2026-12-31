@@ -87,23 +87,46 @@ test('named formats use pinned validators, not source metadata', async t => {
   assert.ok(missing.data.unresolved.some(finding => finding.code === 'MISSING_SET_DATA' && finding.memberIndex === 0));
 });
 
-test('an unavailable format cannot inherit ordinary EV checks or opponent calculations', async t => {
-  const {client} = await workspace(t);
+test('Champions legality uses stat points, mod items and each pinned ruleset through core and full', async t => {
+  const {root, client} = await workspace(t);
+  const full = await connect(t, {root, profile: 'full'});
+  const statPoints = {...zero, hp: 2, spa: 32, spe: 32};
+  const ivs = {hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31};
+  const team = [
+    ['Heatran', 'Flash Fire', 'Magma Storm', 'Heatranite'], ['Raichu', 'Static', 'Thunderbolt'],
+    ['Blastoise', 'Torrent', 'Surf'], ['Charizard', 'Blaze', 'Flamethrower'],
+    ['Venusaur', 'Overgrow', 'Energy Ball'], ['Dragonite', 'Inner Focus', 'Dragon Claw'],
+  ].map(([species, ability, move, item = '']) => ({species, ability, moves: [move], item,
+    level: 80, nature: 'Serious', statPoints, ivs}));
   for (const format of ['gen9championsou', 'gen9championsnationaldex']) {
-    const scope = {format, opponent: [member]};
-    const validation = await call(client, 'validate_team', {roster, scope});
-    assert.equal(validation.status, 'unavailable');
-    assert.equal(validation.data.status, 'unknown');
-    assert.equal(validation.data.rulesChecked, null);
-    assert.ok(validation.data.unresolved.some(finding => finding.code === 'FORMAT_UNAVAILABLE'));
-    assert.ok(validation.data.checks.every(check => !check.code.startsWith('EV_')));
-    const audit = await call(client, 'audit_team', {roster, scope});
-    assert.equal(audit.status, 'unavailable');
-    assert.equal(audit.data.contextId, validation.data.contextId);
-    assert.equal(audit.data.structural, null);
-    assert.deepEqual(audit.data.profiles, []);
-    assert.equal(audit.data.legality.status, 'unknown');
+    const args = {roster: team, scope: {format}};
+    const legal = await call(client, 'validate_team', args);
+    assert.deepEqual(await call(full, 'validate_team', args), legal);
+    assert.equal(legal.data.status, 'pass', format);
+    assert.equal(legal.data.rulesChecked.format, format);
+    assert.ok(legal.data.checks.every(check => !check.code.startsWith('EV_')));
+    const duplicate = team.map((set, index) => index === 1 || index === 2 ? {...set, item: 'Leftovers'} : set);
+    const repeated = await call(client, 'validate_team', {...args, roster: duplicate});
+    assert.equal(repeated.data.status, format === 'gen9championsou' ? 'fail' : 'pass');
+    for (const [change, reason] of [
+      [{statPoints: {...statPoints, hp: 1, spe: 33}}, /32 Stat Points/],
+      [{statPoints: {...statPoints, hp: 3}}, /67 total Stat Points/],
+      [{ivs: {...ivs, atk: 30}}, /31/],
+      [{evs: zero}, /Use only statPoints/],
+    ]) {
+      const invalid = {...args, roster: [{...team[0], ...change}, ...team.slice(1)]};
+      const result = await call(client, 'validate_team', invalid);
+      assert.deepEqual(await call(full, 'validate_team', invalid), result);
+      assert.equal(result.data.status, 'fail');
+      assert.ok(result.data.errors.some(error => error.memberIndex === 0 && reason.test(error.message)));
+    }
+    const missing = await call(client, 'validate_team', {...args, roster: [{...team[0], statPoints: undefined}, ...team.slice(1)]});
+    assert.equal(missing.data.status, 'unknown');
+    assert.ok(missing.data.unresolved.some(finding => finding.code === 'MISSING_SET_DATA' && finding.message.includes('statPoints')));
   }
+  const ordinary = await call(client, 'validate_team', {roster: [{...member, statPoints}, ...roster.slice(1)]});
+  assert.equal(ordinary.data.status, 'fail');
+  assert.equal(ordinary.data.errors[0].code, 'TRAINING_UNIT');
 });
 
 test('pinned format legality resolves evolution-level exceptions without widening baseline scope', async t => {

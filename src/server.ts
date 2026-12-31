@@ -119,7 +119,7 @@ tool('damage', 'Exact supported Gen 9 singles damage and conditional KO fraction
   damageSchema, damage, false);
 tool('speed', 'Final Gen 9 Speed and selected move order, including ties and supported priority, field, status, item, and ability effects. Unsupported timing stays unresolved.',
   speedSchema, speed, false);
-tool('ev_benchmark', 'Find the minimum investment in one stat within the 252/510 EV budgets for outspeed, guaranteed OHKO/two-hit KO, or guaranteed one/two-hit survival. Survival varies defender; other targets vary attacker.',
+tool('ev_benchmark', 'Find the minimum investment in one stat within 252/510 EVs or 32/66 Champions stat points for outspeed, guaranteed OHKO/two-hit KO, or guaranteed one/two-hit survival. Survival varies defender; other targets vary attacker.',
   benchmarkSchema, evBenchmark, false);
 tool('slots', 'List, read, initialize, stage, checkpoint, restore, undo, or redo immutable workspace team revisions with expected-head checks. Reference is immutable after initialization; staging never writes main.', slotSchema, slots, false, false);
 tool('ablate', 'Independently remove components, optionally pairs, under a bounded evaluation budget without changing saved state. Pair interactions are joint deltas minus individual deltas.', ablateSchema, ablate, false);

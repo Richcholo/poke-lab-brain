@@ -6,8 +6,8 @@ import type {Generation} from '@smogon/calc/dist/data/interface.js';
 import {checkAirLock, checkItem, getFinalSpeed} from '@smogon/calc/dist/mechanics/util.js';
 import {name, result, type Source} from './contracts.js';
 import {dex, mechanicsSource, supported} from './mechanics.js';
-import {combatant, calculationContextSchema, contextFindings, type Combatant, type ClaimKind, type ClaimStatus} from './calculation-context.js';
-import {claimIdentity, engineProfiles} from './engine-profiles.js';
+import {combatant, calculationContextSchema, contextFindings, type Combatant, type CalculationContext, type ClaimKind, type ClaimStatus} from './calculation-context.js';
+import {championsSource, claimIdentity, engineProfiles} from './engine-profiles.js';
 import {Boundary, executeEvents} from './battle-events.js';
 
 const dataGen = new Generations(Dex, entry => (!('gen' in entry) || entry.gen <= 9) &&
@@ -48,9 +48,9 @@ export const damageSchema = z.strictObject({attacker: combatant, defender: comba
 export const speedSchema = z.strictObject({attacker: combatant, defender: combatant,
   attackerMove: name.optional(), defenderMove: name.optional(), field: fieldSchema.optional(), context: calculationContextSchema.optional()});
 export const benchmarkSchema = z.discriminatedUnion('target', [
-  speedSchema.extend({target: z.literal('outspeed'), stat: z.literal('spe'), maxEV: z.number().int().min(0).max(252).default(252)}),
+  speedSchema.extend({target: z.literal('outspeed'), stat: z.literal('spe'), maxEV: z.number().int().min(0).max(252).optional()}),
   damageSchema.extend({target: z.enum(['ohko', 'two_hit_ko', 'survive_one', 'survive_two']),
-    stat: z.enum(statNames), maxEV: z.number().int().min(0).max(252).default(252)}),
+    stat: z.enum(statNames), maxEV: z.number().int().min(0).max(252).optional()}),
 ]);
 export type Battle = z.infer<typeof damageSchema>;
 export type SpeedInput = z.infer<typeof speedSchema>;
@@ -86,6 +86,7 @@ const exactItems = new Set(['', 'Leftovers', 'Black Sludge', 'Heavy-Duty Boots',
   'Black Glasses', 'Metal Coat', 'Silk Scarf', 'Pixie Plate']);
 
 function makePokemon(input: Combatant, label: string, unresolved: string[], explicit = false) {
+  if (input.statPoints) unresolved.push(label + ': stat points require a Champions format.');
   const species = dex.species.get(input.species);
   if (!supported(species) || !gen.species.get(species.id)) unresolved.push(`${label}.species: unsupported identifier`);
   for (const key of ['level', 'nature', 'ability', 'item', 'health', 'status', 'gender'] as const) {
@@ -152,8 +153,10 @@ function rollsOf(damage: number | number[] | number[][]): number[] | undefined {
   if (typeof damage === 'number') return [damage];
   if (damage.every(value => typeof value === 'number')) return damage as number[];
 }
-function evidence(input: object, unresolved: string[], modifiers: object = {}) {
-  return {engine: {name: '@smogon/calc', version: '0.12.0', snapshot: engineSource.snapshot},
+function evidence(input: {context?: CalculationContext}, unresolved: string[], modifiers: object = {}) {
+  const champions = input.context?.format.startsWith('gen9champions');
+  return {engine: champions ? {name: '@pkmn/sim', version: '0.11.3', snapshot: '@pkmn/sim@0.11.3 + @pkmn/mods@0.11.3'}
+    : {name: '@smogon/calc', version: '0.12.0', snapshot: engineSource.snapshot},
     mechanics: mechanicsSource, adapter: adapterSource, inputs: input, modifiers,
     exactness: unresolved.length ? 'unresolved' : 'exact', unresolved};
 }
@@ -274,19 +277,42 @@ const eventLimitations = [
   'Declared singles events only. Moves are conditional on hits with supplied critical state and available PP. No turn or entry is implicit.',
   'Order does not prove success. Mechanical effects do not establish team legality.',
 ];
+export function eventOutcome(input: SpeedInput | Battle | Benchmark) {
+  const generation = input.context!.format.startsWith('gen9champions') ? {...gen, num: 0 as const} : gen;
+  return 'target' in input ? training(input, generation) : executeEvents(input, generation);
+}
 async function contextResult(input: SpeedInput | Battle | Benchmark, claim: ClaimKind) {
   const context = input.context!;
   const pins = await engineProfiles();
   const profile = pins.profiles.find(entry => entry.id === context.format)!;
+  const champions = profile.mod.id === 'champions';
+  const eventSources = champions ? [...sources, {...championsSource, format: context.format}] : sources;
   const reasons = contextFindings(context, input);
   const problems: string[] = [];
   if (!profile.available) reasons.push({code: 'unavailable_format', message: profile.unresolved.map(row => row.message).join(' ')});
-  else if (!pins.adapter.identity || !pins.fixtures.identity) reasons.push({code: 'missing_evidence', message: 'Missing adapter or fixture identity.'});
+  else if (!pins.adapter.identity || !profile.fixtureIdentity) reasons.push({code: 'missing_evidence', message: 'Missing adapter or fixture identity.'});
   else {
     if (!input.field) problems.push('An explicit field is required.');
+    if (champions && 'maxEV' in input) problems.push('Champions benchmarks use stat points and cannot accept an EV cap.');
     for (const side of ['attacker', 'defender'] as const) {
-      makePokemon(input[side], side, problems, true);
-      for (const bench of context[side]?.bench ?? []) makePokemon(bench.combatant, side, problems, true);
+      for (const mon of [input[side], ...context[side]?.bench?.map(entry => entry.combatant) ?? []]) {
+        if (!champions) makePokemon(mon, side, problems, true);
+        else {
+          if (['health', 'status', 'gender', 'nature', 'item', 'ability'].some(key => mon[key as keyof Combatant] === undefined)) {
+            problems.push(side + ': incomplete Champions combatant.');
+          }
+          if (mon.evs || statNames.some(stat => mon.statPoints?.[stat] === undefined || mon.ivs?.[stat] !== 31)) {
+            problems.push(side + ': supply all six stat point investments and all IVs at 31, without EVs.');
+          }
+          const points = Object.values(mon.statPoints ?? {});
+          if (points.some(value => value > profile.training.perStat) || points.reduce((sum, value) => sum + value, 0) > profile.training.total) {
+            problems.push(side + ': stat point budget exceeded.');
+          }
+          if (!mon.level || mon.level < 1 || mon.level > 100 || (!profile.numericCompatibility.levelClauseMod && mon.level !== 50)) {
+            problems.push(side + ': supply the effective battle level for this format.');
+          }
+        }
+      }
     }
     for (const message of problems) reasons.push({code: 'conflicting_context', message});
   }
@@ -296,20 +322,21 @@ async function contextResult(input: SpeedInput | Battle | Benchmark, claim: Clai
     return {claim, format: context.format, state, horizon: state.context!.horizon, status, certified: !!proof,
       reasons: !outcome ? reasons : proof ? [] : [{code: 'missing_evidence', message: 'No matching PokeBench evidence for this state and horizon.'}], failure,
       evidence: {profileIdentity: outcome ? profile.identity : null, adapterIdentity: pins.adapter.identity,
-        fixtureIdentity: pins.fixtures.identity, independentCases: proof ? [proof.caseId] : [],
-        pokeBenchEvidence: proof ? {benchmark: 'PB13', ...proof} : null}};
+        fixtureIdentity: profile.fixtureIdentity, independentCases: proof ? [proof.caseId] : [],
+        pokeBenchEvidence: proof ? {benchmark: profile.benchmark, ...proof} : null}};
   }
   const claims = [] as ReturnType<typeof scope>[];
   let partial;
   if (!reasons.length) {
     try {
-      const data = 'target' in input ? training(input) : executeEvents(input, gen);
+      const data = eventOutcome(input);
       const failure = 'failure' in data ? data.failure : undefined;
       const computed = scope(input, failure ? 'proved_failure' : 'exact', data, failure);
+      if (champions && !computed.certified) throw new Boundary('No verified Champions outcome for this state and horizon.', 'missing_evidence');
       claims.push(computed);
       const output = !computed.certified && 'target' in input ? {outcome: 'unresolved', candidate: data} : data;
       return result({...output, claims, calc_breakdown: evidence(input, computed.reasons.map(reason => reason.message))},
-        sources, eventLimitations, computed.certified ? 'ok' : 'unresolved');
+        eventSources, eventLimitations, computed.certified ? 'ok' : 'unresolved');
     } catch (error) {
       reasons.push(error instanceof Boundary ? {code: error.code, message: error.message} : {code: 'execution_limit', message: 'Upstream event execution failed.'});
       for (let end = context.horizon.length - 1; claim === 'damage' && end > 0; end--) {
@@ -321,11 +348,14 @@ async function contextResult(input: SpeedInput | Battle | Benchmark, claim: Clai
           }
         }
         try {
-          const prefix = executeEvents(state, gen);
+          const prefix = eventOutcome(state);
           if ('branches' in prefix) {
-            partial = prefix;
-            claims.push(scope(state, prefix.failure ? 'proved_failure' : 'exact', prefix, prefix.failure));
-            break;
+            const immediate = scope(state, prefix.failure ? 'proved_failure' : 'exact', prefix, prefix.failure);
+            if (!champions || immediate.certified) {
+              partial = prefix;
+              claims.push(immediate);
+              break;
+            }
           }
         } catch { continue; }
       }
@@ -334,37 +364,43 @@ async function contextResult(input: SpeedInput | Battle | Benchmark, claim: Clai
   const status = profile.available ? 'unresolved' : 'unavailable';
   claims.push(scope(input, status));
   return result({...partial, ...(claim === 'training' && {outcome: 'unresolved'}), claims,
-    calc_breakdown: evidence(input, reasons.map(reason => reason.code + ': ' + reason.message))}, sources, eventLimitations, status);
+    calc_breakdown: evidence(input, reasons.map(reason => reason.code + ': ' + reason.message))}, eventSources, eventLimitations, status);
 }
 function legalEVCap(input: Benchmark, evs: NonNullable<Combatant['evs']>) {
   const fixed = statNames.filter(stat => stat !== input.stat).reduce((sum, stat) => sum + evs[stat]!, 0);
-  return Math.min(input.maxEV, 510 - fixed);
+  return Math.min(input.maxEV ?? 252, 510 - fixed);
 }
-function training(input: Benchmark) {
+function training(input: Benchmark, generation: Generation) {
   const role = input.target.startsWith('survive') ? 'defender' : 'attacker';
   const current = input[role];
-  const evs = current.evs!;
+  const champions = generation.num === 0;
+  const key = champions ? 'statPoints' : 'evs';
+  const investment = current[key]!;
   const actions = input.context!.horizon.filter(event => event.event === 'action');
   const required = ['two_hit_ko', 'survive_two'].includes(input.target) ? 2 : 1;
   if (actions.length !== required || actions.some(event => event.side !== 'attacker' ||
     ('move' in input && (event.move !== input.move || dex.moves.get(event.move).category === 'Status'))) ||
     input.context!.horizon.some(event => 'memberIndex' in event && event.memberIndex)) throw new Boundary('Target needs the complete selected action horizon.');
-  const cap = legalEVCap(input, evs);
-  const basis = {target: input.target, role, stat: input.stat, previousEV: evs[input.stat], unit: 'EV'};
+  const fixed = statNames.filter(stat => stat !== input.stat).reduce((sum, stat) => sum + investment[stat]!, 0);
+  const cap = champions ? Math.min(32, 66 - fixed) : Math.min(input.maxEV ?? 252, 510 - fixed);
+  const basis = {target: input.target, role, stat: input.stat, ...(champions
+    ? {previousStatPoints: investment[input.stat], unit: 'stat point'} : {previousEV: investment[input.stat], unit: 'EV'})};
   let previousStat: number | undefined;
-  for (let ev = 0; ev <= cap; ev++) {
-    const spread = {...evs, [input.stat]: ev};
-    const member = {...current, evs: spread};
-    const pokemon = makePokemon(member, role, [], true);
-    if (!pokemon) throw new Boundary('Candidate state cannot be evaluated.');
-    if (pokemon.rawStats[input.stat] === previousStat) continue;
-    previousStat = pokemon.rawStats[input.stat];
-    const evaluation = executeEvents({...input, [role]: member}, gen);
+  for (let amount = 0; amount <= cap; amount++) {
+    const spread = {...investment, [input.stat]: amount};
+    const member = {...current, [key]: spread};
+    if (!champions) {
+      const pokemon = makePokemon(member, role, [], true);
+      if (!pokemon) throw new Boundary('Candidate state cannot be evaluated.');
+      if (pokemon.rawStats[input.stat] === previousStat) continue;
+      previousStat = pokemon.rawStats[input.stat];
+    }
+    const evaluation = executeEvents({...input, [role]: member}, generation);
     const met = 'order' in evaluation ? evaluation.order === 'attacker' : evaluation.branches.every(({state, damage, knockoutBy}) =>
       role === 'defender' ? state.defender.hp > 0 && damage.length === required : knockoutBy === 'attacker');
-    if (met) return {...basis, outcome: 'met', minimumEV: ev, spread, evaluations: ev + 1, evaluation};
+    if (met) return {...basis, outcome: 'met', ...(champions ? {minimumStatPoints: amount} : {minimumEV: amount}), spread, evaluations: amount + 1, evaluation};
   }
-  return {...basis, outcome: 'unreachable', maxLegalEV: cap, evaluations: cap + 1};
+  return {...basis, outcome: 'unreachable', ...(champions ? {maxLegalStatPoints: cap} : {maxLegalEV: cap}), evaluations: cap + 1};
 }
 
 export async function damage(input: Battle) { return input.context ? contextResult(input, 'damage') : damageResult(input); }

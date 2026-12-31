@@ -46,7 +46,7 @@ export const scenarioSchema = z.strictObject({id: name, label: name,
   chip: z.number().int().min(0).max(10000).default(0),
   boosts: damageSchema.shape.attacker.shape.boosts.optional(),
 });
-export const threatProfileSchema = z.strictObject({id: name, format: z.enum(['gen9ou', 'gen9nationaldex']),
+export const threatProfileSchema = z.strictObject({id: name, format: damageSchema.shape.context.unwrap().shape.format,
   reviewed: z.literal(true), reviewBasis: z.string().min(1).max(2000), scenarios: z.array(scenarioSchema).min(1).max(60)});
 
 export const slotSchema = z.discriminatedUnion('action', [

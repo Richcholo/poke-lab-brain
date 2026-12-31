@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "spec": "https://github.com/Richcholo/poke-lab-brain/issues/10",
-  "versions": {"@pkmn/dex": "0.11.3", "@pkmn/data": "0.11.3", "@smogon/calc": "0.12.0", "@pkmn/sim": "0.11.3", "yauzl": "3.4.0", "zod": "4.6.7", "@modelcontextprotocol/sdk": "1.32.3"},
+  "versions": {"@pkmn/dex": "0.11.3", "@pkmn/data": "0.11.3", "@smogon/calc": "0.12.0", "@pkmn/sim": "0.11.3", "@pkmn/mods": "0.11.3", "yauzl": "3.4.0", "zod": "4.6.7", "@modelcontextprotocol/sdk": "1.32.3"},
   "profile": "core",
   "review": "pending-independent-expected-result-review",
   "cases": [
@@ -17,6 +17,8 @@
     {"id": "PB10", "file": "test/verify.test.mjs", "reference": "Preview is read-only and explicit promotion appends exactly one main revision across restart; spec PB10."},
     {"id": "PB11", "file": "test/verify.test.mjs", "reference": "benchmarks/workbench-reference.json#PB11: worked Surf/Thunderbolt rolls, covered/exposed counts and top-five tie-breaks from pinned simulator source; not a reviewer attestation."},
     {"id": "PB12", "file": "test/sandbox.test.mjs", "reference": "benchmarks/workbench-reference.json#PB12: worked Magikarp/Pikachu arithmetic plus budget, dedup, tie-break and interaction literals from pinned simulator source; not a reviewer attestation."},
-    {"id": "PB13", "file": "test/battle-events.test.mjs", "reference": "benchmarks/event-reference.mjs: hand-worked Gen 9 outcomes, exhaustive joint distributions, state transitions and benchmark minimums through both tool profiles."}
+    {"id": "PB13", "file": "test/battle-events.test.mjs", "reference": "benchmarks/event-reference.mjs: hand-worked Gen 9 outcomes, exhaustive joint distributions, state transitions and benchmark minimums through both tool profiles."},
+    {"id": "PB14", "file": "test/champions.test.mjs", "format": "gen9championsou", "reference": "benchmarks/champions-reference.mjs: level 50 Champions OU events and stat points."},
+    {"id": "PB15", "file": "test/champions.test.mjs", "format": "gen9championsnationaldex", "reference": "benchmarks/champions-reference.mjs: Champions National Dex Level Clause Mod events and stat points."}
   ]
 }
