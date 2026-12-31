@@ -63,8 +63,10 @@ test('challenge context pins content rather than workspace path or file timestam
 
 test('named formats use pinned validators, not source metadata', async t => {
   const {client} = await workspace(t);
+  const pins = (await call(client, 'status')).data.engineProfiles.profiles;
   for (const format of ['gen9ou', 'gen9nationaldex']) {
     const output = await call(client, 'validate_team', {roster, scope: {format}});
+    assert.equal(output.data.rulesChecked.profileIdentity, pins.find(pin => pin.id === format).identity);
     assert.equal(output.data.status, 'fail');
     assert.ok(output.data.errors.some(f => f.code === 'FORMAT_LEGALITY'));
     assert.ok(output.sources.some(source => source.snapshot.includes('@pkmn/sim@0.11.3') && source.format === format));
@@ -83,6 +85,25 @@ test('named formats use pinned validators, not source metadata', async t => {
   const missing = await call(client, 'validate_team', {roster: distinct, scope: {format: 'gen9ou'}});
   assert.equal(missing.data.status, 'unknown');
   assert.ok(missing.data.unresolved.some(finding => finding.code === 'MISSING_SET_DATA' && finding.memberIndex === 0));
+});
+
+test('an unavailable format cannot inherit ordinary EV checks or opponent calculations', async t => {
+  const {client} = await workspace(t);
+  for (const format of ['gen9championsou', 'gen9championsnationaldex']) {
+    const scope = {format, opponent: [member]};
+    const validation = await call(client, 'validate_team', {roster, scope});
+    assert.equal(validation.status, 'unavailable');
+    assert.equal(validation.data.status, 'unknown');
+    assert.equal(validation.data.rulesChecked, null);
+    assert.ok(validation.data.unresolved.some(finding => finding.code === 'FORMAT_UNAVAILABLE'));
+    assert.ok(validation.data.checks.every(check => !check.code.startsWith('EV_')));
+    const audit = await call(client, 'audit_team', {roster, scope});
+    assert.equal(audit.status, 'unavailable');
+    assert.equal(audit.data.contextId, validation.data.contextId);
+    assert.equal(audit.data.structural, null);
+    assert.deepEqual(audit.data.profiles, []);
+    assert.equal(audit.data.legality.status, 'unknown');
+  }
 });
 
 test('pinned format legality resolves evolution-level exceptions without widening baseline scope', async t => {

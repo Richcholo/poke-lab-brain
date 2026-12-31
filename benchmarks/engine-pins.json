@@ -1,0 +1,63 @@
+{
+  "source": "pkmn/ps package version commits for dex, data, sim and sets. Registry gitHead for calc, streams and ts-chacha20. Runtime SHA-256 covers installed package metadata and sorted JavaScript files.",
+  "showdown": "24c80eefdadc02bbcac1d3a3e69c9f89dad244f7",
+  "client": "e6e9bf817b532f75d8da5c3365b05c8102c854bb",
+  "packages": {
+    "@pkmn/dex": {
+      "version": "0.11.3",
+      "integrity": "sha512-lqwbdXgDpz2Jg6kTCb7lSlNvtRJPl+RWXTLJal0or+g+aoB3xoV7kqHpvPej7MbUCiOeonOv/rf4YwXs7PJKjw==",
+      "upstreamRevision": "4b3cd9db67dc772b6ec4e8dd3d6d69e5ee47d424",
+      "runtimeIdentity": "52bd5c088f88880d0fbb5bd57642275e28cbda6422ffc1e872406bb41c901db2"
+    },
+    "@pkmn/data": {
+      "version": "0.11.3",
+      "integrity": "sha512-dz2Z0KgPCOIuC7F3qSvoMCwM8CA8BJs/O8qCpmT+KlaVzmGKQGCIVPRigqFpZ3o9pGS9Yl1C4ILrHcr9RidXuA==",
+      "upstreamRevision": "4b3cd9db67dc772b6ec4e8dd3d6d69e5ee47d424",
+      "runtimeIdentity": "da583f56765d82b2fec64ea1d4465b02719dc92bdd338d06e770037883c9b947"
+    },
+    "@pkmn/sim": {
+      "version": "0.11.3",
+      "integrity": "sha512-aFWXxM+8iynjyp6l36OerGN+E3KTo1dZyEALKMx4BYQPwiK21HhTjKLJfEBie5AK0Q78ym5VYh7Re9Q+IHAZnw==",
+      "upstreamRevision": "4b3cd9db67dc772b6ec4e8dd3d6d69e5ee47d424",
+      "runtimeIdentity": "cc33ebc0e3b4357849cd67551cb80393cae3bd9902c0edef8863f7a429c43239"
+    },
+    "@smogon/calc": {
+      "version": "0.12.0",
+      "integrity": "sha512-rNkdYV/ZGIugxD+hZlHdDaZLdGPYRIm+AaMFM18X2T2Pf8jpuuro9aoeiaZh51zcRR4tN3NRjSPoEXZ5ZDTuuA==",
+      "upstreamRevision": "d7a69cf40616057ef40faf7623df7a628e58b535",
+      "runtimeIdentity": "b59664133e051087dbed4f9a4d1b1a849d21080e9d4781f1ff86553fa4110b69"
+    },
+    "@pkmn/sets": {
+      "version": "8.0.0",
+      "integrity": "sha512-uV+obwB7QYJSwdgbZpCWc3rsIR9pW4awEZr5qia+bVyiqOe3FmR6YL4u+s1+BoSTgmip06qS0FQfyhHRVASJmQ==",
+      "upstreamRevision": "db04488745f64e818b4860033bac75c8598916e3",
+      "runtimeIdentity": "1c86a4ae521ae39905279f2ada96d08c2e352aec1d0621d5f8f19305d2847dce"
+    },
+    "@pkmn/streams": {
+      "version": "1.1.0",
+      "integrity": "sha512-Pp9k7gt4xd76DqTU+LQEUyzuaauM4bV1MlehVtX1NS7o9zMFtjw50MfaEQ62dIMZyzxNjsJGoLGBeY1iSYLsRA==",
+      "upstreamRevision": "72a32eac5efe737d4a9b28acdc37696c537aca42",
+      "runtimeIdentity": "a4fa78b5b5cc589ea7a14749ec0c60be1a885273622c37ebbc79a0248e48ff7a"
+    },
+    "ts-chacha20": {
+      "version": "1.2.0",
+      "integrity": "sha512-PTyPoWYHc2we8P2NTn5hpYG211popWbkjiw+k63xqjeMrx9pPtXSclz9F3fu0Tpr+vfR1xxcQFwsEkh1cXMLqw==",
+      "upstreamRevision": "193ec01fc57034d01b9ed3722a399f80b8743e49",
+      "runtimeIdentity": "0ff68846d33706dea1cc06719696cb8e8e79f93d7b45f79f15bccb4681227266"
+    }
+  },
+  "profiles": {
+    "gen9ou": {
+      "format": "a62df9d48d49145582dccc51dbfe0cefe8c2c0fcc5b37d0b8db60ecabd6feb90",
+      "rules": "3a229d362c426437ab22d37102ddd53203bc4a84a39f6961d7c09d6c0eb18972",
+      "mod": "bc0f5e6a3aea3abfcdd8a7ebac287518a892f1596d57ad32f139cc28428e73c8",
+      "data": "b1cfbf400ef7ec1f0bf48fad08942b76dfe9a435f52ba9e798cff7d51e25b3a3"
+    },
+    "gen9nationaldex": {
+      "format": "e8056bfe0ed8d628e7a81b16db20b75d36089d0d3f81aa0fcec263bde315a847",
+      "rules": "ad1f9f30c539cda07d172c9430c4ca05bb5e2d206439aa5bdd0bf095dd58b8f3",
+      "mod": "bc0f5e6a3aea3abfcdd8a7ebac287518a892f1596d57ad32f139cc28428e73c8",
+      "data": "b1cfbf400ef7ec1f0bf48fad08942b76dfe9a435f52ba9e798cff7d51e25b3a3"
+    }
+  }
+}

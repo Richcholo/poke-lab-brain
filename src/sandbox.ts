@@ -40,7 +40,8 @@ function unresolved(evaluation: TeamEvaluation) {
 function mechanics(row?: MatchupRow, memberIndices?: number[]) {
   const metrics: Record<string, number> = {};
   for (const entry of row?.evidence ?? []) {
-    const member = entry as {memberIndex?: number; evidence?: {kind: string; move?: string; calculation?: {status: string; data: {margin?: number; hpAfterHit?: number[]; hpAfterSecondHit?: number[]}};
+    const member = entry as {memberIndex?: number; evidence?: {kind: string; move?: string; calculation?: {status: string; data: {margin?: number; hpAfterHit?: number[]; hpAfterSecondHit?: number[];
+      branches?: {state: {defender: {hp: number}}}[]}};
       order?: {status: string; data: {margin?: number}}}[]};
     if (member.memberIndex === undefined || !member.evidence) continue;
     for (const evidence of member.evidence) {
@@ -48,7 +49,9 @@ function mechanics(row?: MatchupRow, memberIndices?: number[]) {
       if (evidence.order?.status === 'ok' && Number.isFinite(evidence.order.data.margin)) metrics[`${key}.speedMargin`] = evidence.order.data.margin!;
       if (evidence.kind === 'response-order' && evidence.calculation?.status === 'ok' && Number.isFinite(evidence.calculation.data.margin)) metrics[`${key}.speedMargin`] = evidence.calculation.data.margin!;
       if (evidence.kind.startsWith('response') || evidence.calculation?.status !== 'ok') continue;
-      for (const [name, values] of Object.entries({survivalHP: evidence.calculation.data.hpAfterHit, twoHitSurvivalHP: evidence.calculation.data.hpAfterSecondHit})) {
+      const {data} = evidence.calculation;
+      const survivalHP = evidence.kind === 'horizon' ? data.branches?.map(branch => branch.state.defender.hp) : data.hpAfterHit;
+      for (const [name, values] of Object.entries({survivalHP, twoHitSurvivalHP: data.hpAfterSecondHit})) {
         if (!values?.length || !values.every(Number.isFinite)) continue;
         const minimum = Math.min(...values);
         metrics[`${key}.${name}`] = Math.min(metrics[`${key}.${name}`] ?? minimum, minimum);

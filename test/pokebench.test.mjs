@@ -154,12 +154,12 @@ test('benchmark CLI removes raw captures when captured evidence is malformed', a
   const root = await mkdtemp(join(tmpdir(), 'pokebench-cli-'));
   t.after(() => rm(root, {recursive: true, force: true}));
   for (const directory of ['scripts', 'test', 'src', 'benchmarks']) await mkdir(join(root, directory));
-  for (const file of ['scripts/pokebench.mjs', 'scripts/benchmark-reporter.mjs', 'test/offline.mjs']) {
+  for (const file of ['scripts/pokebench.mjs', 'scripts/benchmark-reporter.mjs', 'scripts/check-events.mjs', 'scripts/v4-baseline.mjs', 'test/offline.mjs']) {
     await copyFile(new URL(`../${file}`, import.meta.url), join(root, file));
   }
   await writeFile(join(root, 'package-lock.json'), JSON.stringify({packages: {}}));
   await writeFile(join(root, 'benchmarks/pokebench.json'), JSON.stringify({versions: {}, profile: 'core',
-    cases: Array.from({length: 12}, (_, i) => ({id: `PB${String(i + 1).padStart(2, '0')}`, file: 'test/case.mjs'}))}));
+    cases: Array.from({length: 13}, (_, i) => ({id: `PB${String(i + 1).padStart(2, '0')}`, file: 'test/case.mjs'}))}));
   await writeFile(join(root, 'test/case.mjs'), `import {test} from 'node:test';
     import {appendFileSync} from 'node:fs';
     test('PB01: malformed capture', () => appendFileSync(process.env.POKEBENCH_CAPTURE, 'not json\\n'));`);

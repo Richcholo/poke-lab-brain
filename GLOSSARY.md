@@ -19,3 +19,7 @@ Competitive team research uses attributed sources to suggest candidates. Evaluat
 **Role assignment** — A **forum claim** that a Pokémon can fill a named role in one **source format**. Whether a given moveset provides that role is a separate question.
 
 **Unresolved entry** — A candidate **forum claim** whose meaning or attribution cannot be established unambiguously from the captured source.
+
+**Calculation claim** — A result for one pinned format, explicit current state and history, and finite sequence of events. A proved failure establishes that an action fails. An unresolved claim lacks evidence for its scope. An unavailable format lacks a compatible runtime.
+
+**Certified scope** — A calculation claim whose outcome matches an independently worked case and PokeBench evidence under the same pins. A whole format or competitive corpus may still lack release evidence.

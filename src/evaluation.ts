@@ -2,11 +2,12 @@ import {createHash} from 'node:crypto';
 import {readFile, readdir} from 'node:fs/promises';
 import {z} from 'zod';
 import {roster as rosterSchema, type Member, type Source} from './contracts.js';
-import {damage, damageSchema, speed, speedSchema, engineSource, adapterSource} from './calculation.js';
+import {damage, damageSchema, maxHP, speed, speedSchema, engineSource, adapterSource} from './calculation.js';
 import {dex, id, mechanicsSource} from './mechanics.js';
 import {loadChallenge} from './challenge.js';
 import {readKnowledge} from './knowledge.js';
-import {formatValidator, validateTeam} from './validation.js';
+import {validateTeam} from './validation.js';
+import {engineProfiles} from './engine-profiles.js';
 import {knowledgeKinds, scopeSchema, scenarioSchema, threatProfileSchema, type Scope, type TeamEvaluation,
   type AuditProfile, type MatchupRow, type Finding, type Verdict, type KnowledgeRead, type KnowledgeRecord} from './workbench-contracts.js';
 
@@ -29,29 +30,27 @@ async function context(scope?: Scope) {
   const selected = scopeSchema.parse(scope ?? {});
   const knowledge = Object.fromEntries(await Promise.all(knowledgeKinds.map(async kind => [kind, await readKnowledge(kind, {})]))) as Record<typeof knowledgeKinds[number], KnowledgeRead>;
   const challenge = selected?.challenge ? await loadChallenge() : null;
-  const rules = formats.map(format => {
-    const engine = formatValidator(format);
-    return {format, source: engine.source ?? null, error: engine.error ?? null,
-      definition: engine.validator ? {...engine.validator.format, ruleTable: [...engine.validator.ruleTable]} : null};
-  });
+  const engines = (await engineProfiles()).profiles.filter(profile => selected.format
+    ? profile.id === selected.format : formats.some(format => format === profile.id));
   const implementation = await Promise.all((await readdir(new URL('.', import.meta.url))).filter(file => file.endsWith('.js')).sort()
     .map(async file => ({file, content: await readFile(new URL(file, import.meta.url), 'utf8')})));
   const lock = JSON.parse(await readFile(new URL('../package-lock.json', import.meta.url), 'utf8'));
   const challengeIdentity = challenge && {active: challenge.active, profile: challenge.profile, error: challenge.error,
     sources: challenge.sources.map(({snapshot, generation, format}) => ({snapshot, generation, format}))};
-  return {id: hash({scope: selected ?? {}, knowledge, challenge: challengeIdentity, rules, implementation, lock,
-    sources: [mechanicsSource, engineSource, adapterSource]}), scope: selected, knowledge, challenge};
+  return {id: hash({scope: selected, knowledge, challenge: challengeIdentity, engines: engines.map(({identity, certifiedScopes}) => ({identity, certifiedScopes})), implementation, lock,
+    sources: [mechanicsSource, engineSource, adapterSource]}), scope: selected, knowledge, challenge, engines};
 }
 
 export async function evaluationContext(scope?: Scope): Promise<string> { return (await context(scope)).id; }
 
-function reviewed(read: KnowledgeRead, format: typeof formats[number]) {
+function reviewed(read: KnowledgeRead, format: NonNullable<Scope['format']>) {
   const valid: {record: KnowledgeRecord; profile: z.infer<typeof threatProfileSchema>}[] = [];
   const unresolved: Finding[] = [];
   for (const record of read.records.filter(record => record.format === format || record.data.format === format)) {
     const parsed = threatProfileSchema.safeParse(record.data);
     if (!parsed.success || (record.format !== undefined && record.format !== format) || parsed.data.format !== format ||
         (record.source.format !== undefined && record.source.format !== format) ||
+        parsed.data.scenarios.some(scenario => scenario.context && scenario.context.format !== format) ||
         new Set(parsed.data.scenarios.map(scenario => scenario.id)).size !== parsed.data.scenarios.length) {
       unresolved.push(finding('PROFILE_INVALID', `${record.id}: invalid or conflicting reviewed profile, source, or scenario identity.`));
     } else valid.push({record, profile: parsed.data});
@@ -80,7 +79,7 @@ function assumed(member: Member | Scenario['threat']): Combatant {
   return damageSchema.shape.attacker.parse({health: 'full', status: '', gender: 'N', ...member});
 }
 const assumptions = [
-  'Declared single-response singles scenarios, not a battle simulation or a universal strength score.',
+  'Explicit horizons use only the declared events. Without a horizon, scenarios use the legacy single response window.',
   'Player starts at full health with no status before declared chip and entry hazards; omitted threat health/status use the same explicit scenario assumptions.',
   'Gender-neutral calculations do not assert actual genders; gender-dependent abilities remain unresolved.',
   'Omitted flags are inactive, boosts zero, clear field {} unless declared. No unprovided moves, spreads, abilities, items, or levels are filled.',
@@ -119,7 +118,7 @@ async function matchup(roster: Member[], threatId: string, scenario: Scenario, p
     row.unresolved = [finding('THREAT_MOVE_MISSING', 'Scenario move is not explicitly present in the supplied threat set.')]; return row;
   }
   const threat = assumed({...scenario.threat, ...(scenario.boosts ? {boosts: scenario.boosts} : {})});
-  if (scenario.field.attackerSide?.isSR || scenario.field.attackerSide?.spikes) {
+  if (!scenario.context && (scenario.field.attackerSide?.isSR || scenario.field.attackerSide?.spikes)) {
     row.unresolved = [finding('THREAT_STATE_UNRESOLVED', 'Adapter does not expose threat HP after attacker-side entry hazards; response state is unavailable.')]; return row;
   }
   if (id(threat.ability) === 'rivalry' && !scenario.threat.gender) {
@@ -135,6 +134,49 @@ async function matchup(roster: Member[], threatId: string, scenario: Scenario, p
       outcomes.push('unknown'); reasons.push({...finding('GENDER_UNRESOLVED', 'Actual genders are not declared by roster members.'), memberIndex}); continue;
     }
     let player = assumed(member);
+    if (scenario.context) {
+      const bench = scenario.context.defender?.bench;
+      if (bench?.length) {
+        const remaining = roster.filter((_, index) => index !== memberIndex).map(canonical);
+        const matched = bench.every(({combatant}) => {
+          const index = remaining.indexOf(canonical(rosterSchema.element.strip().parse(combatant)));
+          if (index < 0) return false;
+          remaining.splice(index, 1);
+          return true;
+        });
+        if (!matched) {
+          outcomes.push('unknown');
+          reasons.push({code: 'BENCH_MISMATCH', message: 'Declared bench sets must match distinct other roster members.', memberIndex});
+          continue;
+        }
+      }
+      if (scenario.chip) {
+        const hp = maxHP(player);
+        if (hp === undefined || hp <= scenario.chip) {
+          outcomes.push('unknown');
+          reasons.push({code: 'CHIP_UNRESOLVED', message: 'Cannot establish positive HP after the declared chip.', memberIndex});
+          continue;
+        }
+        player.health = hp - scenario.chip;
+      }
+      const calculation = await damage(damageSchema.parse({attacker: threat, defender: player, move: scenario.move,
+        field: scenario.field, context: scenario.context}));
+      evidence.push({kind: 'horizon', calculation});
+      const {data} = calculation;
+      const claim = 'claims' in data ? data.claims.at(-1) : undefined;
+      const branches = 'branches' in data ? data.branches : undefined;
+      if (calculation.status !== 'ok' || claim?.horizon.length !== scenario.context.horizon.length || !branches?.length) {
+        for (const reason of claim?.reasons ?? []) reasons.push({...reason, memberIndex});
+        outcomes.push('unknown');
+        continue;
+      }
+      if (!claim.certified) reasons.push({code: 'missing_evidence', message: 'No matching PokeBench evidence for this member and horizon.', memberIndex});
+      const response = claim.horizon.some(event => event.event === 'action' && event.side === 'defender');
+      if (branches.every(({state}) => state.defender.hp === 0)) outcomes.push('exposed');
+      else if (!response || branches.some(branch => branch.failure)) outcomes.push('unknown');
+      else outcomes.push(branches.every(({state}) => state.defender.hp > 0 && state.attacker.hp === 0) ? 'covered' : 'conditional');
+      continue;
+    }
     let incoming = await damage(damageSchema.parse({attacker: threat, defender: player, move: scenario.move, field: scenario.field}));
     evidence.push({kind: 'entry', calculation: incoming});
     if (incoming.status !== 'ok') { outcomes.push('unknown'); continue; }
@@ -270,6 +312,10 @@ export async function evaluateTeam(roster: Member[], scope?: Scope): Promise<Tea
   const ctx = await context(scope);
   const selected = ctx.scope;
   const validation = await validateTeam({roster, scope: selected});
+  if (validation.status === 'unavailable') {
+    return {status: 'unavailable', contextId: ctx.id, roster, legality: validation.data, profiles: [], metrics: {},
+      unresolved: validation.data.unresolved, sources: validation.sources, limitations: validation.limitations};
+  }
   const profiles: AuditProfile[] = [];
   const unresolved: Finding[] = [];
   const sources = [...validation.sources, engineSource, adapterSource];
@@ -295,7 +341,8 @@ export async function evaluateTeam(roster: Member[], scope?: Scope): Promise<Tea
   } else {
     for (const format of selected?.format ? [selected.format] : formats) {
       const read = ctx.knowledge.profiles;
-      const checked = reviewed(read, format);
+      const checked = ctx.engines.some(engine => engine.id === format && engine.available) ? reviewed(read, format)
+        : {valid: [], unresolved: [finding('FORMAT_UNAVAILABLE', format + ': compatible pinned runtime unavailable.')]};
       const rows: MatchupRow[] = [];
       for (const {record, profile} of checked.valid) {
         sources.push(record.source);

@@ -8,7 +8,7 @@ export const pinnedTeam = z.strictObject({slot: slotName, head});
 export const teamInput = z.union([roster, pinnedTeam]);
 export type TeamInput = z.infer<typeof teamInput>;
 export const scopeSchema = z.strictObject({
-  format: z.enum(['gen9ou', 'gen9nationaldex']).optional(),
+  format: damageSchema.shape.context.unwrap().shape.format.optional(),
   challenge: z.boolean().default(false),
   cobbleverse: z.strictObject({buckets: z.array(name).min(1).max(30), conditions: z.array(name).max(50).default([])}).optional(),
   opponent: roster.optional(), trainer: name.optional(),
@@ -41,6 +41,7 @@ export type TeamEvaluation = {status: 'ok' | 'unresolved' | 'needs_context' | 'u
 
 export const scenarioSchema = z.strictObject({id: name, label: name,
   field: damageSchema.shape.field.unwrap(), threat: damageSchema.shape.attacker,
+  context: damageSchema.shape.context,
   move: name, entry: z.enum(['revenge', 'switch', 'repeated']).default('switch'),
   chip: z.number().int().min(0).max(10000).default(0),
   boosts: damageSchema.shape.attacker.shape.boosts.optional(),

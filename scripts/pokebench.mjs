@@ -246,17 +246,53 @@ export async function replay({localRoot = resolve(root, '.local/replay'), v1Root
   await writeFile(resolve(root, 'reports/v1-v2.json'), `${JSON.stringify(report, null, 2)}\n`, {mode: 0o600});
   return report;
 }
+export async function eventEvidence(outputs) {
+  const {cases} = await import('../benchmarks/event-reference.mjs');
+  const {checkCase, verifyReferences} = await import('./check-events.mjs');
+  const {engineProfiles, claimIdentity} = await import('../dist/engine-profiles.js');
+  const pins = await engineProfiles();
+  verifyReferences();
+  assert.equal(outputs.length, cases.length, 'Missing mandatory event cases');
+  const verified = {};
+  for (const [index, row] of cases.entries()) {
+    const {data: output, name, isError} = outputs[index];
+    assert.ok(name === row.tool && !isError, row.id);
+    checkCase(row, output);
+    const {claims, calc_breakdown, ...outcome} = output.data;
+    const {claim, state, status, evidence} = claims.at(-1);
+    const profile = pins.profiles.find(entry => entry.id === row.format);
+    assert.ok(profile?.available && profile.identity === evidence.profileIdentity &&
+      evidence.adapterIdentity === pins.adapter.identity && evidence.fixtureIdentity === pins.fixtures.identity, 'Stale pins: ' + row.id);
+    const record = verified[row.format] ??= {profileIdentity: profile.identity, scopes: {}};
+    record.scopes[row.id] = claimIdentity(profile.identity, claim, state, status, outcome);
+  }
+  return verified;
+}
+
+function certification(profile, proof, baseline) {
+  const corpus = (baseline.current ?? baseline.audited).formats.find(row => row.format === profile.id);
+  const matched = profile.certifiedScopes.filter(({caseId, digest}) => proof?.scopes[caseId] === digest);
+  const verified = profile.available && !!proof && matched.length === Object.keys(proof.scopes).length;
+  const ready = verified && baseline.status === 'recorded' && corpus?.complete > 0 && corpus.certified === corpus.complete;
+  return {id: profile.id, profileIdentity: profile.identity, available: profile.available, releaseReady: ready,
+    status: !profile.available ? 'unavailable' : ready ? 'ready' : 'unresolved',
+    corpus: corpus ?? null, verified, certifiedScopes: matched,
+    unresolved: [...profile.unresolved, ...(profile.available && !verified ? [{code: 'missing_evidence', message: 'Unverified or changed event evidence.'}] : []),
+      ...(profile.available ? baseline.unresolved : [])]};
+}
+
 export async function benchmark() {
   const manifest = JSON.parse(await readFile(new URL('../benchmarks/pokebench.json', import.meta.url), 'utf8'));
-  assert.deepEqual(manifest.cases.map(entry => entry.id), Array.from({length: 12}, (_, index) => `PB${String(index + 1).padStart(2, '0')}`));
+  assert.deepEqual(manifest.cases.map(entry => entry.id), Array.from({length: 13}, (_, index) => `PB${String(index + 1).padStart(2, '0')}`));
   const lock = JSON.parse(await readFile(new URL('../package-lock.json', import.meta.url), 'utf8'));
   for (const [name, version] of Object.entries(manifest.versions)) assert.equal(lock.packages[`node_modules/${name}`].version, version);
   await mkdir(resolve(root, 'reports'), {recursive: true});
   const inputFiles = [...await inputs('test'), ...await inputs('src'), ...await inputs('benchmarks'), 'scripts/pokebench.mjs',
-    'scripts/benchmark-reporter.mjs', 'package-lock.json'].sort();
+    'scripts/benchmark-reporter.mjs', 'scripts/check-events.mjs', 'scripts/v4-baseline.mjs', 'package-lock.json'].sort();
   const inputDigest = createHash('sha256');
   for (const file of inputFiles) inputDigest.update(file).update('\0').update(await readFile(resolve(root, file))).update('\0');
   const cases = [];
+  let candidate;
   for (const entry of manifest.cases) {
     const inputHash = createHash('sha256').update(await readFile(resolve(root, entry.file))).digest('hex');
     const runs = [];
@@ -275,6 +311,7 @@ export async function benchmark() {
           const {name, result} = JSON.parse(line);
           return normalizeEvidence({name, isError: Boolean(result.isError), data: result.structuredContent ?? result.content});
         });
+      if (entry.id === 'PB13' && child.status === 0) candidate = await eventEvidence(engineResults);
       runs.push({passed: child.status === 0 && engineResults.length > 0 && results.some(row => row.type === 'test:pass' && !row.skipped && row.name.startsWith(entry.id)) &&
         !results.some(row => row.type === 'test:fail' || row.todo), results, calls: engineResults.length,
         evidenceHash: createHash('sha256').update(JSON.stringify(engineResults)).digest('hex')});
@@ -284,9 +321,24 @@ export async function benchmark() {
       passed: runs.every(run => run.passed) && deterministic, deterministic, calls: runs[0].calls,
       evidenceHash: runs[0].evidenceHash, results: runs[0].results});
   }
-  // shortcut: release certification awaits independent result/replay review and complete threat-state evidence; wire attestations before release.
-  const report = {schemaVersion: 1, versions: manifest.versions, inputDigest: inputDigest.digest('hex'), profile: manifest.profile, network: 'denied',
-    review: manifest.review, deterministicPassed: cases.every(entry => entry.passed), releaseReady: false,
+  const {corpusBaseline} = await import('./v4-baseline.mjs');
+  const {engineProfiles} = await import('../dist/engine-profiles.js');
+  const baseline = await corpusBaseline();
+  const pins = await engineProfiles();
+  const passed = cases.find(row => row.id === 'PB13').passed;
+  const {cases: references} = await import('../benchmarks/event-reference.mjs');
+  const profiles = pins.profiles.map(profile => certification(profile, passed && candidate?.[profile.id], baseline));
+  const gen9 = profiles.filter(profile => profile.id === 'gen9ou' || profile.id === 'gen9nationaldex');
+  for (const profile of gen9) {
+    profile.certifiedScopes = profile.certifiedScopes.map(proof => {
+      const row = references.find(entry => entry.id === proof.caseId);
+      return {...proof, claim: row.tool === 'ev_benchmark' ? 'training' : row.tool, family: row.family, horizon: row.input.context.horizon};
+    });
+  }
+  const report = {schemaVersion: 2, versions: manifest.versions, inputDigest: inputDigest.digest('hex'), profile: manifest.profile, network: 'denied',
+    baseline, profiles, adapterIdentity: pins.adapter.identity, fixtureIdentity: pins.fixtures.identity, pinsIdentity: pins.pinsIdentity,
+    review: manifest.review, deterministicPassed: cases.every(entry => entry.passed) && gen9.every(entry => entry.verified),
+    releaseReady: manifest.review === 'approved' && cases.every(entry => entry.passed) && gen9.every(entry => entry.releaseReady),
     blockers: ['Independent review of the benchmark expected-result references is pending.',
       'Independent review of the clean-tree v1/v2 compatibility replay adapter is pending.',
       'Complete threat-state evidence for certified numeric coverage is required; approved local profiles keep all scenario verdicts unknown because source fields are missing.'], cases};

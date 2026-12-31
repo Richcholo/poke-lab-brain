@@ -2,9 +2,7 @@ import {result, type Member} from './contracts.js';
 import {loadChallenge} from './challenge.js';
 import {banTables, dex, id, learnset, supported} from './mechanics.js';
 import {mechanicsSource} from './mechanics.js';
-import {createRequire} from 'node:module';
-import {readFileSync} from 'node:fs';
-import {dirname, resolve} from 'node:path';
+import {engineProfiles, formatValidator} from './engine-profiles.js';
 import {z} from 'zod';
 import {readKnowledge} from './knowledge.js';
 import type {Scope} from './workbench-contracts.js';
@@ -14,19 +12,6 @@ type Finding = {code: string; message: string; memberIndex?: number};
 type Check = Finding & {status: 'pass' | 'fail' | 'unknown'};
 const statKeys = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'] as const;
 
-const require = createRequire(import.meta.url);
-export function formatValidator(format: NonNullable<Scope['format']>) {
-  try {
-    const metadata = JSON.parse(readFileSync(resolve(dirname(require.resolve('@pkmn/sim')), '../../../package.json'), 'utf8'));
-    if (metadata.version !== '0.11.3') throw new Error('Pinned @pkmn/sim@0.11.3 is not installed');
-    const engine = require('@pkmn/sim') as typeof import('@pkmn/sim');
-    if (!engine.Dex.formats.get(format).exists) throw new Error('Pinned format unavailable');
-    const validator = engine.TeamValidator.get(format);
-    if (validator.format.id !== format) throw new Error('Pinned format unavailable');
-    return {validator, source: {url: 'https://www.npmjs.com/package/@pkmn/sim/v/0.11.3',
-      retrievedAt: '2026-12-23T00:00:00.000Z', snapshot: '@pkmn/sim@0.11.3', generation: 9, format} satisfies Source};
-  } catch (error) { return {error: error instanceof Error ? error.message : 'Pinned validator unavailable'}; }
-}
 const spawnSchema = z.strictObject({species: z.string().min(1), conditions: z.array(z.string().min(1)).default([]),
   complete: z.boolean().default(false), alternatives: z.array(z.strictObject({bucket: z.string().min(1),
     conditions: z.array(z.string().min(1)).default([]), status: z.enum(['allowed', 'forbidden', 'unresolved']).default('allowed')})).min(1)});
@@ -36,7 +21,8 @@ export async function validateTeam({roster, scope}: {roster: Member[]; scope?: S
   const profile = challenge?.profile ?? {levelCap: 100, duplicatePolicy: 'allow', bans: {species: [], moves: [], items: [], abilities: []}, unresolved: [], gimmicks: undefined};
   const sources: Source[] = challenge?.sources ?? [mechanicsSource];
   const availability: object[] = [];
-  const named = scope?.format ? formatValidator(scope.format) : undefined;
+  const engine = scope?.format && (await engineProfiles()).profiles.find(entry => entry.id === scope.format);
+  const named = scope?.format && engine?.available ? formatValidator(scope.format) : undefined;
   const checks: Check[] = [];
   const errors: Finding[] = [];
   const unresolved: Finding[] = [];
@@ -48,9 +34,13 @@ export async function validateTeam({roster, scope}: {roster: Member[]; scope?: S
   };
   record(roster.length === 6 ? 'pass' : 'fail', 'TEAM_SIZE', 'A complete team requires exactly six members.');
   if (scope?.challenge && !challenge?.active) record('unknown', 'CHALLENGE_UNAVAILABLE', 'Explicit challenge scope requires an approved challenge.md.');
-  if (named) {
-    if (!named.validator) record('unknown', 'FORMAT_UNAVAILABLE', named.error ?? 'Pinned validator unavailable.');
-    else {
+  if (scope?.format) {
+    if (!named?.validator) {
+      record('unknown', 'FORMAT_UNAVAILABLE', named?.error ?? scope.format + ': compatible pinned runtime unavailable.');
+      return result({status: errors.length ? 'fail' as const : 'unknown' as const, scope: scope.format, errors,
+        warnings: [], unresolved, checks, availability, rulesChecked: null}, sources,
+        ['Only team size was checked. The selected format lacks a compatible pinned runtime.'], 'unavailable');
+    } else {
       sources.push(named.source);
       try {
         const team = structuredClone(roster).map(member => ({...member, name: member.species})) as NonNullable<Parameters<typeof named.validator.validateTeam>[0]>;
@@ -183,7 +173,7 @@ export async function validateTeam({roster, scope}: {roster: Member[]; scope?: S
   return result({status: errors.length ? 'fail' as const : unresolved.length ? 'unknown' as const : 'pass' as const,
     scope: `Supported structure and set data${scope?.format ? `; pinned ${scope.format}` : '; direct Gen 9 machine/level-up combinations only'}${scope?.challenge ? '; explicit approved challenge' : ''}${scope?.cobbleverse ? '; explicit Cobbleverse buckets and conditions' : ''}.`,
     errors, warnings: scope?.format ? [] : [{code: 'FORMAT_NOT_CHECKED', message: 'No official format legality or tier banlists checked.'}], unresolved, checks, availability,
-    rulesChecked: named?.validator ? {format: named.validator.format.id, name: named.validator.format.name,
+    rulesChecked: named?.validator ? {format: named.validator.format.id, profileIdentity: engine!.identity, name: named.validator.format.name,
       ruleset: named.validator.format.ruleset, banlist: named.validator.format.banlist,
       expandedRules: [...named.validator.ruleTable], source: named.source} : null,
   }, sources, [

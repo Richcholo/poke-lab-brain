@@ -4,8 +4,11 @@ import {Generations} from '@pkmn/data';
 import {calculate, Pokemon, Move, Field} from '@smogon/calc/dist/adaptable.js';
 import type {Generation} from '@smogon/calc/dist/data/interface.js';
 import {checkAirLock, checkItem, getFinalSpeed} from '@smogon/calc/dist/mechanics/util.js';
-import {member, name, result, type Source} from './contracts.js';
+import {name, result, type Source} from './contracts.js';
 import {dex, mechanicsSource, supported} from './mechanics.js';
+import {combatant, calculationContextSchema, contextFindings, type Combatant, type ClaimKind} from './calculation-context.js';
+import {claimIdentity, engineProfiles} from './engine-profiles.js';
+import {Boundary, executeEvents} from './battle-events.js';
 
 const dataGen = new Generations(Dex, entry => (!('gen' in entry) || entry.gen <= 9) &&
   (!('isNonstandard' in entry) || !entry.isNonstandard || ['Past', 'LGPE'].includes(entry.isNonstandard))).get(9);
@@ -26,16 +29,6 @@ export const adapterSource: Source = {
 };
 const sources = [mechanicsSource, engineSource, adapterSource];
 const statNames = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'] as const;
-const boosts = z.strictObject({atk: z.number().int().min(-6).max(6).default(0), def: z.number().int().min(-6).max(6).default(0),
-  spa: z.number().int().min(-6).max(6).default(0), spd: z.number().int().min(-6).max(6).default(0), spe: z.number().int().min(-6).max(6).default(0)});
-const combatant = member.extend({
-  health: z.union([z.literal('full'), z.number().int().min(1).max(10000)]).optional(),
-  status: z.enum(['', 'slp', 'psn', 'brn', 'frz', 'par', 'tox']).optional(),
-  gender: z.enum(['M', 'F', 'N']).optional(), boosts: boosts.optional(),
-  abilityOn: z.boolean().default(false), teraActive: z.boolean().default(false),
-  isDynamaxed: z.boolean().default(false), alliesFainted: z.number().int().min(0).max(5).default(0),
-  boostedStat: z.enum(['atk', 'def', 'spa', 'spd', 'spe', 'auto']).default('auto'),
-});
 const side = z.strictObject({
   isSR: z.boolean().default(false), spikes: z.number().int().min(0).max(3).default(0),
   isReflect: z.boolean().default(false), isLightScreen: z.boolean().default(false),
@@ -51,16 +44,16 @@ const fieldSchema = z.strictObject({
   attackerSide: side.optional(), defenderSide: side.optional(),
 });
 export const damageSchema = z.strictObject({attacker: combatant, defender: combatant,
-  move: name, isCrit: z.boolean().default(false), useZ: z.boolean().default(false), field: fieldSchema.optional()});
+  move: name, isCrit: z.boolean().default(false), useZ: z.boolean().default(false), field: fieldSchema.optional(), context: calculationContextSchema.optional()});
 export const speedSchema = z.strictObject({attacker: combatant, defender: combatant,
-  attackerMove: name.optional(), defenderMove: name.optional(), field: fieldSchema.optional()});
+  attackerMove: name.optional(), defenderMove: name.optional(), field: fieldSchema.optional(), context: calculationContextSchema.optional()});
 export const benchmarkSchema = z.discriminatedUnion('target', [
   speedSchema.extend({target: z.literal('outspeed'), stat: z.literal('spe'), maxEV: z.number().int().min(0).max(252).default(252)}),
   damageSchema.extend({target: z.enum(['ohko', 'two_hit_ko', 'survive_one', 'survive_two']),
     stat: z.enum(statNames), maxEV: z.number().int().min(0).max(252).default(252)}),
 ]);
-type Combatant = z.infer<typeof combatant>;
-type Battle = z.infer<typeof damageSchema>;
+export type Battle = z.infer<typeof damageSchema>;
+export type SpeedInput = z.infer<typeof speedSchema>;
 const limitations = [
   'Gen 9 singles calculation, not legality validation or a battle simulation.',
   'Probabilities are conditional on the move hitting with the supplied critical-hit state; accuracy, random secondary effects, and opponent actions are excluded.',
@@ -92,7 +85,7 @@ const exactItems = new Set(['', 'Leftovers', 'Black Sludge', 'Heavy-Duty Boots',
   'Soft Sand', 'Sharp Beak', 'Twisted Spoon', 'Silver Powder', 'Hard Stone', 'Spell Tag', 'Dragon Fang',
   'Black Glasses', 'Metal Coat', 'Silk Scarf', 'Pixie Plate']);
 
-function makePokemon(input: Combatant, label: string, unresolved: string[]) {
+function makePokemon(input: Combatant, label: string, unresolved: string[], explicit = false) {
   const species = dex.species.get(input.species);
   if (!supported(species) || !gen.species.get(species.id)) unresolved.push(`${label}.species: unsupported identifier`);
   for (const key of ['level', 'nature', 'ability', 'item', 'health', 'status', 'gender'] as const) {
@@ -110,8 +103,8 @@ function makePokemon(input: Combatant, label: string, unresolved: string[]) {
   if (input.nature !== undefined && !nature.exists) unresolved.push(`${label}.nature: unrecognized`);
   if (input.ability !== undefined && !supported(ability)) unresolved.push(`${label}.ability: unsupported`);
   if (input.item && !supported(item)) unresolved.push(`${label}.item: unsupported`);
-  if (ability.exists && !exactAbilities.has(ability.name)) unresolved.push(`${label}.ability: not certified for exact state transitions`);
-  if (input.item && !exactItems.has(item.name)) unresolved.push(`${label}.item: consumption or effects are not certified`);
+  if (!explicit && ability.exists && !exactAbilities.has(ability.name)) unresolved.push(`${label}.ability: not certified for exact state transitions`);
+  if (!explicit && input.item && !exactItems.has(item.name)) unresolved.push(`${label}.item: consumption or effects are not certified`);
   if (input.teraActive && (!input.teraType || !dex.types.get(input.teraType).exists)) unresolved.push(`${label}.teraType: active Tera needs a recognized type`);
   if (input.isDynamaxed || (input.teraActive && input.teraType === 'Stellar')) unresolved.push(`${label}: Dynamax and Stellar activation are unsupported`);
   if (input.status === 'tox') unresolved.push(`${label}.status: toxic turn counters are unsupported`);
@@ -125,6 +118,9 @@ function makePokemon(input: Combatant, label: string, unresolved: string[]) {
     pokemon.originalCurHP = input.health;
   }
   return pokemon;
+}
+export function maxHP(input: Combatant) {
+  return makePokemon(input, 'member', [], true)?.maxHP();
 }
 function battleSetup(input: {attacker: Combatant; defender: Combatant; field?: Battle['field']}, unresolved: string[]) {
   const attacker = makePokemon(input.attacker, 'attacker', unresolved);
@@ -273,7 +269,93 @@ function damageResult(input: Battle) {
     ko: {ohko: fraction(rolls.filter(damage => damage >= hp).length, rolls.length), bySecondHit: fraction(koTwice, secondOutcomes)},
     calc_breakdown: evidence(input, unresolved, calculated.rawDesc)}, sources, limitations);
 }
-export async function damage(input: Battle) { return damageResult(input); }
+type Benchmark = z.infer<typeof benchmarkSchema>;
+const eventLimitations = [
+  'Declared singles events only. Moves are conditional on hits with supplied critical state and available PP. No turn or entry is implicit.',
+  'Order does not prove success. Mechanical effects do not establish team legality.',
+];
+async function contextResult(input: SpeedInput | Battle | Benchmark, claim: ClaimKind) {
+  const context = input.context!;
+  const pins = await engineProfiles();
+  const profile = pins.profiles.find(entry => entry.id === context.format)!;
+  const reasons = contextFindings(context, input);
+  const problems: string[] = [];
+  if (!profile.available) reasons.push({code: 'unavailable_format', message: profile.unresolved.map(row => row.message).join(' ')});
+  else if (!pins.adapter.identity || !pins.fixtures.identity) reasons.push({code: 'missing_evidence', message: 'Missing adapter or fixture identity.'});
+  else {
+    if (!input.field) problems.push('An explicit field is required.');
+    for (const side of ['attacker', 'defender'] as const) {
+      makePokemon(input[side], side, problems, true);
+      for (const bench of context[side]?.bench ?? []) makePokemon(bench.combatant, side, problems, true);
+    }
+    for (const message of problems) reasons.push({code: 'conflicting_context', message});
+  }
+  function scope(state: typeof input, status: string, outcome?: object, failure?: string) {
+    const digest = outcome && claimIdentity(profile.identity, claim, state, status, outcome);
+    const proof = profile.certifiedScopes.find(row => row.digest === digest);
+    return {claim, format: context.format, state, horizon: state.context!.horizon, status, certified: !!proof,
+      reasons: outcome ? [] : reasons, failure,
+      evidence: {profileIdentity: outcome ? profile.identity : null, adapterIdentity: pins.adapter.identity,
+        fixtureIdentity: pins.fixtures.identity, independentCases: proof ? [proof.caseId] : [],
+        pokeBenchEvidence: proof ? {benchmark: 'PB13', ...proof} : null}};
+  }
+  const claims = [] as ReturnType<typeof scope>[];
+  let partial;
+  if (!reasons.length) {
+    try {
+      const data = 'target' in input ? training(input) : executeEvents(input, gen);
+      const failure = 'failure' in data ? data.failure : undefined;
+      claims.push(scope(input, failure ? 'proved_failure' : 'exact', data, failure));
+      return result({...data, claims, calc_breakdown: evidence(input, [])}, sources, eventLimitations);
+    } catch (error) {
+      reasons.push(error instanceof Boundary ? {code: error.code, message: error.message} : {code: 'execution_limit', message: 'Upstream event execution failed.'});
+      const end = context.horizon.findIndex(event => event.event === 'action') + 1;
+      if (claim === 'damage' && end && end < context.horizon.length) {
+        const state = {...input, context: {...context, horizon: context.horizon.slice(0, end)}};
+        try {
+          const prefix = executeEvents(state, gen);
+          if ('branches' in prefix) {
+            partial = prefix;
+            claims.push(scope(state, prefix.failure ? 'proved_failure' : 'exact', prefix, prefix.failure));
+          }
+        } catch { /* The immediate scope is also unproved. */ }
+      }
+    }
+  }
+  const status = profile.available ? 'unresolved' : 'unavailable';
+  claims.push(scope(input, status));
+  return result({...partial, ...(claim === 'training' && {outcome: 'unresolved'}), claims,
+    calc_breakdown: evidence(input, reasons.map(reason => reason.code + ': ' + reason.message))}, sources, eventLimitations, status);
+}
+function training(input: Benchmark) {
+  const role = input.target.startsWith('survive') ? 'defender' : 'attacker';
+  const current = input[role];
+  const evs = current.evs!;
+  const actions = input.context!.horizon.filter(event => event.event === 'action');
+  const required = ['two_hit_ko', 'survive_two'].includes(input.target) ? 2 : 1;
+  if (actions.length !== required || actions.some(event => event.side !== 'attacker' ||
+    ('move' in input && (event.move !== input.move || dex.moves.get(event.move).category === 'Status'))) ||
+    input.context!.horizon.some(event => 'memberIndex' in event && event.memberIndex)) throw new Boundary('Target needs the complete selected action horizon.');
+  const fixed = statNames.filter(stat => stat !== input.stat).reduce((sum, stat) => sum + evs[stat]!, 0);
+  const cap = Math.min(input.maxEV, 510 - fixed);
+  const basis = {target: input.target, role, stat: input.stat, previousEV: evs[input.stat], unit: 'EV'};
+  let previousStat: number | undefined;
+  for (let ev = 0; ev <= cap; ev++) {
+    const spread = {...evs, [input.stat]: ev};
+    const member = {...current, evs: spread};
+    const pokemon = makePokemon(member, role, [], true);
+    if (!pokemon) throw new Boundary('Candidate state cannot be evaluated.');
+    if (pokemon.rawStats[input.stat] === previousStat) continue;
+    previousStat = pokemon.rawStats[input.stat];
+    const evaluation = executeEvents({...input, [role]: member}, gen);
+    const met = 'order' in evaluation ? evaluation.order === 'attacker' : evaluation.branches.every(({state, damage}) =>
+      role === 'defender' ? state.defender.hp > 0 && damage.length === required : !state.defender.hp && damage.length > 0);
+    if (met) return {...basis, outcome: 'met', minimumEV: ev, spread, evaluations: ev + 1, evaluation};
+  }
+  return {...basis, outcome: 'unreachable', maxLegalEV: cap, evaluations: cap + 1};
+}
+
+export async function damage(input: Battle) { return input.context ? contextResult(input, 'damage') : damageResult(input); }
 
 type SpeedEvidence = {calc_breakdown: ReturnType<typeof evidence>; attackerSpeed?: number; defenderSpeed?: number; margin?: number;
   attackerPriority?: number; defenderPriority?: number; order?: string | null};
@@ -311,9 +393,12 @@ function speedResult(input: z.infer<typeof speedSchema>): {status: 'ok' | 'unres
       defender: {rawSpeed: defender.rawStats.spe, boost: defender.boosts.spe, ability: defender.ability, item: defender.item ?? '', tailwind: field.defenderSide.isTailwind},
       trickRoom: input.field!.isTrickRoom})}, sources, [...limitations, 'Move order is not a guarantee a selected move can act or succeed.'], unresolved.length ? 'unresolved' : 'ok');
 }
-export async function speed(input: z.infer<typeof speedSchema>) { return speedResult(input); }
+export async function speed(input: SpeedInput): Promise<{status: string; data: SpeedEvidence; sources: Source[]; limitations: string[]}> {
+  return input.context ? contextResult(input, 'speed') : speedResult(input);
+}
 
 export async function evBenchmark(input: z.infer<typeof benchmarkSchema>) {
+  if (input.context) return contextResult(input, 'training');
   const benchmarkLimitations = [...limitations,
     'Benchmarks vary only the selected stat from 0 while all other EVs stay fixed.',
     'Benchmarks require guaranteed damage/survival conditional on hits; outspeed requires the resulting move order to put the attacker first, honoring priority and Trick Room so ties do not qualify.'];

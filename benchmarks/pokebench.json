@@ -16,6 +16,7 @@
     {"id": "PB09", "file": "test/audit.test.mjs", "reference": "Explicit trainer setup scenario; spec PB09."},
     {"id": "PB10", "file": "test/verify.test.mjs", "reference": "Preview is read-only and explicit promotion appends exactly one main revision across restart; spec PB10."},
     {"id": "PB11", "file": "test/verify.test.mjs", "reference": "benchmarks/workbench-reference.json#PB11: worked Surf/Thunderbolt rolls, covered/exposed counts and top-five tie-breaks from pinned simulator source; not a reviewer attestation."},
-    {"id": "PB12", "file": "test/sandbox.test.mjs", "reference": "benchmarks/workbench-reference.json#PB12: worked Magikarp/Pikachu arithmetic plus budget, dedup, tie-break and interaction literals from pinned simulator source; not a reviewer attestation."}
+    {"id": "PB12", "file": "test/sandbox.test.mjs", "reference": "benchmarks/workbench-reference.json#PB12: worked Magikarp/Pikachu arithmetic plus budget, dedup, tie-break and interaction literals from pinned simulator source; not a reviewer attestation."},
+    {"id": "PB13", "file": "test/battle-events.test.mjs", "reference": "benchmarks/event-reference.mjs: hand-worked Gen 9 outcomes, exhaustive joint distributions, state transitions and benchmark minimums through both tool profiles."}
   ]
 }

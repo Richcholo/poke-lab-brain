@@ -19,6 +19,7 @@ import {slots, resolveTeam, slotStatus} from './slots.js';
 import {whatIf, ablate, optimize, verify} from './sandbox.js';
 import {evaluationInput, slotSchema, whatIfSchema, ablateSchema, optimizeSchema, verifySchema, type Scope} from './workbench-contracts.js';
 import {evidenceResult} from './evidence.js';
+import {engineProfiles} from './engine-profiles.js';
 
 const profile = z.enum(['core', 'full']).parse(process.env.POKE_LAB_TOOL_PROFILE ?? 'core');
 const {version} = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
@@ -33,12 +34,12 @@ function tool<T extends z.ZodType>(name: string, description: string, schema: T,
 tool('status', 'Report installed versions, tool and rules profiles, available engines, index, challenge, and slot support without creating state.',
   z.strictObject({}), async () => {
     const rules = await getRuleset();
-    const [knowledgeIndex, savedSlots, profiles] = await Promise.all([knowledgeStatus(), slotStatus(), profileStatus()]);
+    const [knowledgeIndex, savedSlots, profiles, pinnedEngines] = await Promise.all([knowledgeStatus(), slotStatus(), profileStatus(), engineProfiles()]);
     return result({version, toolProfile: profile, availableToolProfiles: ['core', 'full'],
       engines: {mechanics: {available: true, snapshot: mechanicsSource.snapshot}, structuralAnalysis: {available: true},
         damage: {available: true, snapshot: engineSource.snapshot}, speed: {available: true, snapshot: engineSource.snapshot},
         evBenchmark: {available: true, snapshot: engineSource.snapshot}, formatValidation: {available: true, snapshot: '@pkmn/sim@0.11.3'}},
-      knowledgeIndex, profiles,
+      knowledgeIndex, profiles, engineProfiles: pinnedEngines,
       rulesProfiles: {baseline: rules.data.baseline, namedFormatsEnforced: true},
       challenge: rules.data, slots: savedSlots,
     }, [...rules.sources, engineSource, adapterSource], rules.limitations, rules.status);
@@ -80,7 +81,8 @@ tool('audit_team', 'Evaluate a roster or pinned slot with exact supported scenar
   evaluationInput, async args => {
     const {team, scope} = await resolveEvaluation(args);
     const evaluation = await evaluateTeam(team, scope);
-    const structural = scope?.opponent ? await evaluateMatchup({player: team, opponent: scope.opponent}) : await checkTypeCoverage({roster: team});
+    const structural = evaluation.legality.unresolved.some(reason => reason.code === 'FORMAT_UNAVAILABLE')
+      ? {data: null, limitations: []} : scope?.opponent ? await evaluateMatchup({player: team, opponent: scope.opponent}) : await checkTypeCoverage({roster: team});
     const profiles = evaluation.profiles.map(({rows, ...profile}) => ({...profile, rowCount: rows.length, ...(args.detail === 'full' ? {rows} : {})}));
     return evidenceResult({...evaluation, profiles, structural: structural.data, analysis: 'scenario_audit'}, evaluation.sources,
       [...evaluation.limitations, ...structural.limitations], evaluation.status);

@@ -6,6 +6,7 @@ import {join} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {connect, call, expandEvidence} from './client.mjs';
 import {pikachu, blastoise, source, attribution, profiles, trainer} from './fixtures/evaluation/manual-spec-examples.mjs';
+import {cases} from '../benchmarks/event-reference.mjs';
 
 const roster = Array(6).fill(pikachu);
 async function workspace(t, records) {
@@ -156,6 +157,94 @@ function scenarioProfile(scenario) {
     data: {id: 'manual-state', format: 'gen9ou', reviewed: true, reviewBasis: attribution,
       scenarios: [{id: 'state', label: 'Synthetic response-state regression', ...scenario}]}}];
 }
+
+test('missing history stays visible through audit and blocks optimization and promotion of a legal team', async t => {
+  const scope = {format: 'gen9ou'};
+  const context = {...scope, horizon: [{event: 'action', side: 'attacker', move: 'Tackle'}]};
+  const threat = {...pikachu, species: 'Mew', ability: 'Synchronize', nature: 'Serious', moves: ['Tackle']};
+  const {client} = await workspace(t, scenarioProfile({threat, field: {}, move: 'Tackle', context}));
+  const team = [
+    ['Pikachu', 'Static', 'Thunderbolt'], ['Raichu', 'Static', 'Thunderbolt'],
+    ['Blastoise', 'Torrent', 'Surf'], ['Charizard', 'Blaze', 'Flamethrower'],
+    ['Venusaur', 'Overgrow', 'Energy Ball'], ['Dragonite', 'Inner Focus', 'Dragon Claw'],
+  ].map(([species, ability, move]) => ({...pikachu, species, ability, moves: [move], evs: {...pikachu.evs, spe: 1}}));
+  const result = await audit(client, {roster: team, scope});
+  assert.equal(result.data.legality.status, 'pass');
+  const row = result.data.profiles[0].rows[0];
+  assert.equal(row.verdict, 'unknown');
+  assert.ok(row.unresolved.some(reason => reason.code === 'missing_history'));
+  const module = async (name, args) => (await call(client, 'poke_module', {action: 'call', name, args})).data;
+  const goal = {metric: 'covered', direction: 'up'};
+  const edit = {kind: 'item', memberIndex: 0, item: 'Light Ball'};
+  const search = await module('optimize', {base: team, scope, candidates: [edit], goal});
+  assert.equal(search.stoppingReason, 'unresolved_evidence');
+  assert.equal(search.certified, false);
+  const main = await module('slots', {action: 'init', slot: 'main', roster: team});
+  const candidate = await module('slots', {action: 'stage', roster: [{...team[0], item: edit.item}, ...team.slice(1)],
+    expectedMain: main.head, expectedCandidate: null});
+  const check = await module('verify', {base: {slot: 'main', head: main.head}, proposed: {slot: 'candidate', head: candidate.head},
+    scope, contextId: result.data.contextId, goal: {...goal, direction: 'flat'}, apply: true,
+    expectedMain: main.head, expectedCandidate: candidate.head});
+  assert.equal(check.verdict, 'uncertified');
+  assert.equal(check.applied, false);
+  assert.ok(check.reasons.includes('unresolved_evidence'));
+  assert.equal((await module('slots', {action: 'get', slot: 'main'})).head, main.head);
+});
+
+test('a finite audit carries chipped HP across Regenerator cycles and exposes sandbox survival changes', async t => {
+  const {input, expected} = cases.find(entry => entry.id === 'gen9ou-reentry-twice');
+  const {attacker: threat, defender, field, move, context} = input;
+  const {health, gender, status, ...slowbro} = defender;
+  const scope = {format: context.format};
+  const {client} = await workspace(t, scenarioProfile({threat, field, move, context, chip: 231}));
+  const result = await audit(client, {roster: [slowbro], scope});
+  const row = result.data.profiles[0].rows[0];
+  const calculation = row.evidence.find(item => item.memberIndex === 0).evidence[0].calculation;
+  assert.equal(calculation.status, 'ok');
+  assert.deepEqual(calculation.data.claims.at(-1).horizon, context.horizon);
+  assert.equal(calculation.data.branches[0].state.defender.hp, expected.defender.hp);
+  assert.equal(row.verdict, 'unknown', 'survival alone does not establish a counter');
+  const change = {kind: 'evs', memberIndex: 0, evs: {...slowbro.evs, hp: 252}};
+  const output = await call(client, 'poke_module', {action: 'call', name: 'what_if', args: {base: [slowbro], proposals: [change], scope}});
+  const {delta} = output.data.candidates[0];
+  assert.equal(delta.certified, false);
+  assert.deepEqual(delta.rows[0].mechanics['member-0.horizon.survivalHP'], {before: 238, after: 327, change: 89});
+});
+
+test('only a completed response can prove coverage while partial and failed actions keep their evidence', async t => {
+  const {input, expected} = cases.find(entry => entry.id === 'gen9ou-tackle');
+  const {input: forbidden} = cases.find(entry => entry.id === 'gen9ou-z-forbidden');
+  const {health, gender, status, ...player} = input.defender;
+  const sequence = ({attacker, field, move, context}) => ({threat: {...attacker, health: 1}, field, move,
+    context: {...context, horizon: [...context.horizon, {event: 'action', side: 'defender', move: 'Tackle'}]}});
+  const records = scenarioProfile(sequence(input));
+  const partial = sequence(input);
+  partial.context.maxBranches = 16;
+  records[0].data.scenarios.push({id: 'partial', label: 'Partial', ...partial}, {id: 'blocked', label: 'Blocked', ...sequence(forbidden)});
+  const {client} = await workspace(t, records);
+  const result = await audit(client, {roster: [player], scope: {format: 'gen9ou'}});
+  const [complete, limited, blocked] = result.data.profiles[0].rows;
+  assert.equal(complete.verdict, 'covered');
+  assert.equal(limited.verdict, 'unknown');
+  assert.ok(limited.unresolved.some(reason => reason.code === 'budget_limit'));
+  const evidence = row => row.evidence.find(item => item.memberIndex === 0).evidence[0].calculation.data;
+  assert.deepEqual(evidence(limited).rolls, expected.rolls);
+  assert.deepEqual(evidence(limited).claims.map(claim => claim.status), ['exact', 'unresolved']);
+  assert.equal(evidence(blocked).claims.at(-1).status, 'proved_failure');
+  assert.equal(blocked.verdict, 'unknown');
+});
+
+test('a reviewed switch cannot borrow a defender from outside the evaluated team', async t => {
+  const {input} = cases.find(entry => entry.id === 'gen9ou-tackle');
+  const context = {...input.context, defender: {...input.context.defender,
+    bench: [{combatant: input.defender, history: input.context.defender}]},
+    horizon: [{event: 'exit', side: 'defender'}, {event: 'entry', side: 'defender', memberIndex: 1}]};
+  const {client} = await workspace(t, scenarioProfile({threat: input.attacker, field: {}, move: input.move, context}));
+  const result = await audit(client, {roster: [pikachu], scope: {format: context.format}});
+  const row = result.data.profiles[0].rows[0];
+  assert.equal(row.verdict, 'unknown');
+  assert.ok(row.unresolved.some(reason => reason.code === 'BENCH_MISMATCH'));
+});
 
 test('response calculations preserve declared chip and health-threshold transitions', async t => {
   const records = scenarioProfile({field: {}, threat: {...pikachu, level: 1, moves: ['Tackle']}, move: 'Tackle', entry: 'revenge', chip: 210});
