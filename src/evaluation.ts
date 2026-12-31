@@ -165,12 +165,11 @@ async function matchup(roster: Member[], threatId: string, scenario: Scenario, p
       const {data} = calculation;
       const claim = 'claims' in data ? data.claims.at(-1) : undefined;
       const branches = 'branches' in data ? data.branches : undefined;
-      if (calculation.status !== 'ok' || claim?.horizon.length !== scenario.context.horizon.length || !branches?.length) {
+      if (calculation.status !== 'ok' || !claim?.certified || claim.horizon.length !== scenario.context.horizon.length || !branches?.length) {
         for (const reason of claim?.reasons ?? []) reasons.push({...reason, memberIndex});
         outcomes.push('unknown');
         continue;
       }
-      if (!claim.certified) reasons.push({code: 'missing_evidence', message: 'No matching PokeBench evidence for this member and horizon.', memberIndex});
       const response = claim.horizon.some(event => event.event === 'action' && event.side === 'defender');
       if (branches.every(({state}) => state.defender.hp === 0)) outcomes.push('exposed');
       else if (!response || branches.some(branch => branch.failure)) outcomes.push('unknown');

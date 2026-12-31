@@ -6,7 +6,7 @@ import {getFinalSpeed} from '@smogon/calc/dist/mechanics/util.js';
 import {getBerryResistType} from '@smogon/calc/dist/items.js';
 import {dex, id} from './mechanics.js';
 import type {Battle, SpeedInput} from './calculation.js';
-import type {CalculationContext, Combatant} from './calculation-context.js';
+import type {CalculationContext, Combatant, ContextFinding} from './calculation-context.js';
 
 const require = createRequire(import.meta.url);
 const sides = ['attacker', 'defender'] as const;
@@ -22,9 +22,9 @@ const actions = new Set(['tackle', 'nightslash', 'shadowclaw', 'thunderwave', 'd
 const needRoll = Symbol('next damage roll');
 
 export class Boundary extends Error {
-  constructor(message: string, readonly code = 'unsupported_mechanics') { super(message); }
+  constructor(message: string, readonly code: ContextFinding['code'] = 'unsupported_mechanics') { super(message); }
 }
-function requireState(value: unknown, message: string, code?: string): asserts value {
+function requireState(value: unknown, message: string, code?: ContextFinding['code']): asserts value {
   if (!value) throw new Boundary(message, code);
 }
 
@@ -57,7 +57,6 @@ function setup(battle: Simulation, input: Input, side: Side, members: Member[]) 
   const team = side === 'attacker' ? battle.p1 : battle.p2;
   const field = input.field![side === 'attacker' ? 'attackerSide' : 'defenderSide'];
   const context = input.context!;
-  const activation = [...context[side]!.activations ?? []];
   const resources = {...context[side]!.resources};
   const allowed = {z: battle.ruleTable.has('+tag:past'), mega: battle.ruleTable.has('+tag:past'), tera: !battle.ruleTable.has('terastalclause')};
   for (const kind of ['z', 'mega', 'tera'] as const) {
@@ -73,7 +72,14 @@ function setup(battle: Simulation, input: Input, side: Side, members: Member[]) 
     if (combatant.status) requireState(mon.setStatus(combatant.status, mon, null, true), 'Cannot initialize status.');
     const trigger = triggers.get(id(combatant.ability) as 'dauntlessshield' | 'intrepidsword');
     if (trigger) mon[trigger] = history.entry!.onceUsed;
-    return {mon, combatant, history, trigger, completed: {...(history.completed ?? {healing: 0, residualTicks: 0})}};
+    const completed = {...(history.completed ?? {healing: 0, residualTicks: 0})};
+    const heal = mon.heal.bind(mon);
+    mon.heal = (...args) => {
+      const restored = heal(...args);
+      if (restored) completed.healing += restored;
+      return restored;
+    };
+    return {mon, combatant, history, trigger, completed, activations: [...history.activations ?? []]};
   });
   let active = 0;
   const current = () => roster[active]!;
@@ -88,12 +94,10 @@ function setup(battle: Simulation, input: Input, side: Side, members: Member[]) 
     const index = event.memberIndex ?? active;
     const next = roster[index];
     requireState(next, 'Missing declared team member.', 'missing_history');
-    const {mon, completed} = current();
+    const {mon} = current();
     if (event.event === 'exit') {
       requireState(mon.isActive && index === active && mon.hp, 'An exit requires a living active member.', 'conflicting_context');
-      const before = mon.hp;
       requireState(battle.runEvent('SwitchOut', mon), 'Switch-out interrupted.');
-      completed.healing += mon.hp - before;
       mon.clearVolatile();
       mon.isActive = mon.isStarted = false;
       delete team.active[0];
@@ -106,17 +110,17 @@ function setup(battle: Simulation, input: Input, side: Side, members: Member[]) 
     }
     first = false;
   }
-  function snapshot({mon, combatant, history, trigger, completed}: typeof roster[number]) {
+  function snapshot({mon, combatant, history, trigger, completed, activations}: typeof roster[number]) {
     const item = mon.item ? mon.getItem().name : '';
     const itemState = item ? 'held' : combatant.item ? 'consumed' : history.item!.state;
     return {species: mon.species.name, hp: mon.hp, maxHP: mon.maxhp, status: mon.status, active: mon.isActive && !!mon.hp,
       boosts: {...mon.boosts}, ability: history.ability, item, itemState, previousItem: !item && (combatant.item || history.item!.name) || undefined,
-      teraActive: !!mon.terastallized, teraType: mon.terastallized || undefined, completed,
+      teraActive: !!mon.terastallized, teraType: mon.terastallized || undefined, completed, activations,
       entry: trigger ? {onceUsed: mon[trigger], boost: mon[trigger] && mon.boosts[trigger === 'shieldBoost' ? 'def' : 'atk'] > 0 ? 'applied' : 'none'} : undefined};
   }
-  return {current, transition, activation, resources, allowed,
+  return {current, transition, resources, allowed,
     acted() { first = false; },
-    state: () => ({...snapshot(current()), activations: activation, resources,
+    state: () => ({...snapshot(current()), resources,
       ...(roster.length > 1 && {memberIndex: active, team: roster.map(snapshot)})}),
     hazards: () => ({isSR: !!team.sideConditions.stealthrock, spikes: Number(team.sideConditions.spikes?.layers ?? 0)})};
 }
@@ -162,6 +166,7 @@ function replay(battle: Simulation, input: Input, gen: Generation, teams: Record
   }
   let consumed = 0;
   const damage: number[] = [];
+  let knockoutBy: Side | undefined;
   let rolls: number[] | undefined;
   let failure: string | undefined;
   const rng = () => { throw new Boundary('Unenumerated random effect.'); };
@@ -188,22 +193,19 @@ function replay(battle: Simulation, input: Input, gen: Generation, teams: Record
   for (const event of context.horizon) {
     if (event.event === 'residual') {
       requireState(!field.isMagicRoom, 'Magic Room duration is missing.', 'missing_history');
-      const before = sides.map(side => pair[side].current().mon.hp);
-      sides.forEach(side => pair[side].acted());
-      battle.fieldEvent('Residual');
-      sides.forEach((side, index) => {
+      for (const side of sides) {
+        pair[side].acted();
         const {mon, completed} = pair[side].current();
-        if (!mon.isActive || !before[index]) return;
-        completed.residualTicks++;
-        completed.healing += Math.max(0, mon.hp - before[index]!);
-      });
+        if (mon.isActive && mon.hp) completed.residualTicks++;
+      }
+      battle.fieldEvent('Residual');
       continue;
     }
     const actor = pair[event.side];
     if (event.event !== 'action') { actor.transition(event); continue; }
     const source = actor.current().mon;
     const target = pair[event.side === 'attacker' ? 'defender' : 'attacker'].current().mon;
-    if (!source.hp || !target.hp) { failure = 'A fainted combatant cannot continue the action sequence.'; break; }
+    if (!source.hp || !target.hp) { failure ??= 'A fainted combatant cannot continue the action sequence.'; continue; }
     requireState(source.isActive && target.isActive, 'An action requires two active members.', 'conflicting_context');
     const move = battle.dex.moves.get(event.move);
     requireState(actions.has(move.id), 'Move has no verified event coverage.');
@@ -215,22 +217,22 @@ function replay(battle: Simulation, input: Input, gen: Generation, teams: Record
     sides.forEach(side => pair[side].acted());
     let zMove: string | undefined;
     if (kind) {
-      requireState(actor.resources[kind] && context[event.side]?.activations, 'Activation history and resource state required.', 'missing_history');
-      if (!actor.allowed[kind] || actor.resources[kind] === 'spent') { failure = kind + ' is forbidden or already spent.'; break; }
+      requireState(actor.resources[kind] && actor.current().history.activations, 'Activation history and resource state required.', 'missing_history');
+      if (!actor.allowed[kind] || actor.resources[kind] === 'spent') { failure ??= kind + ' is forbidden or already spent.'; continue; }
       if (kind === 'z') {
         zMove = battle.actions.getZMove(move, source);
-        if (!zMove) { failure = 'Incompatible Z-Move.'; break; }
+        if (!zMove) { failure ??= 'Incompatible Z-Move.'; continue; }
         requireState(move.category !== 'Status', 'Status Z-Moves are unverified.');
       } else if (kind === 'mega') {
         source.canMegaEvo = battle.actions.canMegaEvo(source);
-        if (!battle.actions.runMegaEvo(source)) { failure = 'Incompatible Mega Evolution.'; break; }
+        if (!battle.actions.runMegaEvo(source)) { failure ??= 'Incompatible Mega Evolution.'; continue; }
       } else {
         requireState(source.set.teraType && dex.types.get(source.set.teraType).exists && source.set.teraType !== 'Stellar', 'Explicit supported Tera type required.', 'missing_history');
-        if (!battle.actions.canTerastallize(source)) { failure = 'Incompatible Tera activation.'; break; }
+        if (!battle.actions.canTerastallize(source)) { failure ??= 'Incompatible Tera activation.'; continue; }
         battle.actions.terastallize(source);
       }
       actor.resources[kind] = 'spent';
-      actor.activation.push(kind);
+      actor.current().activations.push(kind);
     }
     const before = consumed;
     const a = numeric(gen, source).calc;
@@ -240,16 +242,17 @@ function replay(battle: Simulation, input: Input, gen: Generation, teams: Record
     battle.randomChance = (chance, total) => total === 100 && chance === move.accuracy ? true : rng();
     battle.actions.runMove(move, source, 1, {zMove});
     battle.clearActiveMove();
-    if (!source.moveThisTurnResult) { failure = 'Move blocked or ineffective: ' + move.name; break; }
+    if (!source.moveThisTurnResult) { failure ??= 'Move blocked or ineffective: ' + move.name; continue; }
     if (reference !== undefined) {
       requireState(Array.isArray(reference) && reference.length === 16 && typeof reference[0] === 'number' && consumed === before + 1 &&
         reference[tape[before]!] === damage[before], 'Calculator and simulator damage disagree.', 'missing_evidence');
       rolls ??= reference as number[];
+      if (!target.hp) knockoutBy = event.side;
     }
   }
   const state = {attacker: pair.attacker.state(), defender: pair.defender.state(),
     field: {attackerSide: pair.attacker.hazards(), defenderSide: pair.defender.hazards(), isMagicRoom: field.isMagicRoom}};
-  return {state, damage, failure, rolls};
+  return {state, damage, failure, rolls, knockoutBy};
 }
 
 export function executeEvents(input: Input, gen: Generation) {
@@ -270,7 +273,7 @@ export function executeEvents(input: Input, gen: Generation) {
       if (path.speed) return path.speed;
       count++;
       denominator = Math.max(denominator, 16 ** tape.length);
-      const key = JSON.stringify([path.damage, path.state, path.failure]);
+      const key = JSON.stringify([path.damage, path.state, path.failure, path.knockoutBy]);
       const group = groups.get(key) ?? {path, mass: 0};
       group.mass += 1 / 16 ** tape.length;
       groups.set(key, group);
@@ -283,10 +286,10 @@ export function executeEvents(input: Input, gen: Generation) {
   }
   const paths = [...groups.values()];
   requireState(paths.reduce((sum, group) => sum + group.mass, 0) === 1, 'Incomplete distribution.', 'execution_limit');
-  const branches = paths.map(({path: {state, damage, failure}, mass}) => {
+  const branches = paths.map(({path: {state, damage, failure, knockoutBy}, mass}) => {
     let total = denominator;
     while (total > 1 && Number.isInteger(mass * total / 2)) total /= 2;
-    return {state, damage, failure, probability: {numerator: mass * total, denominator: total}};
+    return {state, damage, failure, knockoutBy, probability: {numerator: mass * total, denominator: total}};
   });
   requireState(JSON.stringify(branches).length < 800000, 'State evidence exceeds the response budget.', 'budget_limit');
   return {branches, rolls: paths[0]!.path.rolls, enumerated: count,

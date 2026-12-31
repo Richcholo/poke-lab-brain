@@ -48,8 +48,9 @@ export const calculationContract = {
     'unavailable_format', 'execution_limit', 'budget_limit'],
   bounds: {maxEvents: 16, maxBranches: 4096},
   partialEvidence: 'Each claim has its own scope; an unresolved longer horizon cannot certify or erase independently exact immediate evidence. Speed order does not prove move success.',
-};
-export type ContextFinding = {code: string; message: string};
+} as const;
+export type ClaimStatus = typeof calculationContract.claimStatuses[number];
+export type ContextFinding = {code: typeof calculationContract.reasonCategories[number]; message: string};
 export type ClaimKind = 'damage' | 'speed' | 'training';
 type Current = {item?: string; boosts?: object; abilityOn?: boolean; teraActive?: boolean};
 export function contextFindings(context: CalculationContext, input: {attacker: Current; defender: Current; useZ?: boolean}) {
@@ -58,8 +59,13 @@ export function contextFindings(context: CalculationContext, input: {attacker: C
     const lead = context[side];
     if (!lead) { findings.push({code: 'missing_history', message: side + ': current condition does not establish battle history.'}); continue; }
     check(lead, input[side], side);
+    const spent = new Set(lead.activations);
     for (const [index, {combatant, history}] of (lead.bench ?? []).entries()) {
       const label = side + '.bench.' + index;
+      for (const kind of history.activations ?? []) {
+        if (spent.has(kind)) findings.push({code: 'conflicting_context', message: label + ': multiple members spent the same side resource.'});
+        spent.add(kind);
+      }
       if (history.resources && Object.entries(history.resources).some(([key, value]) => value !== lead.resources?.[key as 'z' | 'mega' | 'tera'])) {
         findings.push({code: 'conflicting_context', message: label + ': conflicting side resource history.'});
       }

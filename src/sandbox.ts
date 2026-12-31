@@ -41,16 +41,18 @@ function mechanics(row?: MatchupRow, memberIndices?: number[]) {
   const metrics: Record<string, number> = {};
   for (const entry of row?.evidence ?? []) {
     const member = entry as {memberIndex?: number; evidence?: {kind: string; move?: string; calculation?: {status: string; data: {margin?: number; hpAfterHit?: number[]; hpAfterSecondHit?: number[];
-      branches?: {state: {defender: {hp: number}}}[]}};
+      claims?: {status: string}[]; branches?: {failure?: string; state: {defender: {hp: number; team?: {hp: number}[]}}}[]}};
       order?: {status: string; data: {margin?: number}}}[]};
     if (member.memberIndex === undefined || !member.evidence) continue;
     for (const evidence of member.evidence) {
       const key = `member-${memberIndices?.[member.memberIndex] ?? member.memberIndex}.${evidence.kind.startsWith('response') ? `response-${evidence.move}` : evidence.kind}`;
       if (evidence.order?.status === 'ok' && Number.isFinite(evidence.order.data.margin)) metrics[`${key}.speedMargin`] = evidence.order.data.margin!;
       if (evidence.kind === 'response-order' && evidence.calculation?.status === 'ok' && Number.isFinite(evidence.calculation.data.margin)) metrics[`${key}.speedMargin`] = evidence.calculation.data.margin!;
-      if (evidence.kind.startsWith('response') || evidence.calculation?.status !== 'ok') continue;
-      const {data} = evidence.calculation;
-      const survivalHP = evidence.kind === 'horizon' ? data.branches?.map(branch => branch.state.defender.hp) : data.hpAfterHit;
+      if (evidence.kind.startsWith('response') || !evidence.calculation) continue;
+      const {data, status} = evidence.calculation;
+      const horizon = evidence.kind === 'horizon';
+      if (horizon ? data.claims?.at(-1)?.status !== 'exact' || data.branches?.some(branch => branch.failure) : status !== 'ok') continue;
+      const survivalHP = horizon ? data.branches?.map(({state: {defender}}) => defender.team?.[0]?.hp ?? defender.hp) : data.hpAfterHit;
       for (const [name, values] of Object.entries({survivalHP, twoHitSurvivalHP: data.hpAfterSecondHit})) {
         if (!values?.length || !values.every(Number.isFinite)) continue;
         const minimum = Math.min(...values);

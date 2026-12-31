@@ -257,9 +257,8 @@ export async function eventEvidence(outputs) {
   for (const [index, row] of cases.entries()) {
     const {data: output, name, isError} = outputs[index];
     assert.ok(name === row.tool && !isError, row.id);
-    checkCase(row, output);
-    const {claims, calc_breakdown, ...outcome} = output.data;
-    const {claim, state, status, evidence} = claims.at(-1);
+    const outcome = checkCase(row, output);
+    const {claim, state, status, evidence} = output.data.claims[0];
     const profile = pins.profiles.find(entry => entry.id === row.format);
     assert.ok(profile?.available && profile.identity === evidence.profileIdentity &&
       evidence.adapterIdentity === pins.adapter.identity && evidence.fixtureIdentity === pins.fixtures.identity, 'Stale pins: ' + row.id);

@@ -200,7 +200,8 @@ test('a finite audit carries chipped HP across Regenerator cycles and exposes sa
   const result = await audit(client, {roster: [slowbro], scope});
   const row = result.data.profiles[0].rows[0];
   const calculation = row.evidence.find(item => item.memberIndex === 0).evidence[0].calculation;
-  assert.equal(calculation.status, 'ok');
+  assert.equal(calculation.status, 'unresolved');
+  assert.ok(calculation.data.claims.at(-1).reasons.some(reason => reason.code === 'missing_evidence'));
   assert.deepEqual(calculation.data.claims.at(-1).horizon, context.horizon);
   assert.equal(calculation.data.branches[0].state.defender.hp, expected.defender.hp);
   assert.equal(row.verdict, 'unknown', 'survival alone does not establish a counter');
@@ -211,7 +212,7 @@ test('a finite audit carries chipped HP across Regenerator cycles and exposes sa
   assert.deepEqual(delta.rows[0].mechanics['member-0.horizon.survivalHP'], {before: 238, after: 327, change: 89});
 });
 
-test('only a completed response can prove coverage while partial and failed actions keep their evidence', async t => {
+test('a completed response without matching proof stays unknown while retaining all computed evidence', async t => {
   const {input, expected} = cases.find(entry => entry.id === 'gen9ou-tackle');
   const {input: forbidden} = cases.find(entry => entry.id === 'gen9ou-z-forbidden');
   const {health, gender, status, ...player} = input.defender;
@@ -224,14 +225,45 @@ test('only a completed response can prove coverage while partial and failed acti
   const {client} = await workspace(t, records);
   const result = await audit(client, {roster: [player], scope: {format: 'gen9ou'}});
   const [complete, limited, blocked] = result.data.profiles[0].rows;
-  assert.equal(complete.verdict, 'covered');
+  assert.equal(complete.verdict, 'unknown');
+  assert.ok(complete.unresolved.some(reason => reason.code === 'missing_evidence'));
   assert.equal(limited.verdict, 'unknown');
   assert.ok(limited.unresolved.some(reason => reason.code === 'budget_limit'));
   const evidence = row => row.evidence.find(item => item.memberIndex === 0).evidence[0].calculation.data;
+  assert.equal(evidence(complete).claims.at(-1).certified, false);
+  assert.ok(evidence(complete).branches.length > 0);
+  assert.ok(evidence(complete).branches.every(branch => branch.state.attacker.hp === 0 && branch.state.defender.hp > 0));
   assert.deepEqual(evidence(limited).rolls, expected.rolls);
   assert.deepEqual(evidence(limited).claims.map(claim => claim.status), ['exact', 'unresolved']);
   assert.equal(evidence(blocked).claims.at(-1).status, 'proved_failure');
   assert.equal(blocked.verdict, 'unknown');
+  const change = {kind: 'evs', memberIndex: 0, evs: {...player.evs, hp: 252}};
+  const {data} = await call(client, 'poke_module', {action: 'call', name: 'what_if', args: {
+    base: [player], proposals: [change], scope: {format: 'gen9ou'}}});
+  for (const row of data.candidates[0].delta.rows.filter(row => row.scenarioId !== 'state')) assert.deepEqual(row.mechanics, {});
+});
+
+test('what_if tracks the original lead’s HP when a different member ends the horizon active', async t => {
+  const {input} = cases.find(entry => entry.id === 'gen9ou-tackle');
+  const {health, gender, status, ...mew} = input.defender;
+  const slowbro = {...mew, species: 'Slowbro', ability: 'Regenerator'};
+  const context = {...input.context, defender: {...input.context.defender,
+    bench: [{combatant: input.defender, history: input.context.defender}]},
+    horizon: [{event: 'exit', side: 'defender'}, {event: 'entry', side: 'defender', memberIndex: 1}]};
+  const {client} = await workspace(t, scenarioProfile({threat: input.attacker, field: {}, move: input.move, context, chip: 231}));
+  const change = {kind: 'evs', memberIndex: 0, evs: {...slowbro.evs, hp: 252}};
+  const {data} = await call(client, 'poke_module', {action: 'call', name: 'what_if', args: {
+    base: [slowbro, mew], proposals: [change], scope: {format: context.format}}});
+  const {evaluation, delta} = data.candidates[0];
+  for (const state of [data.baseline, evaluation]) {
+    const evidence = expandEvidence(state.profiles[0].rows[0].evidence, data.evidenceTable);
+    const calculation = evidence.find(item => item.memberIndex === 0).evidence[0].calculation;
+    const active = calculation.data.branches[0].state.defender;
+    assert.equal(active.memberIndex, 1);
+    assert.equal(active.hp, 341);
+  }
+  assert.equal(delta.certified, false);
+  assert.deepEqual(delta.rows[0].mechanics['member-0.horizon.survivalHP'], {before: 210, after: 294, change: 84});
 });
 
 test('a reviewed switch cannot borrow a defender from outside the evaluated team', async t => {

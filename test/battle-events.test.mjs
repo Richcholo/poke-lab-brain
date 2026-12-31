@@ -34,6 +34,9 @@ test('partial damage cannot establish a two-hit minimum, and a stale horizon can
   assert.equal(threshold.data.outcome, 'unresolved');
   assert.equal(threshold.data.minimumEV, undefined);
   const altered = await call(client, 'damage', {...input, attacker: {...input.attacker, health: 10}});
+  assert.equal(altered.status, 'unresolved');
+  assert.deepEqual(altered.data.rolls, expected.rolls);
+  assert.equal(altered.data.claims[0].reasons[0].code, 'missing_evidence');
   assert.equal(altered.data.claims[0].certified, false);
   assert.equal(altered.data.claims[0].evidence.pokeBenchEvidence, null);
 });
@@ -46,12 +49,105 @@ test('declared bench switches preserve each member and reject contradictory hist
   const context = {...input.context, defender: {...input.context.defender, bench: [bench]},
     horizon: [{event: 'exit', side}, {event: 'entry', side, memberIndex: 1}, {event: 'exit', side}, {event: 'entry', side, memberIndex: 0}]};
   const full = await call(client, 'damage', {...input, context});
-  assert.equal(full.status, 'ok');
+  assert.equal(full.status, 'unresolved');
+  assert.equal(full.data.claims[0].reasons[0].code, 'missing_evidence');
   assert.deepEqual(full.data.branches[0].state.defender.team.map(mon => [mon.hp, mon.active]), [[169, true], [299, false]]);
   bench.history = {...bench.history, item: {state: 'held', name: 'Leftovers'}};
   const conflict = await call(client, 'damage', {...input, context});
   assert.equal(conflict.status, 'unresolved');
   assert.equal(conflict.data.claims[0].reasons[0].code, 'conflicting_context');
+});
+
+test('a single side resource cannot activate two teammates', async t => {
+  const client = await connect(t, {profile: 'full'});
+  const {input} = cases.find(row => row.id === 'gen9ou-tackle');
+  const attacker = {...input.attacker, teraType: 'Normal', teraActive: true};
+  const history = {...input.context.attacker, activations: ['tera'], resources: {tera: 'spent'}};
+  const context = {...input.context, attacker: {...history, bench: [{combatant: attacker, history}]}};
+  const result = await call(client, 'damage', {...input, attacker, context});
+  assert.equal(result.data.claims[0].reasons[0]?.code, 'conflicting_context');
+  assert.equal(result.data.branches, undefined);
+});
+
+test('residual history records healing before poison damage, including the last tick', async t => {
+  const client = await connect(t, {profile: 'full'});
+  const {input} = cases.find(row => row.id === 'gen9ou-leftovers');
+  for (const [health, hp] of [[100, 79], [10, 0]]) {
+    const {data} = await call(client, 'damage', {...input, defender: {...input.defender, health, status: 'psn'},
+      context: {...input.context, horizon: [{event: 'residual'}]}});
+    const {defender} = data.branches[0].state;
+    assert.equal(defender.hp, hp);
+    assert.deepEqual(defender.completed, {healing: 21, residualTicks: 1});
+  }
+});
+
+test('a later poison knockout cannot qualify as a guaranteed OHKO', async t => {
+  const client = await connect(t, {profile: 'full'});
+  const {input} = cases.find(row => row.id === 'gen9ou-ohko');
+  const {data} = await call(client, 'ev_benchmark', {...input, maxEV: 0, defender: {...input.defender, health: 50, status: 'psn'},
+    context: {...input.context, horizon: [...input.context.horizon, {event: 'residual'}]}});
+  assert.equal(data.minimumEV, undefined);
+  assert.notEqual(data.outcome, 'met');
+});
+
+test('unresolved later events keep the longest supported prefix and its resulting state', async t => {
+  const client = await connect(t, {profile: 'full'});
+  const {input, expected} = cases.find(row => row.id === 'gen9ou-leftovers');
+  const {horizon, defender} = input.context;
+  const bench = [{combatant: {...input.attacker, species: 'Pikachu', ability: 'Static'}, history: input.context.attacker}];
+  for (const context of [
+    {...input.context, maxBranches: 16, horizon: [...horizon, horizon[0]]},
+    {...input.context, defender: {...defender, bench}, horizon: [...horizon, {event: 'exit', side: 'defender'},
+      {event: 'entry', side: 'defender', memberIndex: 1}]},
+  ]) {
+    const {data} = await call(client, 'damage', {...input, context});
+    assert.deepEqual(data.claims.map(claim => claim.status), ['exact', 'unresolved']);
+    assert.deepEqual(data.claims[0].horizon, context.horizon.slice(0, -1));
+    assert.deepEqual(data.rolls, expected.rolls);
+    assert.equal(data.branches[0].state.defender.completed.healing, 21);
+  }
+  const {input: recovery} = cases.find(row => row.id === 'gen9ou-reentry');
+  const unsupported = {event: 'action', side: 'attacker', move: 'Pound'};
+  const {data} = await call(client, 'damage', {...recovery, move: 'Pound', context: {...recovery.context,
+    horizon: [...recovery.context.horizon, unsupported]}});
+  assert.deepEqual(data.claims[0].horizon, recovery.context.horizon);
+  assert.equal(data.branches[0].state.defender.hp, 169);
+});
+
+test('a blocked move does not erase the next residual event', async t => {
+  const client = await connect(t, {profile: 'full'});
+  const {input} = cases.find(row => row.id === 'gen9ou-gold-blocks');
+  const {data} = await call(client, 'damage', {...input, attacker: {...input.attacker, status: 'psn'},
+    context: {...input.context, horizon: [...input.context.horizon, {event: 'residual'}]}});
+  assert.equal(data.claims[0].status, 'proved_failure');
+  assert.equal(data.branches[0].state.attacker.hp, 299);
+  assert.equal(data.branches[0].state.attacker.completed.residualTicks, 1);
+});
+
+test('the event referee rejects altered conditioning, failed branches, and incomplete enumeration', async t => {
+  const client = await connect(t, {profile: 'full'});
+  const row = cases.find(row => row.id === 'gen9ou-tackle');
+  const output = await call(client, row.tool, row.input);
+  checkCase(row, output);
+  for (const alter of [data => data.claims[0].state.isCrit = true, data => data.branches[0].failure = 'blocked',
+    data => data.enumerated--, data => data.branches[0].probability.numerator++]) {
+    const changed = structuredClone(output);
+    alter(changed.data);
+    assert.throws(() => checkCase(row, changed), assert.AssertionError);
+  }
+});
+
+test('switching keeps activation on its user and expenditure on its side', async t => {
+  const client = await connect(t, {profile: 'full'});
+  const {input} = cases.find(row => row.id === 'gen9ou-tera');
+  const bench = [{combatant: input.defender, history: input.context.defender}];
+  const context = {...input.context, attacker: {...input.context.attacker, bench}, horizon: [...input.context.horizon,
+    {event: 'exit', side: 'attacker'}, {event: 'entry', side: 'attacker', memberIndex: 1}]};
+  const {data} = await call(client, 'damage', {...input, context});
+  const {attacker} = data.branches[0].state;
+  assert.equal(attacker.resources.tera, 'spent');
+  assert.deepEqual(attacker.activations, []);
+  assert.deepEqual(attacker.team.map(member => member.activations), [['tera'], []]);
 });
 
 test('PB13: Gen 9 event claims match independent cases through the full tools and gateway', async t => {

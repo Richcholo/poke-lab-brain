@@ -6,7 +6,7 @@ import type {Generation} from '@smogon/calc/dist/data/interface.js';
 import {checkAirLock, checkItem, getFinalSpeed} from '@smogon/calc/dist/mechanics/util.js';
 import {name, result, type Source} from './contracts.js';
 import {dex, mechanicsSource, supported} from './mechanics.js';
-import {combatant, calculationContextSchema, contextFindings, type Combatant, type ClaimKind} from './calculation-context.js';
+import {combatant, calculationContextSchema, contextFindings, type Combatant, type ClaimKind, type ClaimStatus} from './calculation-context.js';
 import {claimIdentity, engineProfiles} from './engine-profiles.js';
 import {Boundary, executeEvents} from './battle-events.js';
 
@@ -290,11 +290,11 @@ async function contextResult(input: SpeedInput | Battle | Benchmark, claim: Clai
     }
     for (const message of problems) reasons.push({code: 'conflicting_context', message});
   }
-  function scope(state: typeof input, status: string, outcome?: object, failure?: string) {
+  function scope(state: typeof input, status: ClaimStatus, outcome?: object, failure?: string) {
     const digest = outcome && claimIdentity(profile.identity, claim, state, status, outcome);
     const proof = profile.certifiedScopes.find(row => row.digest === digest);
     return {claim, format: context.format, state, horizon: state.context!.horizon, status, certified: !!proof,
-      reasons: outcome ? [] : reasons, failure,
+      reasons: !outcome ? reasons : proof ? [] : [{code: 'missing_evidence', message: 'No matching PokeBench evidence for this state and horizon.'}], failure,
       evidence: {profileIdentity: outcome ? profile.identity : null, adapterIdentity: pins.adapter.identity,
         fixtureIdentity: pins.fixtures.identity, independentCases: proof ? [proof.caseId] : [],
         pokeBenchEvidence: proof ? {benchmark: 'PB13', ...proof} : null}};
@@ -305,20 +305,29 @@ async function contextResult(input: SpeedInput | Battle | Benchmark, claim: Clai
     try {
       const data = 'target' in input ? training(input) : executeEvents(input, gen);
       const failure = 'failure' in data ? data.failure : undefined;
-      claims.push(scope(input, failure ? 'proved_failure' : 'exact', data, failure));
-      return result({...data, claims, calc_breakdown: evidence(input, [])}, sources, eventLimitations);
+      const computed = scope(input, failure ? 'proved_failure' : 'exact', data, failure);
+      claims.push(computed);
+      const output = !computed.certified && 'target' in input ? {outcome: 'unresolved', candidate: data} : data;
+      return result({...output, claims, calc_breakdown: evidence(input, computed.reasons.map(reason => reason.message))},
+        sources, eventLimitations, computed.certified ? 'ok' : 'unresolved');
     } catch (error) {
       reasons.push(error instanceof Boundary ? {code: error.code, message: error.message} : {code: 'execution_limit', message: 'Upstream event execution failed.'});
-      const end = context.horizon.findIndex(event => event.event === 'action') + 1;
-      if (claim === 'damage' && end && end < context.horizon.length) {
-        const state = {...input, context: {...context, horizon: context.horizon.slice(0, end)}};
+      for (let end = context.horizon.length - 1; claim === 'damage' && end > 0; end--) {
+        const horizon = context.horizon.slice(0, end);
+        const state = {...input, context: {...context, horizon}};
+        for (const side of ['attacker', 'defender'] as const) {
+          if (context[side]?.bench && !horizon.some(event => event.event === 'entry' && event.side === side && event.memberIndex)) {
+            state.context[side] = {...context[side], bench: undefined};
+          }
+        }
         try {
           const prefix = executeEvents(state, gen);
           if ('branches' in prefix) {
             partial = prefix;
             claims.push(scope(state, prefix.failure ? 'proved_failure' : 'exact', prefix, prefix.failure));
+            break;
           }
-        } catch { /* The immediate scope is also unproved. */ }
+        } catch { continue; }
       }
     }
   }
@@ -326,6 +335,10 @@ async function contextResult(input: SpeedInput | Battle | Benchmark, claim: Clai
   claims.push(scope(input, status));
   return result({...partial, ...(claim === 'training' && {outcome: 'unresolved'}), claims,
     calc_breakdown: evidence(input, reasons.map(reason => reason.code + ': ' + reason.message))}, sources, eventLimitations, status);
+}
+function legalEVCap(input: Benchmark, evs: NonNullable<Combatant['evs']>) {
+  const fixed = statNames.filter(stat => stat !== input.stat).reduce((sum, stat) => sum + evs[stat]!, 0);
+  return Math.min(input.maxEV, 510 - fixed);
 }
 function training(input: Benchmark) {
   const role = input.target.startsWith('survive') ? 'defender' : 'attacker';
@@ -336,8 +349,7 @@ function training(input: Benchmark) {
   if (actions.length !== required || actions.some(event => event.side !== 'attacker' ||
     ('move' in input && (event.move !== input.move || dex.moves.get(event.move).category === 'Status'))) ||
     input.context!.horizon.some(event => 'memberIndex' in event && event.memberIndex)) throw new Boundary('Target needs the complete selected action horizon.');
-  const fixed = statNames.filter(stat => stat !== input.stat).reduce((sum, stat) => sum + evs[stat]!, 0);
-  const cap = Math.min(input.maxEV, 510 - fixed);
+  const cap = legalEVCap(input, evs);
   const basis = {target: input.target, role, stat: input.stat, previousEV: evs[input.stat], unit: 'EV'};
   let previousStat: number | undefined;
   for (let ev = 0; ev <= cap; ev++) {
@@ -348,8 +360,8 @@ function training(input: Benchmark) {
     if (pokemon.rawStats[input.stat] === previousStat) continue;
     previousStat = pokemon.rawStats[input.stat];
     const evaluation = executeEvents({...input, [role]: member}, gen);
-    const met = 'order' in evaluation ? evaluation.order === 'attacker' : evaluation.branches.every(({state, damage}) =>
-      role === 'defender' ? state.defender.hp > 0 && damage.length === required : !state.defender.hp && damage.length > 0);
+    const met = 'order' in evaluation ? evaluation.order === 'attacker' : evaluation.branches.every(({state, damage, knockoutBy}) =>
+      role === 'defender' ? state.defender.hp > 0 && damage.length === required : knockoutBy === 'attacker');
     if (met) return {...basis, outcome: 'met', minimumEV: ev, spread, evaluations: ev + 1, evaluation};
   }
   return {...basis, outcome: 'unreachable', maxLegalEV: cap, evaluations: cap + 1};
@@ -408,8 +420,7 @@ export async function evBenchmark(input: z.infer<typeof benchmarkSchema>) {
   if (initial.status !== 'ok' || !before || statNames.some(stat => before[stat] === undefined)) {
     return result({outcome: 'unresolved', calc_breakdown: initial.data.calc_breakdown}, sources, benchmarkLimitations, 'unresolved');
   }
-  const fixedEVs = statNames.filter(stat => stat !== input.stat).reduce((sum, stat) => sum + before[stat]!, 0);
-  const cap = Math.min(input.maxEV, 510 - fixedEVs);
+  const cap = legalEVCap(input, before);
   let evaluations = 0;
   for (let ev = 0; ev <= cap; ev++) {
     const spread = {...before, [input.stat]: ev};
