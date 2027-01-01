@@ -16,7 +16,7 @@ export function verifyReferences(champions) {
   if (champions) verifyReference('champions-reference.mjs', champions,
     'd95f71011ac9511728abdd2f83f94b844cd27d9351c4f3fb54e8fcc24d58c6db', '76c4dcc59bf0e3074f95078357c24383c7ceff34847d5598e70c3e958b48899f');
   return verifyReference('event-reference.mjs', {cases, sources},
-    '6d2d84a1c851d56e55facef3178b6b24c24a4acbf8e9163e3e9ffd83bfb9beda', 'ebb458ab0b80f550cd4bfc503293af7d864df0e7c485b41f21cd304781067cd4');
+    '99581bb7f7ff7e0f899439ca65656d79e8f107075efe3e902794766e58e4d460', '28ac7b5e58ed81d3004932c774d73d8341cfb8734ead12265617ff3fa5c32c96');
 }
 
 export function checkCase({id, tool, format, input, expected}, {status, data: output}) {
@@ -34,7 +34,7 @@ export function checkCase({id, tool, format, input, expected}, {status, data: ou
   assert.deepEqual(claim.state, schema.parse(input), id);
   assert.deepEqual(calc_breakdown.inputs, claim.state, id);
   for (const pin of ['profileIdentity', 'adapterIdentity', 'fixtureIdentity']) assert.match(claim.evidence[pin], /^[a-f0-9]{64}$/, id);
-  const {rolls, secondRolls, attacker, defender, field, status: verdict, ...metrics} = expected;
+  const {rolls, secondRolls, attacker, defender, field, completeState, status: verdict, ...metrics} = expected;
   assert.deepEqual(data.rolls, rolls, id);
   if (tool !== 'damage') {
     if (tool === 'ev_benchmark') assert.equal(data.outcome, 'met', id);
@@ -59,8 +59,12 @@ export function checkCase({id, tool, format, input, expected}, {status, data: ou
     const {numerator, denominator} = probability;
     assert.ok(Number.isSafeInteger(numerator) && numerator > 0 && Number.isSafeInteger(denominator) && denominator > 0, id);
     assert.equal(BigInt(numerator) * BigInt(paths.length), BigInt(denominator) * BigInt(count), id);
-    const hp = Array.isArray(defender.hp) ? defender.hp[totals.indexOf(total(damage))] : defender.hp;
-    assert.partialDeepStrictEqual(state, {attacker, defender: {...defender, hp}, field: field ?? input.field}, id);
+    const index = totals.indexOf(total(damage));
+    const hp = Array.isArray(defender.hp) ? defender.hp[index] : defender.hp;
+    const next = {attacker, defender: {...defender, hp}, field: field ?? input.field};
+    if (Array.isArray(defender.completed?.healing)) next.defender.completed = {...defender.completed, healing: defender.completed.healing[index]};
+    if (completeState) assert.deepEqual(state, next, id);
+    else assert.partialDeepStrictEqual(state, next, id);
     if (attacker.activations) assert.deepEqual(state.attacker.activations, attacker.activations, id);
   }
   assert.equal(weights.size, 0, id);

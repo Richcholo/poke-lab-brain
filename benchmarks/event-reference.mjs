@@ -27,6 +27,14 @@ const history = ({item}) => ({ability: 'active', item: item ? {state: 'held', na
 const tackle = [29, 30, 30, 30, 31, 31, 31, 32, 32, 32, 33, 33, 33, 34, 34, 35];
 const unhurt = {hp: 341, maxHP: 341, status: '', item: ''};
 const tackled = {...unhurt, hp: [306, 307, 308, 309, 310, 311, 312]};
+const stages = {atk: 0, def: 0, spa: 0, spd: 0, spe: 0, accuracy: 0, evasion: 0};
+function nextState(mon, past, expected) {
+  const itemState = expected.itemState ?? (expected.item ? 'held' : past.item.state);
+  return {species: mon.species, active: true, ability: past.ability, itemState,
+    ...(itemState !== 'held' && past.item.name && {previousItem: past.item.name}),
+    teraActive: false, activations: past.activations ?? [], resources: past.resources ?? {},
+    completed: past.completed ?? {healing: 0, residualTicks: 0}, ...expected, boosts: {...stages, ...expected.boosts}};
+}
 export const cases = [];
 for (const format of ['gen9ou', 'gen9nationaldex']) {
   function add(family, id, {move = 'Tackle', attacker = mew, defender = mew, field = {}, horizon = [action(move)],
@@ -34,7 +42,11 @@ for (const format of ['gen9ou', 'gen9nationaldex']) {
     const context = {format, horizon, attacker: {...history(attacker), ...past.attacker}, defender: {...history(defender), ...past.defender}};
     const selection = tool === 'speed' || options.target === 'outspeed' ? {attackerMove: move, defenderMove: 'Tackle'} : {move};
     const input = {attacker: {...attacker, moves: [move]}, defender, field, context, ...selection, ...options};
-    cases.push({id: `${format}-${id}`, family, format, tool, input, expected: {status: 'exact', ...expected}, basis});
+    const state = tool === 'damage' ? {completeState: true,
+      attacker: nextState(attacker, context.attacker, expected.attacker),
+      defender: nextState(defender, context.defender, expected.defender),
+      field: {attackerSide: {isSR: false, spikes: 0}, defenderSide: {isSR: false, spikes: 0}, isMagicRoom: false, ...(expected.field ?? field)}} : {};
+    cases.push({id: `${format}-${id}`, family, format, tool, input, expected: {status: 'exact', ...expected, ...state}, basis});
   }
   add('numeric', 'tackle', {}, {rolls: tackle, attacker: unhurt, defender: tackled},
     'PB04. Equal neutral stats 236 give 35 before the sixteen 85–100% rolls. Mew has 341 HP.');
@@ -48,7 +60,8 @@ for (const format of ['gen9ou', 'gen9nationaldex']) {
     horizon: [action('Tackle'), action('Tackle')]}, {minimumEV: 180},
     'PB05. Attack 280 through EV 179 gives minimum 34 twice. EV 180 raises Attack to 281, guaranteeing 35 twice against 70 HP.');
   add('numeric', 'leftovers', {defender: {...mew, item: 'Leftovers'}, horizon: [action('Tackle'), residual]},
-    {rolls: tackle, attacker: unhurt, defender: {...tackled, item: 'Leftovers', hp: [327, 328, 329, 330, 331, 332, 333]}},
+    {rolls: tackle, attacker: {...unhurt, completed: {healing: 0, residualTicks: 1}},
+      defender: {...tackled, item: 'Leftovers', hp: [327, 328, 329, 330, 331, 332, 333], completed: {healing: 21, residualTicks: 1}}},
     'After a single Tackle, Leftovers restores floor(341/16) = 21 once.');
 
   const resisted = [51, 51, 52, 52, 53, 54, 54, 55, 55, 56, 57, 57, 58, 58, 59, 60];
@@ -92,7 +105,7 @@ for (const format of ['gen9ou', 'gen9nationaldex']) {
   add('entry', 'shield-reentry', {defender: shield, past: {defender: {entry: due}}, horizon: [entry, exit, ...entering]}, unboosted,
     'Switching clears the Defense stage. The persistent shieldBoost flag survives clearVolatile and prevents another activation.');
   add('entry', 'shield-suppressed', {defender: shield, past: {defender: {entry: due, ability: 'suppressed'}}, horizon: entering},
-    {...unboosted, defender: {...unboosted.defender, entry: {onceUsed: false}}},
+    {...unboosted, defender: {...unboosted.defender, entry: {boost: 'none', onceUsed: false}}},
     'Suppressing onStart prevents both the Defense increase and expenditure of the first trigger.');
 
   const slowbro = {...mew, species: 'Slowbro', ability: 'Regenerator', gender: 'M', health: 100};
@@ -100,23 +113,25 @@ for (const format of ['gen9ou', 'gen9nationaldex']) {
   const clear = {isSR: false, spikes: 0}, rocks = {isSR: true, spikes: 0};
   const field = {attackerSide: clear, defenderSide: rocks};
   add('recovery', 'no-exit', {defender: slowbro, horizon: [residual], past: {defender: {completed: {healing: 110, residualTicks: 1}}}},
-    {attacker: unhurt, defender: {...healed, hp: 100}}, 'Completed healing is already reflected in HP. Regenerator has no residual trigger.');
-  add('recovery', 'exit', {defender: slowbro, horizon: [exit]}, {attacker: unhurt, defender: {...healed, hp: 210}},
+    {attacker: {...unhurt, completed: {healing: 0, residualTicks: 1}},
+      defender: {...healed, hp: 100, completed: {healing: 110, residualTicks: 2}}}, 'Completed healing is already reflected in HP. Regenerator has no residual trigger.');
+  add('recovery', 'exit', {defender: slowbro, horizon: [exit]},
+    {attacker: unhurt, defender: {...healed, hp: 210, active: false, completed: {healing: 110, residualTicks: 0}}},
     'Slowbro has 331 HP. Regenerator onSwitchOut and Pokemon.heal truncate 331/3 to 110.');
   add('recovery', 'exit-cap', {defender: {...slowbro, health: 300}, horizon: [exit]},
-    {attacker: unhurt, defender: {...healed, hp: 331}}, 'Only 31 HP can be restored before reaching maximum HP.');
+    {attacker: unhurt, defender: {...healed, hp: 331, active: false, completed: {healing: 31, residualTicks: 0}}}, 'Only 31 HP can be restored before reaching maximum HP.');
   add('recovery', 'exit-suppressed', {defender: slowbro, horizon: [exit], past: {defender: {ability: 'suppressed'}}},
-    {attacker: unhurt, defender: {...healed, hp: 100}}, 'Suppression disables onSwitchOut during the exit.');
+    {attacker: unhurt, defender: {...healed, hp: 100, active: false}}, 'Suppression disables onSwitchOut during the exit.');
   add('recovery', 'reentry', {defender: slowbro, field, horizon: [exit, entry]},
-    {attacker: unhurt, defender: {...healed, hp: 169}, field}, '100 + 110 on exit − floor(331/8) neutral Stealth Rock damage = 169.');
+    {attacker: unhurt, defender: {...healed, hp: 169, completed: {healing: 110, residualTicks: 0}}, field}, '100 + 110 on exit − floor(331/8) neutral Stealth Rock damage = 169.');
   add('recovery', 'reentry-twice', {defender: slowbro, field, horizon: [exit, entry, exit, entry]},
-    {attacker: unhurt, defender: {...healed, hp: 238}, field}, 'Two cycles carry HP 100 → 210 → 169 → 279 → 238 with the same hazards.');
+    {attacker: unhurt, defender: {...healed, hp: 238, completed: {healing: 220, residualTicks: 0}}, field}, 'Two cycles carry HP 100 → 210 → 169 → 279 → 238 with the same hazards.');
   add('recovery', 'entry-faint', {defender: {...slowbro, health: 41}, field, horizon: [entry]},
-    {attacker: unhurt, defender: {hp: 0, maxHP: 331, item: ''}, field}, 'Stealth Rock removes the last 41 HP. A faint does not trigger switch-out healing.');
+    {attacker: unhurt, defender: {hp: 0, maxHP: 331, status: '', item: '', active: false}, field}, 'Stealth Rock removes the last 41 HP. A faint does not trigger switch-out healing.');
   add('recovery', 'colbur-reentry', {defender: {...slowbro, health: 'full', item: 'Colbur Berry'}, field,
     move: 'Night Slash', horizon: [action('Night Slash'), exit, entry]},
     {rolls: [47, 48, 48, 49, 49, 50, 50, 51, 52, 52, 53, 53, 54, 54, 55, 56], attacker: unhurt,
-      defender: {...healed, hp: 290, itemState: 'consumed'}, field},
+      defender: {...healed, hp: 290, itemState: 'consumed', completed: {healing: [56, 55, 54, 53, 52, 51, 50, 49, 48, 47], residualTicks: 0}}, field},
     'Slowbro Defense 256 gives 56 before randomness. Colbur cancels the Dark weakness once. Every 275–284 HP branch heals to 331 on exit and re-enters at 290 without its berry.');
 
   const gold = {...mew, species: 'Gholdengo', ability: 'Good as Gold', moves: ['Recover']};
@@ -173,6 +188,16 @@ for (const format of ['gen9ou', 'gen9nationaldex']) {
     add('resource', 'mega', {attacker: stone, past, horizon: [mega]}, {rolls: tackle, defender: tackled,
       attacker: {...plant, species: 'Venusaur-Mega', activations: ['mega'], resources: {...resources, mega: 'spent'}}},
       'Venusaurite matches Venusaur. Mega Venusaur has the same 301 HP and Attack 236, giving PB04 damage and spending only Mega.');
+    const evolved = {rolls: tackle, defender: tackled,
+      attacker: {...plant, species: 'Venusaur-Mega', activations: ['mega'], resources: {...resources, mega: 'spent'}}};
+    add('resource', 'mega-reuse', {attacker: stone, past, horizon: [mega, mega]}, {...evolved, status: 'proved_failure'},
+      'The first Tackle spends Mega. Attempted reuse leaves the evolved user, held stone and first-hit distribution intact.');
+    add('resource', 'mega-incompatible', {attacker: {...stone, item: 'Blastoisinite'}, past, horizon: [mega]},
+      {...forbidden, attacker: {...plant, species: 'Venusaur', item: 'Blastoisinite'}},
+      'Blastoisinite cannot evolve Venusaur. The incompatible activation spends no resource and deals no damage.');
+    add('resource', 'mega-follow-up', {attacker: stone, past, horizon: [mega, action('Tackle')]},
+      {...evolved, secondRolls: tackle, defender: {...unhurt, hp: [271, 272, 273, 274, 275, 276, 277, 278, 279, 280, 281, 282, 283]}},
+      'Both ordinary Tackles use Attack 236 and independently deal 29–35. Mega remains spent across all 256 ordered roll pairs.');
     add('resource', 'tera-forbidden', teraInput, {...forbidden, attacker: {...unhurt, ...past.attacker}},
       'National Dex explicitly includes Terastal Clause. No Tera activation or damage occurs.');
   } else {
@@ -180,9 +205,19 @@ for (const format of ['gen9ou', 'gen9nationaldex']) {
       'Standard OU has no NatDex Mod. Normalium Z is a Past item.');
     add('resource', 'mega-forbidden', {attacker: stone, past, horizon: [mega]}, {...forbidden, attacker: {...plant, species: 'Venusaur'}},
       'Standard OU has no NatDex Mod. Venusaurite is a Past item.');
-    add('resource', 'tera', teraInput, {rolls: [66, 66, 67, 67, 69, 69, 70, 70, 72, 72, 73, 73, 75, 75, 76, 78],
-      attacker: {...unhurt, teraActive: true, activations: ['tera'], resources: {...resources, tera: 'spent'}},
-      defender: {...unhurt, hp: [263, 265, 266, 268, 269, 271, 272, 274, 275]}},
+    const transformed = {rolls: [66, 66, 67, 67, 69, 69, 70, 70, 72, 72, 73, 73, 75, 75, 76, 78],
+      attacker: {...unhurt, teraActive: true, teraType: 'Normal', activations: ['tera'], resources: {...resources, tera: 'spent'}},
+      defender: {...unhurt, hp: [263, 265, 266, 268, 269, 271, 272, 274, 275]}};
+    add('resource', 'tera', teraInput, transformed,
       'OU permits Tera. Normal Tackle rises to power 60, giving 52 before randomness. Mew gains 1.5× STAB with halves rounded down.');
+    add('resource', 'tera-reuse', {...teraInput, horizon: [tera, tera]}, {...transformed, status: 'proved_failure'},
+      'The first Tackle spends Tera. Attempted reuse leaves the current Normal type and first-hit distribution intact.');
+    add('resource', 'tera-spent', {attacker: {...mew, teraType: 'Normal', teraActive: true},
+      past: {attacker: {activations: ['tera'], resources: {...resources, tera: 'spent'}}}, horizon: [tera]},
+      {...forbidden, attacker: transformed.attacker}, 'An already transformed user cannot spend the same side resource a second time.');
+    add('resource', 'tera-follow-up', {...teraInput, horizon: [tera, action('Tackle')]},
+      {...transformed, secondRolls: transformed.rolls, defender: {...unhurt,
+        hp: [185, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209]}},
+      'Tera stays active for the following ordinary action. Two independent 66–78 distributions have 256 ordered pairs, with 155 total damage unreachable.');
   }
 }

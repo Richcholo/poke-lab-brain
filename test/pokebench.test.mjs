@@ -133,15 +133,42 @@ test('benchmark evidence normalizes only local provenance paths and local modifi
 test('Gen 9 release evaluation ignores missing Champions evidence and requires both Gen 9 proofs', async () => {
   const manifest = JSON.parse(await readFile(new URL('../benchmarks/pokebench.json', import.meta.url)));
   const cases = manifest.cases.map(({id, format}) => ({id, passed: !format}));
-  const profiles = ['gen9ou', 'gen9nationaldex'].map(id => ({id, verified: true, releaseReady: true}));
+  const profiles = ['gen9ou', 'gen9nationaldex'].map(id => ({id, available: true, verified: true, releaseReady: true}));
   profiles.push({id: 'gen9championsou', available: false}, {id: 'gen9championsnationaldex', verified: false});
   assert.deepEqual(gen9Readiness('approved', cases, profiles), {gen9DeterministicPassed: true, releaseReady: true});
   assert.equal(gen9Readiness('pending', cases, profiles).releaseReady, false);
+  for (const changed of [cases.map(row => row.id === 'PB13' ? {...row, id: 'PB12'} : row),
+    cases.map(row => row.id === 'PB13' ? {...row, passed: undefined} : row)]) {
+    assert.equal(gen9Readiness('approved', changed, profiles).releaseReady, false);
+  }
+  assert.equal(gen9Readiness('approved', cases, [profiles[0], profiles[0]]).releaseReady, false);
+  profiles[1].available = false;
+  assert.equal(gen9Readiness('approved', cases, profiles).releaseReady, false);
+  profiles[1].available = true;
   profiles[1].verified = false;
   assert.equal(gen9Readiness('approved', cases, profiles).releaseReady, false);
   profiles[1].verified = true;
   cases.find(row => row.id === 'PB13').passed = false;
   assert.equal(gen9Readiness('approved', cases, profiles).releaseReady, false);
+});
+
+test('per-format release reports reject missing mandatory cases and stale profile evidence', async () => {
+  const {certification} = await import('../scripts/pokebench.mjs');
+  const profile = {id: 'gen9ou', available: true, identity: 'profile', fixtureIdentity: 'fixtures', benchmark: 'PB13',
+    certifiedScopes: [{caseId: 'first', digest: 'one'}, {caseId: 'second', digest: 'two'}], unresolved: []};
+  const proof = {profileIdentity: 'profile', scopes: {first: 'one', second: 'two'}};
+  const references = [{id: 'first', format: 'gen9ou'}, {id: 'second', format: 'gen9ou'}];
+  const baseline = {status: 'recorded', unresolved: [], current: {formats: [{format: 'gen9ou', complete: 2, certified: 2}]}};
+  assert.equal(certification(profile, proof, baseline, references).releaseReady, true);
+  for (const changed of [{...proof, profileIdentity: 'stale'}, {...proof, scopes: {first: 'one'}},
+    {...proof, scopes: {...proof.scopes, second: 'altered'}}, undefined]) {
+    const report = certification(profile, changed, baseline, references);
+    assert.equal(report.verified, false);
+    assert.equal(report.releaseReady, false);
+    assert.equal(report.status, 'unresolved');
+  }
+  assert.equal(certification(profile, proof, {...baseline, status: 'unresolved'}, references).releaseReady, false);
+  assert.equal(certification(profile, proof, baseline, []).releaseReady, false);
 });
 
 test('benchmark comparison keeps failures and ignores event arrival order', () => {

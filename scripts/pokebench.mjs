@@ -275,10 +275,12 @@ export async function eventEvidence(outputs, format) {
   return verified;
 }
 
-function certification(profile, proof, baseline) {
+export function certification(profile, proof, baseline, references) {
   const corpus = (baseline.current ?? baseline.audited).formats.find(row => row.format === profile.id);
-  const matched = profile.certifiedScopes.filter(({caseId, digest}) => proof?.scopes[caseId] === digest);
-  const verified = profile.available && matched.length > 0 && matched.length === Object.keys(proof.scopes).length;
+  const required = references.filter(row => row.format === profile.id);
+  const matched = profile.certifiedScopes.filter(({caseId, digest}) => proof?.profileIdentity === profile.identity && proof.scopes[caseId] === digest);
+  const verified = profile.available && required.length > 0 && matched.length === required.length &&
+    required.every(row => matched.some(proof => proof.caseId === row.id)) && matched.length === Object.keys(proof.scopes).length;
   const ready = verified && baseline.status === 'recorded' && corpus?.complete > 0 && corpus.certified === corpus.complete;
   return {id: profile.id, profileIdentity: profile.identity, fixtureIdentity: profile.fixtureIdentity, benchmark: profile.benchmark, available: profile.available, releaseReady: ready,
     status: !profile.available ? 'unavailable' : ready ? 'ready' : 'unresolved',
@@ -291,7 +293,9 @@ function certification(profile, proof, baseline) {
 export function gen9Readiness(review, cases, profiles) {
   const required = cases.filter(entry => !['PB14', 'PB15'].includes(entry.id));
   const gen9 = profiles.filter(profile => profile.id === 'gen9ou' || profile.id === 'gen9nationaldex');
-  const gen9DeterministicPassed = required.length === 13 && required.every(entry => entry.passed) && gen9.length === 2 && gen9.every(entry => entry.verified);
+  const ids = Array.from({length: 13}, (_, index) => `PB${String(index + 1).padStart(2, '0')}`);
+  const gen9DeterministicPassed = required.length === ids.length && ids.every(id => required.some(entry => entry.id === id && entry.passed === true)) &&
+    gen9.length === 2 && new Set(gen9.map(entry => entry.id)).size === 2 && gen9.every(entry => entry.available === true && entry.verified === true);
   return {gen9DeterministicPassed, releaseReady: review === 'approved' && gen9DeterministicPassed && gen9.every(entry => entry.releaseReady)};
 }
 
@@ -359,7 +363,7 @@ export async function benchmark() {
   const references = Object.keys(candidate).some(id => id.startsWith('gen9champions'))
     ? standard.concat((await import('../benchmarks/champions-reference.mjs')).cases) : standard;
   const profiles = pins.profiles.map(profile => certification(profile,
-    cases.find(row => row.id === profile.benchmark)?.passed ? candidate[profile.id] : undefined, baseline));
+    cases.find(row => row.id === profile.benchmark)?.passed ? candidate[profile.id] : undefined, baseline, references));
   for (const profile of profiles) {
     profile.certifiedScopes = profile.certifiedScopes.map(proof => {
       const row = references.find(entry => entry.id === proof.caseId);

@@ -130,10 +130,26 @@ test('the event referee rejects altered conditioning, failed branches, and incom
   const output = await call(client, row.tool, row.input);
   checkCase(row, output);
   for (const alter of [data => data.claims[0].state.isCrit = true, data => data.branches[0].failure = 'blocked',
-    data => data.enumerated--, data => data.branches[0].probability.numerator++]) {
+    data => data.enumerated--, data => data.branches[0].probability.numerator++,
+    data => data.branches[0].probability.denominator = null, data => data.branches.pop(),
+    data => data.branches[0].state.defender.boosts.def++, data => data.branches[0].state.attacker.activations.push('mega')]) {
     const changed = structuredClone(output);
     alter(changed.data);
     assert.throws(() => checkCase(row, changed), assert.AssertionError);
+  }
+});
+
+test('the event referee rejects altered recovery history and activity', async t => {
+  const client = await connect(t, {profile: 'full'});
+  for (const id of ['gen9ou-exit', 'gen9ou-reentry-twice', 'gen9nationaldex-exit-cap']) {
+    const row = cases.find(row => row.id === id);
+    const output = await call(client, row.tool, row.input);
+    checkCase(row, output);
+    for (const alter of [state => state.defender.completed.healing++, state => state.defender.active = !state.defender.active]) {
+      const changed = structuredClone(output);
+      alter(changed.data.branches[0].state);
+      assert.throws(() => checkCase(row, changed), assert.AssertionError);
+    }
   }
 });
 
