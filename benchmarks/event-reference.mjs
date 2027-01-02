@@ -52,12 +52,20 @@ for (const format of ['gen9ou', 'gen9nationaldex']) {
     'PB04. Equal neutral stats 236 give 35 before the sixteen 85–100% rolls. Mew has 341 HP.');
   add('numeric', 'speed', {tool: 'speed'}, {attackerSpeed: 236, defenderSpeed: 236, order: 'tie'},
     'PB06. Equal zero-priority moves and equal Speed 236.');
-  add('numeric', 'outspeed', {tool: 'ev_benchmark', target: 'outspeed', stat: 'spe'}, {minimumEV: 4},
+  add('numeric', 'outspeed', {tool: 'ev_benchmark', target: 'outspeed', stat: 'spe'}, {minimumEV: 4,
+    evaluation: {attackerSpeed: 237, defenderSpeed: 236, margin: 1, attackerPriority: 0, defenderPriority: 0, order: 'attacker'}},
     'PB06. Speed 236 for EV 0–3 ties and 237 for EV 4 wins.');
-  add('numeric', 'ohko', {tool: 'ev_benchmark', target: 'ohko', stat: 'atk', defender: {...mew, health: 37}}, {minimumEV: 236},
+  const trainedState = {completeState: true, knockoutBy: 'attacker',
+    attacker: nextState(mew, history(mew), unhurt),
+    defender: nextState(mew, history(mew), {...unhurt, hp: 0, active: false}),
+    field: {attackerSide: {isSR: false, spikes: 0}, defenderSide: {isSR: false, spikes: 0}, isMagicRoom: false}};
+  add('numeric', 'ohko', {tool: 'ev_benchmark', target: 'ohko', stat: 'atk', defender: {...mew, health: 37}}, {minimumEV: 236,
+    evaluation: {...trainedState, rolls: [37, 37, 38, 38, 39, 39, 40, 40, 40, 41, 41, 42, 42, 43, 43, 44]}},
     'PB05. Attack 294 through EV 235 gives minimum 36. EV 236 raises Attack to 295 and minimum damage to 37.');
   add('numeric', 'two-hit-ko', {tool: 'ev_benchmark', target: 'two_hit_ko', stat: 'atk', defender: {...mew, health: 70},
-    horizon: [action('Tackle'), action('Tackle')]}, {minimumEV: 180},
+    horizon: [action('Tackle'), action('Tackle')]}, {minimumEV: 180, evaluation: {...trainedState,
+      rolls: [35, 36, 36, 36, 37, 37, 38, 38, 39, 39, 39, 40, 40, 41, 41, 42],
+      secondRolls: [35, 36, 36, 36, 37, 37, 38, 38, 39, 39, 39, 40, 40, 41, 41, 42]}},
     'PB05. Attack 280 through EV 179 gives minimum 34 twice. EV 180 raises Attack to 281, guaranteeing 35 twice against 70 HP.');
   add('numeric', 'leftovers', {defender: {...mew, item: 'Leftovers'}, horizon: [action('Tackle'), residual]},
     {rolls: tackle, attacker: {...unhurt, completed: {healing: 0, residualTicks: 1}},

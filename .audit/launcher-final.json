@@ -1,0 +1,43 @@
+{
+  "snapshot": "cf4e19212d531a5090c4a5af77bbbfdf5a7167c89dbdaf3fcaf5b83200abd102",
+  "releaseReady": true,
+  "observations": [
+    {
+      "selection": "latest",
+      "profile": "full",
+      "tools": 14,
+      "independentLiteral": "gen9ou-tackle",
+      "gatewayParity": true
+    },
+    {
+      "selection": "latest",
+      "profile": "core",
+      "tools": 6,
+      "independentLiteral": "gen9ou-tackle",
+      "gatewayParity": true
+    },
+    {
+      "selection": "explicit",
+      "profile": "full",
+      "tools": 14,
+      "independentLiteral": "gen9ou-tackle",
+      "gatewayParity": true
+    },
+    {
+      "selection": "explicit",
+      "profile": "core",
+      "tools": 6,
+      "independentLiteral": "gen9ou-tackle",
+      "gatewayParity": true
+    }
+  ],
+  "copiedRuntimeVerified": true,
+  "priorDifferential": {
+    "passed": true,
+    "mandatoryAssessed": 94,
+    "matchupsAssessed": 132,
+    "regressions": []
+  },
+  "rejectedCandidatePreservedLatest": true,
+  "archivedGuardDeniedNetwork": true
+}

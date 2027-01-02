@@ -1,0 +1,13 @@
+# Admit immutable snapshots after scoped release checks
+
+Release readiness applies to the independently checked scopes listed in the release receipt. It does not assert complete format coverage. Source scenarios, authored controlled matchups and literal mechanic cases have separate denominators. Unknown transitions and exhausted budgets remain unresolved. Champions readiness is separate for each profile and does not block verified Gen 9 releases.
+
+PokeBench reconstructs every controlled verdict from the compressed public-tool captures under the pinned authored corpus and independent oracle. It checks both repeats, exact rational distributions, complete states, conditioning, runtime pins, mandatory mechanic families and all required claim links. Training literals include the complete minimum-investment evaluation. The preceding failing thresholds retain their separately worked arithmetic.
+
+`scripts/pokebench-cli.mjs` owns command dispatch, console output and exit status. The importable benchmark module owns benchmark and corpus execution. Benchmark execution and release certification share evidence normalization through `scripts/benchmark-evidence.mjs`; certification does not import the benchmark module. The reviewed inputs and benchmark identity include the CLI and shared evidence code.
+
+Admission compares the candidate with the previous immutable verified snapshot. Every prior certified matchup and mandatory outcome must remain independently established. A first release can use a separately verified mechanics anchor without relabeling that anchor as a release. Changed fixtures and checkers require a new independent review record bound to their exact bytes.
+
+The local release store copies the tested runtime, installed dependencies and raw evidence into a content-addressed directory. Admission rechecks copied implementation, lockfile and engine-package bytes against the tested runtime before atomically replacing the latest verified pointer. A failed candidate leaves that pointer unchanged. Selection verifies the archived file manifest before starting the runtime. An explicit snapshot identity reproduces an earlier admitted runtime. The ordinary developer runtime remains available for unadmitted experiments.
+
+Evaluation stays offline. Forum database contents are absent from release identities and engine inputs, as required by ADR 0001. Compatibility checks exercise the existing tools, gateway, compact and legacy contexts, sandbox promotion and forum refresh isolation. The eight reasoning skill files must match the preserved pre-V4 bytes. Historical OpenCode routing remains historical evidence and cannot represent a fresh live run.

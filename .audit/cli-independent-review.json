@@ -1,0 +1,45 @@
+{
+  "status": "approved",
+  "reviewer": "/root/review",
+  "independent": true,
+  "modelDiversity": "same-family",
+  "head": "27e72767cb8a7ed2f86c6c477c6ab7e9af2d6068",
+  "files": {
+    "scripts/check-events.mjs": "e67b235d9ef5829048cc82c1269832cf2649bd0f974a7a44a3cf57f0c981f8c0",
+    "scripts/controlled-oracle.mjs": "15e5cc1bfaa69ab68b25d0ff31fad4cffb385160e45940a515359687a2cbadc4",
+    "scripts/v4-baseline.mjs": "c144949c88133f722e1c9618b4e5e20199769fd35e7f964d972b6040cbdfe7b1",
+    "scripts/pokebench.mjs": "ab2c6bce51bb41b0bd65a51f8a39c19607b5418a02f24fec1352df0d781a288b",
+    "scripts/pokebench-cli.mjs": "7e686f30f0fce52583544598a2d42d1b1a453f598b11fc5ae99a7314e0c3b80c",
+    "scripts/benchmark-evidence.mjs": "3c2c5ce6cc3353f8ffbf7788e4538da8a74013deaacd18edd6843d986f11b72e",
+    "scripts/release-certification.mjs": "36ea3aec46041e78ee517e0dc641ccb95197dc349f87321afc40333e797f2db4",
+    "package.json": "b06100aa00b6dbf9a193cc7777f561b7391333f148668e1f88dbb30ae7b307ee",
+    "test/pokebench.test.mjs": "eeecfd867d2ceb964f91e806af78d2563acf5c4476e58a40ee7a854e70b38a22",
+    "benchmarks/calculation-reference.json": "168add2f5fce8c9d635777702964aae1f5858561f299a2fc8f4af0e5fd9ee574",
+    "benchmarks/workbench-reference.json": "7388ab34dd88a78492fbfb6b62475d1c1204a8bc511262722240f5c70e91bd53",
+    "benchmarks/event-reference.mjs": "4bd9b3253faed9c146bed555aa7d05d816953634544fe18ab9987fcb5b31d360",
+    "benchmarks/champions-reference.mjs": "0d932ee649807b958aa4a602cfa291e30f92c907b40caddaf798a6dc9627705e",
+    "test/battle-events.test.mjs": "f7d86bfee9865fa2c3576e7bf2cb479e99021c6439843fb1f8491efb17fb4e5e",
+    "test/release-certification.test.mjs": "8121d8799045b75178ba946ed2157fa237112469bc401f8100ca35d70a2077da",
+    "src/battle-events.ts": "7fa89faa62f4b801e9763222fa1ff3a42f1a4279fe94d219fdd472814e577c1f"
+  },
+  "scope": "CLI/library separation, shared evidence helper, migrated callers and identities, and claim-scoped release code. The original 560 rows and unsupported controlled scopes remain unresolved; Champions readiness remains separate.",
+  "verdict": "The prior module-evaluation cycle is removed. No blocking code or probe observation defect found in these exact bytes.",
+  "concerns": [],
+  "conditions": [
+    "Full npm run verify must pass on these bytes.",
+    "Actual admitted snapshot must pass latest and explicit launcher probes through full and core profiles."
+  ],
+  "checks": {
+    "targeted": {
+      "command": "node --test test/pokebench.test.mjs test/release-certification.test.mjs test/v4-baseline.test.mjs",
+      "passed": 33,
+      "failed": 0,
+      "skipped": 0
+    },
+    "structuralCycleRemoved": true,
+    "oldExecutableCallersRemaining": false,
+    "releaseProbeReviewed": ".audit/probe-release.mjs",
+    "crossFamilyReview": "skipped; no different family available",
+    "freshRoutingClaims": false
+  }
+}

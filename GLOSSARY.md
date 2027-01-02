@@ -23,3 +23,11 @@ Competitive team research uses attributed sources to suggest candidates. Evaluat
 **Calculation claim** — A result for one pinned format, explicit current state and history, and finite sequence of events. A proved failure establishes that an action fails. An unresolved claim lacks evidence for its scope. An unavailable format lacks a compatible runtime.
 
 **Certified scope** — A calculation claim whose outcome matches an independently worked case and PokeBench evidence under the same pins. A whole format or competitive corpus may still lack release evidence.
+
+**Competitive scenario** — A declared threat set and action under specified battle conditions and a finite event horizon. A scenario alone does not specify the player roster evaluated against it.
+
+**Corpus matchup** — A **Competitive scenario** evaluated against one explicit player roster in the same **Source format**. Its verdict is certified only when every **Calculation claim** required for that verdict has matching **Certified scope** evidence over the entire declared horizon.
+
+**Derived corpus** — A separately frozen collection of **Competitive scenarios** and player rosters produced from preserved source data using explicitly approved interpretations of omitted values. An interpreted value is distinct from a source-authored value, and completeness alone does not establish **Certified scope** evidence.
+
+**Controlled benchmark** — A separately pinned authored calculation state and bounded action sequence linked to a **Corpus matchup**. Calculator defaults are explicit authored choices, not recovered source history. Its independently compared verdict applies only to its declared selected responses.

@@ -1,0 +1,111 @@
+{
+  "releaseReady": true,
+  "deterministic": true,
+  "counts": {
+    "baseline": [
+      {
+        "gen9ou": {
+          "passed": 0,
+          "failed": 0,
+          "unresolved": 822
+        },
+        "gen9nationaldex": {
+          "passed": 0,
+          "failed": 0,
+          "unresolved": 858
+        }
+      },
+      {
+        "gen9ou": {
+          "passed": 0,
+          "failed": 0,
+          "unresolved": 822
+        },
+        "gen9nationaldex": {
+          "passed": 0,
+          "failed": 0,
+          "unresolved": 858
+        }
+      }
+    ],
+    "candidate": [
+      {
+        "gen9ou": {
+          "passed": 100,
+          "failed": 0,
+          "unresolved": 722
+        },
+        "gen9nationaldex": {
+          "passed": 32,
+          "failed": 0,
+          "unresolved": 826
+        }
+      },
+      {
+        "gen9ou": {
+          "passed": 100,
+          "failed": 0,
+          "unresolved": 722
+        },
+        "gen9nationaldex": {
+          "passed": 32,
+          "failed": 0,
+          "unresolved": 826
+        }
+      }
+    ]
+  },
+  "equality": {
+    "baseline": {
+      "attemptsBytesEqual": true,
+      "attemptsStructurallyEqual": true,
+      "evidenceFiles": 4338,
+      "evidenceByteMismatches": 0,
+      "evidenceStructuralMismatches": 0
+    },
+    "candidate": {
+      "attemptsBytesEqual": true,
+      "attemptsStructurallyEqual": true,
+      "evidenceFiles": 4338,
+      "evidenceByteMismatches": 0,
+      "evidenceStructuralMismatches": 0
+    }
+  },
+  "rawReconstruction": true,
+  "formats": [
+    {
+      "format": "gen9ou",
+      "gain": {
+        "numerator": 100,
+        "denominator": 822
+      },
+      "unresolvedReasons": {
+        "missing_evidence": 0,
+        "missing_history": 0,
+        "conflicting_context": 0,
+        "unsupported_mechanics": 707,
+        "unavailable_format": 0,
+        "execution_limit": 0,
+        "budget_limit": 42,
+        "oracle_mismatch": 0
+      }
+    },
+    {
+      "format": "gen9nationaldex",
+      "gain": {
+        "numerator": 32,
+        "denominator": 858
+      },
+      "unresolvedReasons": {
+        "missing_evidence": 0,
+        "missing_history": 0,
+        "conflicting_context": 0,
+        "unsupported_mechanics": 826,
+        "unavailable_format": 0,
+        "execution_limit": 0,
+        "budget_limit": 35,
+        "oracle_mismatch": 0
+      }
+    }
+  ]
+}

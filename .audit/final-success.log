@@ -1,0 +1,69 @@
+{
+  "releaseReady": true,
+  "exitCode": 0,
+  "tests": {
+    "tests": 200,
+    "pass": 200,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "compatibilityTests": 53,
+  "counts": {
+    "baseline": [
+      {
+        "gen9ou": {
+          "passed": 0,
+          "failed": 0,
+          "unresolved": 822
+        },
+        "gen9nationaldex": {
+          "passed": 0,
+          "failed": 0,
+          "unresolved": 858
+        }
+      },
+      {
+        "gen9ou": {
+          "passed": 0,
+          "failed": 0,
+          "unresolved": 822
+        },
+        "gen9nationaldex": {
+          "passed": 0,
+          "failed": 0,
+          "unresolved": 858
+        }
+      }
+    ],
+    "candidate": [
+      {
+        "gen9ou": {
+          "passed": 100,
+          "failed": 0,
+          "unresolved": 722
+        },
+        "gen9nationaldex": {
+          "passed": 32,
+          "failed": 0,
+          "unresolved": 826
+        }
+      },
+      {
+        "gen9ou": {
+          "passed": 100,
+          "failed": 0,
+          "unresolved": 722
+        },
+        "gen9nationaldex": {
+          "passed": 32,
+          "failed": 0,
+          "unresolved": 826
+        }
+      }
+    ]
+  },
+  "snapshot": "cf4e19212d531a5090c4a5af77bbbfdf5a7167c89dbdaf3fcaf5b83200abd102",
+  "unresolvedMatchups": 1548
+}

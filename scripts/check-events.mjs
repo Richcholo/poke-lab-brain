@@ -14,9 +14,9 @@ function verifyReference(name, {cases, sources}, digest, caseDigest) {
 }
 export function verifyReferences(champions) {
   if (champions) verifyReference('champions-reference.mjs', champions,
-    'd95f71011ac9511728abdd2f83f94b844cd27d9351c4f3fb54e8fcc24d58c6db', '76c4dcc59bf0e3074f95078357c24383c7ceff34847d5598e70c3e958b48899f');
+    '5f65125985a0681d7cc7950a304a60766dd44da49ea38b2fa3db57fb3f64c883', 'b7c9ee594776b4ecee881b9baf8e0257d1778d6ac3702288b5109b565bc69553');
   return verifyReference('event-reference.mjs', {cases, sources},
-    '99581bb7f7ff7e0f899439ca65656d79e8f107075efe3e902794766e58e4d460', '28ac7b5e58ed81d3004932c774d73d8341cfb8734ead12265617ff3fa5c32c96');
+    '4bd9b3253faed9c146bed555aa7d05d816953634544fe18ab9987fcb5b31d360', 'e0da523f263153710d8236dcc87118dd6d9b19a52e5cc617715dd6ce344d933b');
 }
 
 export function checkCase({id, tool, format, input, expected}, {status, data: output}) {
@@ -26,6 +26,7 @@ export function checkCase({id, tool, format, input, expected}, {status, data: ou
   assert.equal(status, claim.certified ? 'ok' : 'unresolved', id);
   assert.deepEqual(claim.reasons.map(reason => reason.code), claim.certified ? [] : ['missing_evidence'], id);
   const data = tool === 'ev_benchmark' && !claim.certified ? result.candidate : result;
+  if (tool === 'damage') assert.equal(data.failure, claim.failure, id);
   assert.equal(claim.status, expected.status, id);
   assert.equal(claim.claim, tool === 'ev_benchmark' ? 'training' : tool, id);
   assert.equal(claim.format, format, id);
@@ -34,15 +35,28 @@ export function checkCase({id, tool, format, input, expected}, {status, data: ou
   assert.deepEqual(claim.state, schema.parse(input), id);
   assert.deepEqual(calc_breakdown.inputs, claim.state, id);
   for (const pin of ['profileIdentity', 'adapterIdentity', 'fixtureIdentity']) assert.match(claim.evidence[pin], /^[a-f0-9]{64}$/, id);
-  const {rolls, secondRolls, attacker, defender, field, completeState, status: verdict, ...metrics} = expected;
-  assert.deepEqual(data.rolls, rolls, id);
   if (tool !== 'damage') {
-    if (tool === 'ev_benchmark') assert.equal(data.outcome, 'met', id);
+    const {status, evaluation, ...metrics} = expected;
+    if (tool === 'ev_benchmark') {
+      assert.equal(data.outcome, 'met', id);
+      assert.ok(evaluation, id + ': missing independent training evaluation');
+      if (input.target === 'outspeed') assert.deepEqual(data.evaluation, evaluation, id);
+      else checkDamageResult(id, input, evaluation, data.evaluation);
+      const role = input.target.startsWith('survive') ? 'defender' : 'attacker';
+      const key = 'minimumStatPoints' in expected ? 'statPoints' : 'evs';
+      assert.deepEqual(data.spread, {...input[role][key], [input.stat]: expected.minimumStatPoints ?? expected.minimumEV}, id);
+    }
     assert.partialDeepStrictEqual(data, metrics, id);
     return data;
   }
+  checkDamageResult(id, input, expected, data);
+  return data;
+}
+
+function checkDamageResult(id, input, expected, data) {
+  const {rolls, secondRolls, attacker, defender, field, completeState, knockoutBy, status: verdict} = expected;
+  assert.deepEqual(data.rolls, rolls, id);
   assert.equal(!!data.failure, verdict === 'proved_failure', id);
-  assert.equal(data.failure, claim.failure, id);
   if (verdict === 'proved_failure') assert.notEqual(data.success, true, id);
   if (!rolls) assert.equal(data.ko, undefined, id);
   const paths = rolls?.flatMap(first => secondRolls ? secondRolls.map(second => [first, second]) : [[first]]) ?? [[]];
@@ -51,8 +65,9 @@ export function checkCase({id, tool, format, input, expected}, {status, data: ou
   const total = path => path.reduce((sum, hit) => sum + hit, 0);
   const totals = [...new Set(paths.map(total))].sort((a, b) => b - a);
   if (Array.isArray(defender.hp)) assert.equal(totals.length, defender.hp.length, id);
-  for (const {damage, probability, state, failure} of data.branches) {
+  for (const {damage, probability, state, failure, knockoutBy: actualKnockout} of data.branches) {
     assert.equal(failure, data.failure, id);
+    assert.equal(actualKnockout, knockoutBy, id + ': knockout attribution');
     const key = JSON.stringify(damage);
     const count = weights.get(key)?.length;
     assert.ok(count && weights.delete(key), id);
@@ -68,5 +83,4 @@ export function checkCase({id, tool, format, input, expected}, {status, data: ou
     if (attacker.activations) assert.deepEqual(state.attacker.activations, attacker.activations, id);
   }
   assert.equal(weights.size, 0, id);
-  return data;
 }

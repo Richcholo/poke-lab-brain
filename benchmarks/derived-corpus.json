@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "approval": "docs/adr/0003-derive-a-separate-competitive-corpus.md",
+  "baselineRevision": "882705307c3600ba8ccdb8d3c65a21cda8bed069",
+  "identity": "2f4850dabf95c73758163022c7197eeb168e00aa2ffd33f1df75d8ceaaf9e878",
+  "formats": [
+    {"format": "gen9ou", "scenarios": 274, "rosters": 3, "matchups": 822},
+    {"format": "gen9nationaldex", "scenarios": 286, "rosters": 3, "matchups": 858}
+  ],
+  "rights": "Source importables, materialized corpus and detailed attempts stay local under the original replay rights restrictions. Only counts, provenance and identities are tracked."
+}

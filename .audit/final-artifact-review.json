@@ -1,0 +1,542 @@
+{
+  "status": "approved",
+  "verdict": "All nine #36 and eight #38 acceptance items are satisfied within the user-approved authored controlled benchmark and claim-scoped release. Final verify, repeat equality, independent oracle comparisons, compatibility and actual snapshot launcher conditions are clean. Ticket closure is supported.",
+  "reviewer": "/root/review",
+  "independent": true,
+  "modelDiversity": "same-family",
+  "head": "27e72767cb8a7ed2f86c6c477c6ab7e9af2d6068",
+  "files": {
+    "scripts/check-events.mjs": "e67b235d9ef5829048cc82c1269832cf2649bd0f974a7a44a3cf57f0c981f8c0",
+    "scripts/controlled-oracle.mjs": "15e5cc1bfaa69ab68b25d0ff31fad4cffb385160e45940a515359687a2cbadc4",
+    "scripts/v4-baseline.mjs": "c144949c88133f722e1c9618b4e5e20199769fd35e7f964d972b6040cbdfe7b1",
+    "scripts/pokebench.mjs": "ab2c6bce51bb41b0bd65a51f8a39c19607b5418a02f24fec1352df0d781a288b",
+    "scripts/pokebench-cli.mjs": "7e686f30f0fce52583544598a2d42d1b1a453f598b11fc5ae99a7314e0c3b80c",
+    "scripts/benchmark-evidence.mjs": "3c2c5ce6cc3353f8ffbf7788e4538da8a74013deaacd18edd6843d986f11b72e",
+    "scripts/release-certification.mjs": "36ea3aec46041e78ee517e0dc641ccb95197dc349f87321afc40333e797f2db4",
+    "package.json": "b06100aa00b6dbf9a193cc7777f561b7391333f148668e1f88dbb30ae7b307ee",
+    "test/pokebench.test.mjs": "eeecfd867d2ceb964f91e806af78d2563acf5c4476e58a40ee7a854e70b38a22",
+    "benchmarks/calculation-reference.json": "168add2f5fce8c9d635777702964aae1f5858561f299a2fc8f4af0e5fd9ee574",
+    "benchmarks/workbench-reference.json": "7388ab34dd88a78492fbfb6b62475d1c1204a8bc511262722240f5c70e91bd53",
+    "benchmarks/event-reference.mjs": "4bd9b3253faed9c146bed555aa7d05d816953634544fe18ab9987fcb5b31d360",
+    "benchmarks/champions-reference.mjs": "0d932ee649807b958aa4a602cfa291e30f92c907b40caddaf798a6dc9627705e",
+    "test/battle-events.test.mjs": "f7d86bfee9865fa2c3576e7bf2cb479e99021c6439843fb1f8491efb17fb4e5e",
+    "test/release-certification.test.mjs": "8121d8799045b75178ba946ed2157fa237112469bc401f8100ca35d70a2077da",
+    "src/battle-events.ts": "7fa89faa62f4b801e9763222fa1ff3a42f1a4279fe94d219fdd472814e577c1f"
+  },
+  "remainingBlockers": [],
+  "releaseReady": true,
+  "scope": "Listed independently certified claims and authored controlled matchups only.",
+  "limitations": [
+    "This certifies listed literal claims and controlled matchups, not complete format coverage or every interaction in each family.",
+    "All560 original source scenarios remain incomplete and unresolved; all1548 unsupported controlled matchups remain unresolved.",
+    "Unresolved reason categories can overlap and are not an additive partition.",
+    "Expected outcomes use pinned public @smogon/calc built-in data without candidate or simulator imports; calculator arithmetic lineage is shared and disclosed.",
+    "Both Champions profiles remain independently unresolved with releaseReady:false.",
+    "Fresh live routing was skipped; only historical8/8 OpenCode provenance is claimed.",
+    "Cross-family review was unavailable; independent same-family review completed."
+  ],
+  "snapshot": {
+    "id": "cf4e19212d531a5090c4a5af77bbbfdf5a7167c89dbdaf3fcaf5b83200abd102",
+    "previous": "a8c9736a8b29a5998e2ff53c731cf4f3588af6c698ff45838193ee9f6beee7d9",
+    "status": "admitted",
+    "directory": "D:\\cobbleverse-teambuilder\\.local\\releases\\cf4e19212d531a5090c4a5af77bbbfdf5a7167c89dbdaf3fcaf5b83200abd102"
+  },
+  "identities": {
+    "receipt": "48a6a450713e73edd6b4265416764f0e8a8cce28546af5a0ffa438ac79429045",
+    "corpus": "1384292198497aead27e597e7be5d9796f339a65ea1a25b33895491438c6ca14",
+    "evidence": "341f4e559701b6deeed9c03aa8e75c7b720255b366a1bc395fd640d109d7ecde",
+    "harness": "775d2037d89add6e9c7bb972ffd6fa9a98f94e737381544df09eb73545415731",
+    "boundary": "c144949c88133f722e1c9618b4e5e20199769fd35e7f964d972b6040cbdfe7b1",
+    "oracleImplementation": "15e5cc1bfaa69ab68b25d0ff31fad4cffb385160e45940a515359687a2cbadc4",
+    "offlineGuard": "835091d9b7bf70b5db149cefb7d28cb05b229a123840df22602432699667d301",
+    "pins": "8041cafcf96eba32f36dec5a93adc6cce8a903966d304f3c406673b07b1e0d7b",
+    "adapter": "9ba6dad0fc15c7513b4a722cc57130990b45aa1b8da6e63dc3be9311bb897670",
+    "fixtures": "791432b5a98a6ef7992c361d6990eeac86e993219f24243e673eec70d00938d7",
+    "inputDigest": "d4b3ac26cf30e220f914810f36dcf8b904e9fdbc95ce965a94b6c704d804c42c",
+    "review": "824c2b34f0d2f1a9557a80cf73e48860e50307478bd8089bbffa887616392d59",
+    "compatibility": "33b98eed1e0795149977d540a457511455b96fa91d14fcdf38bb4701932bc335"
+  },
+  "oracle": {
+    "provider": "smogon/damage-calc",
+    "entry": "@smogon/calc",
+    "data": "built-in Gen 9",
+    "version": "0.12.0",
+    "upstreamRevision": "d7a69cf40616057ef40faf7623df7a628e58b535",
+    "integrity": "sha512-rNkdYV/ZGIugxD+hZlHdDaZLdGPYRIm+AaMFM18X2T2Pf8jpuuro9aoeiaZh51zcRR4tN3NRjSPoEXZ5ZDTuuA==",
+    "runtimeIdentity": "b59664133e051087dbed4f9a4d1b1a849d21080e9d4781f1ff86553fa4110b69",
+    "independence": "Expected outcomes use the public calculator with its built-in data, without candidate or simulator imports. Calculator arithmetic lineage is shared.",
+    "implementationIdentity": "15e5cc1bfaa69ab68b25d0ff31fad4cffb385160e45940a515359687a2cbadc4"
+  },
+  "verification": {
+    "exitCode": 0,
+    "tests": {
+      "tests": 200,
+      "pass": 200,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "compatibility": {
+      "tests": 53,
+      "pass": 53,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "mandatoryBenchmarks": 15,
+    "allMandatoryPassed": true
+  },
+  "controlled": {
+    "claims": 4338,
+    "independentExactExpectations": 509,
+    "candidateExactComparisonsPerRepeat": 509,
+    "oracleMismatchesPerRepeat": 0,
+    "counts": {
+      "baseline": [
+        {
+          "gen9ou": {
+            "passed": 0,
+            "failed": 0,
+            "unresolved": 822
+          },
+          "gen9nationaldex": {
+            "passed": 0,
+            "failed": 0,
+            "unresolved": 858
+          }
+        },
+        {
+          "gen9ou": {
+            "passed": 0,
+            "failed": 0,
+            "unresolved": 822
+          },
+          "gen9nationaldex": {
+            "passed": 0,
+            "failed": 0,
+            "unresolved": 858
+          }
+        }
+      ],
+      "candidate": [
+        {
+          "gen9ou": {
+            "passed": 100,
+            "failed": 0,
+            "unresolved": 722
+          },
+          "gen9nationaldex": {
+            "passed": 32,
+            "failed": 0,
+            "unresolved": 826
+          }
+        },
+        {
+          "gen9ou": {
+            "passed": 100,
+            "failed": 0,
+            "unresolved": 722
+          },
+          "gen9nationaldex": {
+            "passed": 32,
+            "failed": 0,
+            "unresolved": 826
+          }
+        }
+      ]
+    },
+    "gains": [
+      {
+        "format": "gen9ou",
+        "gain": {
+          "numerator": 100,
+          "denominator": 822
+        }
+      },
+      {
+        "format": "gen9nationaldex",
+        "gain": {
+          "numerator": 32,
+          "denominator": 858
+        }
+      }
+    ],
+    "repeatEquality": {
+      "baseline": {
+        "attemptsBytesEqual": true,
+        "attemptsStructurallyEqual": true,
+        "evidenceFiles": 4338,
+        "evidenceByteMismatches": 0,
+        "evidenceStructuralMismatches": 0
+      },
+      "candidate": {
+        "attemptsBytesEqual": true,
+        "attemptsStructurallyEqual": true,
+        "evidenceFiles": 4338,
+        "evidenceByteMismatches": 0,
+        "evidenceStructuralMismatches": 0
+      }
+    },
+    "rawReconstruction": true,
+    "sourceScenarios": {
+      "complete": 0,
+      "incomplete": 560,
+      "unresolved": 560
+    },
+    "controlledUnresolved": 1548
+  },
+  "snapshotValidation": {
+    "manifestAndAll23103FileBytesIndependentlyVerified": true,
+    "receiptMatchesReports": true,
+    "latestPointerMatches": true,
+    "sourceAndSixImportablePinsIndependentlyVerified": true,
+    "forumDatabaseAbsentFromSnapshot": true,
+    "priorDifferential": {
+      "passed": true,
+      "mandatoryAssessed": 94,
+      "matchupsAssessed": 132,
+      "regressions": []
+    },
+    "launcher": {
+      "snapshot": "cf4e19212d531a5090c4a5af77bbbfdf5a7167c89dbdaf3fcaf5b83200abd102",
+      "releaseReady": true,
+      "observations": [
+        {
+          "selection": "latest",
+          "profile": "full",
+          "tools": 14,
+          "independentLiteral": "gen9ou-tackle",
+          "gatewayParity": true
+        },
+        {
+          "selection": "latest",
+          "profile": "core",
+          "tools": 6,
+          "independentLiteral": "gen9ou-tackle",
+          "gatewayParity": true
+        },
+        {
+          "selection": "explicit",
+          "profile": "full",
+          "tools": 14,
+          "independentLiteral": "gen9ou-tackle",
+          "gatewayParity": true
+        },
+        {
+          "selection": "explicit",
+          "profile": "core",
+          "tools": 6,
+          "independentLiteral": "gen9ou-tackle",
+          "gatewayParity": true
+        }
+      ],
+      "copiedRuntimeVerified": true,
+      "priorDifferential": {
+        "passed": true,
+        "mandatoryAssessed": 94,
+        "matchupsAssessed": 132,
+        "regressions": []
+      },
+      "rejectedCandidatePreservedLatest": true,
+      "archivedGuardDeniedNetwork": true
+    }
+  },
+  "ticketAcceptance": {
+    "36": {
+      "verdict": "satisfied_in_approved_claim_scope",
+      "criteria": [
+        {
+          "criterion": 1,
+          "subject": "Type-resist berries",
+          "status": "satisfied_in_approved_claim_scope",
+          "evidence": [
+            "benchmarks/event-reference.mjs: Colbur and Kasib each parameterize activation, twice, neutral, suppressed, consumed, removed and lost in both formats (14 cases/format).",
+            "scripts/check-events.mjs: independent literal rolls, ordered-pair multiplicity, rational branch mass, full state and item history.",
+            "test/battle-events.test.mjs: PB13 checks direct full tools and core gateway against every literal."
+          ],
+          "finalEvidence": [
+            ".audit/final-result.json",
+            ".audit/final-repeat-validation.json",
+            ".audit/launcher-final.json",
+            "reports/release.json"
+          ]
+        },
+        {
+          "criterion": 2,
+          "subject": "Status immunity and distinct removal outcomes",
+          "status": "satisfied_in_approved_claim_scope",
+          "evidence": [
+            "benchmarks/event-reference.mjs: gold-blocks, gold-order, gold-bypass, gold-defog, gold-court-change and gold-tidy-up in both formats.",
+            "src/battle-events.ts: bounded supported actions and format-specific validator; no blanket removal-immunity promotion.",
+            "test/battle-events.test.mjs: blocked action preserves following residual state and PB13 checks exact results."
+          ],
+          "finalEvidence": [
+            ".audit/final-result.json",
+            ".audit/final-repeat-validation.json",
+            ".audit/launcher-final.json",
+            "reports/release.json"
+          ]
+        },
+        {
+          "criterion": 3,
+          "subject": "Once-per-battle entry effects",
+          "status": "satisfied_in_approved_claim_scope",
+          "evidence": [
+            "benchmarks/event-reference.mjs: shield-first, shield-applied, shield-used, shield-reentry and shield-suppressed in each format.",
+            "src/battle-events.ts: explicit entry history, once-used state, stage and reentry consistency.",
+            "scripts/check-events.mjs: complete literal states check activation and resulting stages."
+          ],
+          "finalEvidence": [
+            ".audit/final-result.json",
+            ".audit/final-repeat-validation.json",
+            ".audit/launcher-final.json",
+            "reports/release.json"
+          ]
+        },
+        {
+          "criterion": 4,
+          "subject": "Z/Mega/Tera resources",
+          "status": "satisfied_in_approved_claim_scope",
+          "evidence": [
+            "benchmarks/event-reference.mjs: OU Z/Mega prohibition and Tera activation/reuse/spent/follow-up; National Dex Z activation/reuse/spent/type compatibility/follow-up, Mega activation/reuse/compatibility/follow-up and Tera prohibition.",
+            "test/battle-events.test.mjs: one side resource cannot activate two teammates; switching preserves user activation separately from side expenditure.",
+            "src/battle-events.ts: per-format allowed resources and per-kind simulator activation."
+          ],
+          "finalEvidence": [
+            ".audit/final-result.json",
+            ".audit/final-repeat-validation.json",
+            ".audit/launcher-final.json",
+            "reports/release.json"
+          ]
+        },
+        {
+          "criterion": 5,
+          "subject": "Switch-out recovery",
+          "status": "satisfied_in_approved_claim_scope",
+          "evidence": [
+            "benchmarks/event-reference.mjs: no-exit, exit, exit-cap, exit-suppressed, reentry, reentry-twice, entry-faint and Colbur/reentry in both formats (8 cases/format).",
+            "scripts/check-events.mjs and test/battle-events.test.mjs: exact HP/healing/activity/next-state assertions and tampered-state rejection."
+          ],
+          "finalEvidence": [
+            ".audit/final-result.json",
+            ".audit/final-repeat-validation.json",
+            ".audit/launcher-final.json",
+            "reports/release.json"
+          ]
+        },
+        {
+          "criterion": 6,
+          "subject": "Five-point independent claim gate",
+          "status": "satisfied_in_approved_claim_scope",
+          "evidence": [
+            "Independent hand-worked event literals and pinned upstream source bytes in benchmarks/event-reference.mjs; public built-in @smogon/calc 0.12.0 oracle in scripts/controlled-oracle.mjs. Shared arithmetic lineage is disclosed.",
+            "src/battle-events.ts: calculator/simulator damage differential, exhaustive finite random tape and branch/response bounds.",
+            "scripts/v4-baseline.mjs: runtime pins, conditioning, horizon, complete weighted branches and independent expected state checked before certification.",
+            "scripts/release-certification.mjs: verifyCorpusCaptures reconstructs every verdict from raw captures; mandatory evidence and known mismatches gate release."
+          ],
+          "finalEvidence": [
+            ".audit/final-result.json",
+            ".audit/final-repeat-validation.json",
+            ".audit/launcher-final.json",
+            "reports/release.json"
+          ]
+        },
+        {
+          "criterion": 7,
+          "subject": "Frozen corpus and honest denominators/gains",
+          "status": "satisfied_in_approved_claim_scope",
+          "evidence": [
+            "scripts/v4-baseline.mjs and test/v4-baseline.test.mjs retain 560 incomplete source rows and source/importable pins.",
+            "docs/adr/0004-author-controlled-corpus-benchmarks.md separates 1,680 authored controlled definitions (822 OU/858 National Dex) from source evidence.",
+            "PokeBench executes isolated baseline/candidate MCP tools twice and reports passed/failed/unresolved, reason categories, gain fractions and pins."
+          ],
+          "finalEvidence": [
+            ".audit/final-result.json",
+            ".audit/final-repeat-validation.json",
+            ".audit/launcher-final.json",
+            "reports/release.json"
+          ]
+        },
+        {
+          "criterion": 8,
+          "subject": "Claim-scoped replacements and fail-closed partial results",
+          "status": "satisfied_in_approved_claim_scope",
+          "evidence": [
+            "src/battle-events.ts: bounded controlled window supplements existing executor; missing history, unsupported actions and exhausted branch/response budgets remain unresolved.",
+            "test/battle-events.test.mjs: longest supported prefix retained; partial damage cannot establish two-hit claim or inherit stale-horizon proof.",
+            "test/controlled-events.test.mjs and test/v4-baseline.test.mjs: expanded random/state boundaries stay unresolved and normalization cannot fabricate certification."
+          ],
+          "finalEvidence": [
+            ".audit/final-result.json",
+            ".audit/final-repeat-validation.json",
+            ".audit/launcher-final.json",
+            "reports/release.json"
+          ]
+        },
+        {
+          "criterion": 9,
+          "subject": "Compatibility, routing and forum isolation",
+          "status": "satisfied_in_approved_claim_scope",
+          "evidence": [
+            "scripts/release-certification.mjs releaseCompatibility runs profile/context/sandbox/slots/verify/forum/skill/routing suites and compares eight skill files byte-for-byte with the frozen revision.",
+            "test/profile.test.mjs asserts6 core/14 full tools and gateway parity; test/forum-publish.test.mjs asserts forum refresh leaves context/pending verification/engine outputs unchanged.",
+            "docs/skill-scenarios.md retains historical8/8 OpenCode provenance; receipt marks historical and freshLiveChecks:false."
+          ],
+          "finalEvidence": [
+            ".audit/final-result.json",
+            ".audit/final-repeat-validation.json",
+            ".audit/launcher-final.json",
+            "reports/release.json"
+          ]
+        }
+      ],
+      "remainingGaps": []
+    },
+    "38": {
+      "verdict": "satisfied_in_approved_claim_scope",
+      "criteria": [
+        {
+          "criterion": 1,
+          "subject": "Five-point release enforcement",
+          "status": "satisfied_in_approved_claim_scope",
+          "evidence": [
+            "scripts/check-events.mjs, scripts/v4-baseline.mjs and scripts/release-certification.mjs bind exact weighted probabilities/states, independent fixtures, finite randomness and runtime/claim/horizon pins.",
+            "verifyCorpusCaptures independently reconstructs stored verdicts before releaseCertification; CLI/library separation removes prior evaluation cycle."
+          ],
+          "finalEvidence": [
+            ".audit/final-result.json",
+            ".audit/final-repeat-validation.json",
+            ".audit/launcher-final.json",
+            "reports/release.json"
+          ]
+        },
+        {
+          "criterion": 2,
+          "subject": "Mandatory regressions and no certified known mismatch",
+          "status": "satisfied_in_approved_claim_scope",
+          "evidence": [
+            "PokeBench PB13 and mechanicsGate require both verified Gen9 profiles; releaseCertification requires all five mandatory family scopes and zero candidate/oracle/prior regressions.",
+            "test/battle-events.test.mjs, test/v4-baseline.test.mjs and test/release-certification.test.mjs plant missing/stale/mismatched evidence, altered probabilities, states, branches and claims."
+          ],
+          "finalEvidence": [
+            ".audit/final-result.json",
+            ".audit/final-repeat-validation.json",
+            ".audit/launcher-final.json",
+            "reports/release.json"
+          ]
+        },
+        {
+          "criterion": 3,
+          "subject": "Reproducible scoped readiness and honest accounting",
+          "status": "satisfied_in_approved_claim_scope",
+          "evidence": [
+            "releaseCertification receipt lists exact certified scopes and controlled matchups, pins, evidence identities, partial coverage and unresolved reasons separately from sourceCorpus.",
+            "test/release-certification.test.mjs preserves incomplete560 and unknown matchups; repeatability alone is insufficient."
+          ],
+          "finalEvidence": [
+            ".audit/final-result.json",
+            ".audit/final-repeat-validation.json",
+            ".audit/launcher-final.json",
+            "reports/release.json"
+          ]
+        },
+        {
+          "criterion": 4,
+          "subject": "Immutable update admission and prior differential",
+          "status": "satisfied_in_approved_claim_scope",
+          "evidence": [
+            "scripts/release-certification.mjs compares prior mandatory outcome identities and certified matchup requirements; copies tested runtime/dependencies/evidence under content identity, verifies copied bytes, and atomically updates latest under admission lock.",
+            "Historical mechanics anchor explicitly has releaseReady:false. Current candidate and frozen baseline use their own installed dependency pins.",
+            "test/release-certification.test.mjs rejects failed/stale/tampered/after-test runtime or guard updates and preserves earlier snapshot bytes."
+          ],
+          "finalEvidence": [
+            ".audit/final-result.json",
+            ".audit/final-repeat-validation.json",
+            ".audit/launcher-final.json",
+            "reports/release.json"
+          ]
+        },
+        {
+          "criterion": 5,
+          "subject": "Known-failure controls and fixture independence",
+          "status": "satisfied_in_approved_claim_scope",
+          "evidence": [
+            "test/battle-events.test.mjs rejects altered multiplicity, incomplete branches, nested training outcomes and KO attribution.",
+            "test/v4-baseline.test.mjs controlled test rejects independent oracle/state/pin failures and missing runtime pins.",
+            "test/release-certification.test.mjs rejects changed review bytes, missing raw verification, invented rows, oracle mismatch, missing mandatory scopes and altered prior outputs.",
+            "scripts/controlled-oracle.mjs imports public calculator/built-in data and no candidate/simulator modules; independent literal oracle regression tests exist."
+          ],
+          "finalEvidence": [
+            ".audit/final-result.json",
+            ".audit/final-repeat-validation.json",
+            ".audit/launcher-final.json",
+            "reports/release.json"
+          ]
+        },
+        {
+          "criterion": 6,
+          "subject": "Independent Champions readiness",
+          "status": "satisfied_in_approved_claim_scope",
+          "evidence": [
+            "releaseCertification computes releaseReady only for Gen9OU and Gen9NationalDex; each Champions profile retains its own availability/unresolved evidence.",
+            "test/release-certification.test.mjs demonstrates Gen9 readiness with one Champions profile unavailable and another unresolved, without profile substitution.",
+            "test/pokebench.test.mjs tests Gen9 readiness independent of missing Champions proof."
+          ],
+          "finalEvidence": [
+            ".audit/final-result.json",
+            ".audit/final-repeat-validation.json",
+            ".audit/launcher-final.json",
+            "reports/release.json"
+          ]
+        },
+        {
+          "criterion": 7,
+          "subject": "Tools, contexts, sandbox, skills and routing",
+          "status": "satisfied_in_approved_claim_scope",
+          "evidence": [
+            "releaseCompatibility and test/profile.test.mjs, test/calculation-context.test.mjs, test/sandbox.test.mjs, test/verify.test.mjs and test/slots.test.mjs exercise existing contracts and6core/14full parity.",
+            "releaseCompatibility compares .agents/skills bytes; docs/skill-scenarios.md and receipt preserve historical8/8 provenance with no fresh claim.",
+            ".audit/probe-release.mjs reviewed for latest/explicit × full/core actual launcher observations and independent literal gateway comparison."
+          ],
+          "finalEvidence": [
+            ".audit/final-result.json",
+            ".audit/final-repeat-validation.json",
+            ".audit/launcher-final.json",
+            "reports/release.json"
+          ]
+        },
+        {
+          "criterion": 8,
+          "subject": "Forum database evaluation isolation",
+          "status": "satisfied_in_approved_claim_scope",
+          "evidence": [
+            "docs/adr/0001-isolate-forum-knowledge.md remains in force. PokeBench input/harness/corpus identities enumerate source/tests/benchmark/runtime files, not .poke-lab/forum.sqlite.",
+            "Runtime/evidence snapshot copy selects explicit tested runtime and corpus artifacts. Receipt declares forumDatabaseIncluded:false.",
+            "test/forum-publish.test.mjs forum-only refresh leaves V2 data/context/pending verification/engine outputs unchanged."
+          ],
+          "finalEvidence": [
+            ".audit/final-result.json",
+            ".audit/final-repeat-validation.json",
+            ".audit/launcher-final.json",
+            "reports/release.json"
+          ]
+        }
+      ],
+      "remainingGaps": []
+    }
+  },
+  "artifactHashes": {
+    ".audit/final-result.json": "7a4834a43ff3e564fa1d5ff72e7b8e987bf7b0549c143aebecf28d366965c03f",
+    ".audit/final-repeat-validation.json": "ca3c652efc250abb91c930b6bb50b957ffffb7b0bb2a957f135fd256cc99c4a5",
+    ".audit/launcher-final.json": "45a32c553a577cc6d7800ace5708806e36e88c973977d9156ccb6c3b0d880f54",
+    ".audit/verify-final-exit.json": "420d0b86662fc0dc3d1e287aaca3ac7117756ff7ce8b6b72238d3f92e9a4a48b",
+    ".audit/final-success.log": "080502d40612799d739aaf94bffdcce3f8ca55b26c46d5411da9981edf220904",
+    ".audit/compatibility-exact.json": "581d383c8f6d84d6af1845aaf32b5b6eb6e2f8dc8a4b6a18c76cc7bd1db8e1ba",
+    ".audit/final-oracle-prefix.json": "ed466d4005c24d0ac00f250a4bedbadde5b01ec8e927b863053f8b8418ef6ad3",
+    "reports/release.json": "924c09ff516bae1ab3de17d8ac6fe6e512a38463a722e1eb6e97067d6d670fc4",
+    "reports/pokebench.json": "aa6adf313537fba460a757e39ccc04710e24964bccf0748f8094ea67eee790b9",
+    "reports/v4-corpus.json": "79c0ce05b8ad5c44cbc4e4e36d512021d279dfb4ba057b69b7f27fdca2696976"
+  }
+}

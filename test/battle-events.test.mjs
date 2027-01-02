@@ -14,6 +14,9 @@ test('explicit single-hit evidence preserves every weighted roll and both combat
   assert.equal(data.branches.length, 7);
   assert.equal(data.claims[0].certified, true);
   assert.deepEqual(data.claims[0].evidence.independentCases, ['gen9ou-tackle']);
+  const invented = structuredClone({data, status});
+  invented.data.branches[0].knockoutBy = 'attacker';
+  assert.throws(() => checkCase(cases.find(row => row.id === 'gen9ou-tackle'), invented), /knockout attribution/);
   for (const branch of data.branches) {
     const hits = expected.rolls.filter(roll => roll === branch.damage[0]).length;
     assert.equal(branch.probability.numerator * 16, hits * branch.probability.denominator);
@@ -39,6 +42,32 @@ test('partial damage cannot establish a two-hit minimum, and a stale horizon can
   assert.equal(altered.data.claims[0].reasons[0].code, 'missing_evidence');
   assert.equal(altered.data.claims[0].certified, false);
   assert.equal(altered.data.claims[0].evidence.pokeBenchEvidence, null);
+});
+
+test('training literal checks reject altered nested probabilities, states and KO attribution', async t => {
+  const client = await connect(t, {profile: 'full'});
+  for (const id of ['gen9ou-ohko', 'gen9ou-two-hit-ko', 'gen9ou-outspeed']) {
+    const row = cases.find(row => row.id === id);
+    const output = await call(client, row.tool, row.input);
+    checkCase(row, output);
+    if (row.input.target === 'outspeed') {
+      const changed = structuredClone(output);
+      changed.data.evaluation.attackerSpeed = 999;
+      assert.throws(() => checkCase(row, changed));
+      continue;
+    }
+    for (const alter of [
+      branch => { branch.probability = {numerator: 9, denominator: 7}; },
+      branch => { branch.state.defender.hp = 99999; },
+      branch => { branch.knockoutBy = 'defender'; },
+    ]) {
+      const changed = structuredClone(output);
+      alter(changed.data.evaluation.branches[0]);
+      assert.throws(() => checkCase(row, changed));
+    }
+    const previous = await call(client, row.tool, {...row.input, maxEV: row.expected.minimumEV - 1});
+    assert.equal(previous.data.candidate?.outcome ?? previous.data.outcome, 'unreachable');
+  }
 });
 
 test('declared bench switches preserve each member and reject contradictory history', async t => {

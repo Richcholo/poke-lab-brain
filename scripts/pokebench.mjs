@@ -1,10 +1,15 @@
 import assert from 'node:assert/strict';
-import {readFile, readdir, mkdir, writeFile, unlink, mkdtemp, rm, realpath} from 'node:fs/promises';
+import {readFile, readdir, mkdir, writeFile, unlink, mkdtemp, rm, realpath, symlink} from 'node:fs/promises';
 import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {fileURLToPath, pathToFileURL} from 'node:url';
-import {resolve} from 'node:path';
+import {resolve, dirname} from 'node:path';
+import {authorControlledCorpus, executeControlledCorpus, corpusComparison, deriveCorpus} from './v4-baseline.mjs';
+import {oracleIdentity} from './controlled-oracle.mjs';
+import {releaseReview, releaseCompatibility, releaseCertification, verifyCorpusCaptures, priorSnapshot, readSnapshot, snapshotProfiles, admitSnapshot} from './release-certification.mjs';
 import {tmpdir} from 'node:os';
+import {gzipSync} from 'node:zlib';
+import {normalizeEvidence} from './benchmark-evidence.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 async function inputs(directory) {
@@ -19,19 +24,6 @@ async function inputs(directory) {
 export function normalizedResults(output) {
   return output.trim().split(/\r?\n/).filter(Boolean).map(line => JSON.parse(line))
     .sort((a, b) => a.name.localeCompare(b.name) || a.type.localeCompare(b.type));
-}
-export function normalizeEvidence(value) {
-  if (Array.isArray(value)) return value.map(normalizeEvidence);
-  if (value && typeof value === 'object') {
-    return Object.fromEntries(Object.entries(value).map(([key, child]) => [key,
-      typeof value.url === 'string' && value.url.startsWith('file:') && key === 'retrievedAt' ? '<local-file-mtime>' :
-        normalizeEvidence(child)]));
-  }
-  if (typeof value === 'string' && value.startsWith('file:')) {
-    const url = new URL(value);
-    return `file:///<workspace>/${url.pathname.split('/').at(-1)}`;
-  }
-  return value;
 }
 export function parseImportable(text) {
   assert.ok(typeof text === 'string' && Buffer.byteLength(text) <= 65536 && text.trim(), 'Invalid importable size or empty input');
@@ -269,8 +261,9 @@ export async function eventEvidence(outputs, format) {
     const profile = pins.profiles.find(entry => entry.id === row.format);
     assert.ok(profile?.available && profile.identity === evidence.profileIdentity &&
       evidence.adapterIdentity === pins.adapter.identity && evidence.fixtureIdentity === profile.fixtureIdentity, 'Stale pins: ' + row.id);
-    const record = verified[row.format] ??= {profileIdentity: profile.identity, scopes: {}};
+    const record = verified[row.format] ??= {profileIdentity: profile.identity, scopes: {}, outcomes: {}};
     record.scopes[row.id] = claimIdentity(profile.identity, claim, state, status, outcome);
+    record.outcomes[row.id] = createHash('sha256').update(JSON.stringify({claim, state, status, outcome})).digest('hex');
   }
   return verified;
 }
@@ -299,6 +292,135 @@ export function gen9Readiness(review, cases, profiles) {
   return {gen9DeterministicPassed, releaseReady: review === 'approved' && gen9DeterministicPassed && gen9.every(entry => entry.releaseReady)};
 }
 
+export async function competitiveCorpus(baseline, {authorOnly = false, mechanicsGate = null} = {}) {
+  if (!baseline.current) return {status: 'unavailable', releaseReady: false, closureReady: false,
+    message: 'Pinned local corpus inputs are absent or invalid; historical incomplete accounting is retained.'};
+  const contract = JSON.parse(await readFile(resolve(root, 'benchmarks/derived-corpus.json'), 'utf8'));
+  const manifest = JSON.parse(await readFile(resolve(root, 'benchmarks/default-profiles.json'), 'utf8'));
+  const replay = JSON.parse(await readFile(resolve(root, 'benchmarks/replay.json'), 'utf8'));
+  const input = JSON.parse(await readFile(resolve(root, manifest.localManifest), 'utf8'));
+  const samples = [];
+  const digest = value => createHash('sha256').update(value).digest('hex');
+  for (const sample of replay.samples) {
+    const bytes = await readFile(resolve(root, '.local/replay', sample.localFile));
+    assert.equal(digest(bytes), sample.sha256, 'Source changed after baseline validation');
+    samples.push({...sample, ...adaptPokepaste(sample.pasteUrl, new TextDecoder('utf-8', {fatal: true}).decode(bytes))});
+  }
+  assert.equal(digest(await readFile(resolve(root, manifest.localManifest))), manifest.sha256, 'Source manifest changed after baseline validation');
+  const derived = deriveCorpus(input, samples, baseline.pins);
+  assert.equal(derived.identity, contract.identity, 'Unpinned derived corpus: ' + derived.identity);
+  const corpus = authorControlledCorpus(derived, await oracleIdentity());
+  const denominators = contract.formats.map(({format}) => ({format,
+    scenarios: corpus.scenarios.filter(row => row.format === format).length,
+    rosters: corpus.rosters.filter(row => row.format === format).length, matchups: corpus.matchups.filter(row => row.format === format).length}));
+  assert.deepEqual(denominators, contract.formats, 'Derived corpus denominators differ');
+  const local = resolve(root, '.local/replay/v4-corpus');
+  await mkdir(local, {recursive: true});
+  const corpusFile = resolve(local, corpus.identity + '.json');
+  await writeFile(corpusFile, JSON.stringify(corpus) + '\n', {mode: 0o600});
+  if (authorOnly) {
+    const frozen = {schemaVersion: 1, derivedIdentity: derived.identity, identity: corpus.identity, oracle: corpus.oracle,
+      policy: corpus.policy, formats: denominators, claims: Object.keys(corpus.claims).length,
+      expectedClaims: Object.values(corpus.claims).filter(row => row.expected.status === 'exact').length};
+    await writeFile(resolve(root, 'benchmarks/controlled-corpus.json'), JSON.stringify(frozen, null, 2) + '\n');
+    return frozen;
+  }
+  const controlledContract = JSON.parse(await readFile(resolve(root, 'benchmarks/controlled-corpus.json'), 'utf8'));
+  assert.equal(corpus.identity, controlledContract.identity, 'Unpinned controlled corpus: ' + corpus.identity);
+  const offline = resolve(root, 'test/offline.mjs');
+  const env = {...process.env, NODE_OPTIONS: ((process.env.NODE_OPTIONS ?? '') + ' --import=' + pathToFileURL(offline).href).trim()};
+  for (const key of ['NODE_TEST_CONTEXT', 'POKE_LAB_INDEX', 'TEST_UPSTREAM', 'POKEBENCH_CAPTURE']) delete env[key];
+  const git = args => {
+    const child = spawnSync('git', args, {cwd: root, maxBuffer: 8_000_000});
+    assert.equal(child.status, 0, child.stderr?.toString());
+    return child.stdout;
+  };
+  const sourceFiles = git(['ls-tree', '-r', '--name-only', contract.baselineRevision, 'src', 'package.json', 'package-lock.json', 'tsconfig.json'])
+    .toString().trim().split(/\r?\n/);
+  const currentFiles = [...await inputs('src'), 'package.json', 'package-lock.json', 'tsconfig.json'].sort();
+  const runtimes = [];
+  const runs = {baseline: [], candidate: []};
+  const packages = (await (await import('../dist/engine-profiles.js')).engineProfiles()).packages;
+  const anchor = await readFile(resolve(root, '.local/releases/anchor.json'), 'utf8').then(JSON.parse).catch(error => {
+    if (error.code === 'ENOENT') return null;
+    throw error;
+  });
+  const original = anchor && await readSnapshot(resolve(root, '.local/releases'), anchor.id);
+  const baselinePackages = original && (await snapshotProfiles(resolve(original.directory, 'runtime'))).packages;
+  for (const kind of ['baseline', 'candidate']) {
+    const dependencyRoot = kind === 'baseline' && original ? resolve(original.directory, 'runtime/node_modules') : resolve(root, 'node_modules');
+    const pinnedPackages = kind === 'baseline' && original ? baselinePackages : packages;
+    const files = [];
+    const evidenceFiles = kind === 'baseline' ? [] : [...await inputs('benchmarks'), 'scripts/check-events.mjs', 'test/battle-events.test.mjs',
+      'test/champions.test.mjs', 'test/scoped-validation.test.mjs', 'test/audit.test.mjs'];
+    for (const file of [...(kind === 'baseline' ? sourceFiles : currentFiles), ...evidenceFiles]) {
+      files.push({file, bytes: kind === 'baseline' ? git(['show', contract.baselineRevision + ':' + file]) : await readFile(resolve(root, file))});
+    }
+    const sourceIdentity = digest(Buffer.concat([Buffer.from(JSON.stringify(pinnedPackages)),
+      ...files.flatMap(({file, bytes}) => [Buffer.from(file + '\0'), bytes, Buffer.from('\0')])]));
+    const directory = resolve(local, 'runtimes', sourceIdentity);
+    await mkdir(directory, {recursive: true});
+    for (const {file, bytes} of files) {
+      await mkdir(dirname(resolve(directory, file)), {recursive: true});
+      await writeFile(resolve(directory, file), bytes);
+    }
+    try { await symlink(dependencyRoot, resolve(directory, 'node_modules'), 'junction'); }
+    catch (error) { if (error.code !== 'EEXIST') throw error; }
+    assert.equal(await realpath(resolve(directory, 'node_modules')), await realpath(dependencyRoot), 'Unexpected runtime dependency location');
+    const installed = await installedReplayDependencies(directory);
+    const lock = JSON.parse(await readFile(resolve(directory, 'package-lock.json'), 'utf8'));
+    const runtimePackages = pinnedPackages.filter(row => Object.hasOwn(installed, row.name));
+    assert.ok(runtimePackages.every(row => row.available && row.integrity === lock.packages['node_modules/' + row.name]?.integrity), 'Pinned installed corpus runtime differs');
+    const build = spawnSync(process.execPath, [resolve(dependencyRoot, 'typescript/bin/tsc'), '--project', resolve(directory, 'tsconfig.json')],
+      {cwd: directory, env, encoding: 'utf8', timeout: 120_000});
+    assert.equal(build.status, 0, build.stdout + build.stderr);
+    const implementation = [];
+    for (const file of (await readdir(resolve(directory, 'dist'))).filter(file => file.endsWith('.js')).sort()) {
+      implementation.push({file, sha256: digest(await readFile(resolve(directory, 'dist', file)))});
+    }
+    const runtime = {kind, revision: kind === 'baseline' ? contract.baselineRevision : git(['rev-parse', 'HEAD']).toString().trim(),
+      sourceIdentity, implementationIdentity: digest(JSON.stringify(implementation)), implementation,
+      lockfileIdentity: digest(await readFile(resolve(directory, 'package-lock.json'))), installed, packages: runtimePackages,
+      node: process.version, platform: process.platform, arch: process.arch};
+    for (let repeat = 0; repeat < 2; repeat++) {
+      const workspace = await mkdtemp(resolve(local, kind + '-' + repeat + '-'));
+      const output = resolve(workspace, 'attempts.json');
+      const child = spawnSync(process.execPath, ['--import', pathToFileURL(offline).href, fileURLToPath(new URL('./pokebench-cli.mjs', import.meta.url)),
+        '--corpus-worker', directory, corpusFile, output],
+      {cwd: directory, env: {...env, POKE_LAB_ROOT: workspace, POKE_LAB_TOOL_PROFILE: 'full'}, encoding: 'utf8', timeout: 1_800_000});
+      assert.equal(child.status, 0, child.stdout + child.stderr);
+      const captured = JSON.parse(await readFile(output, 'utf8'));
+      assert.equal(captured.corpusIdentity, corpus.identity, 'Worker evaluated another corpus');
+      assert.equal(captured.evidence.length, Object.keys(corpus.claims).length, 'Missing raw claim evidence');
+      runtime.captures ??= [];
+      runtime.captures.push({workspace, evidenceIdentity: digest(JSON.stringify(captured.evidence)), claims: captured.evidence.length});
+      runs[kind].push(normalizeEvidence(captured.rows));
+    }
+    assert.deepEqual(runs[kind][0], runs[kind][1], kind + ' corpus attempts are not deterministic');
+    for (const {file, bytes} of files) assert.deepEqual(await readFile(resolve(directory, file)), bytes, 'Snapshot changed during attempts');
+    for (const {file, sha256} of implementation) assert.equal(digest(await readFile(resolve(directory, 'dist', file))), sha256, 'Runtime changed during attempts');
+    runtimes.push(runtime);
+  }
+  const comparison = corpusComparison(corpus, runs.baseline[0], runs.candidate[0]);
+  const closureReady = comparison.coverageGainReady && mechanicsGate?.passed === true && mechanicsGate.formats.length === 2 &&
+    ['gen9ou', 'gen9nationaldex'].every(id => mechanicsGate.formats.some(row => row.id === id && row.verified && row.certifiedScopes.length));
+  const report = {schemaVersion: 1, corpusIdentity: corpus.identity, corpusFile: '.local/replay/v4-corpus/' + corpus.identity + '.json',
+    sourcePins: corpus.sourcePins, derivedIdentity: derived.identity, expansions: derived.expansions.length, denominators,
+    oracle: corpus.oracle, policy: corpus.policy, claims: Object.keys(corpus.claims).length,
+    independentExpectedClaims: Object.values(corpus.claims).filter(row => row.expected.status === 'exact').length,
+    network: 'denied', deterministic: true, repeatsPerRuntime: 2, timeoutMsPerRun: 1_800_000, bounds: corpus.bounds,
+    harnessIdentity: digest(Buffer.concat(await Promise.all(['pokebench.mjs', 'pokebench-cli.mjs', 'benchmark-evidence.mjs']
+      .map(file => readFile(new URL(file, import.meta.url)))))),
+    boundaryIdentity: digest(await readFile(resolve(root, 'scripts/v4-baseline.mjs'))),
+    oracleImplementationIdentity: digest(await readFile(resolve(root, 'scripts/controlled-oracle.mjs'))), offlineGuardIdentity: digest(await readFile(offline)),
+    evidenceIdentity: digest(JSON.stringify(runs)), runtimes, ...comparison, mechanicsGate, closureReady};
+  for (const sample of replay.samples) assert.equal(digest(await readFile(resolve(root, '.local/replay', sample.localFile))), sample.sha256, 'Original importable changed');
+  assert.equal(digest(await readFile(resolve(root, manifest.localManifest))), manifest.sha256, 'Original 560-row corpus changed');
+  await writeFile(resolve(local, 'results.json'), JSON.stringify({report, runs}, null, 2) + '\n', {mode: 0o600});
+  await writeFile(resolve(root, 'reports/v4-corpus.json'), JSON.stringify(report, null, 2) + '\n', {mode: 0o600});
+  return report;
+}
+
 export async function benchmark() {
   const manifest = JSON.parse(await readFile(new URL('../benchmarks/pokebench.json', import.meta.url), 'utf8'));
   assert.deepEqual(manifest.cases.map(entry => entry.id), Array.from({length: 15}, (_, index) => `PB${String(index + 1).padStart(2, '0')}`));
@@ -308,7 +430,9 @@ export async function benchmark() {
   }
   await mkdir(resolve(root, 'reports'), {recursive: true});
   const inputFiles = [...await inputs('test'), ...await inputs('src'), ...await inputs('benchmarks'), 'scripts/pokebench.mjs',
-    'scripts/benchmark-reporter.mjs', 'scripts/check-events.mjs', 'scripts/v4-baseline.mjs', 'package-lock.json'].sort();
+    'scripts/pokebench-cli.mjs', 'scripts/benchmark-evidence.mjs', 'package.json',
+    'scripts/benchmark-reporter.mjs', 'scripts/check-events.mjs', 'scripts/v4-baseline.mjs', 'scripts/controlled-oracle.mjs',
+    'scripts/release-certification.mjs', 'package-lock.json'].sort();
   const inputDigest = createHash('sha256');
   for (const file of inputFiles) inputDigest.update(file).update('\0').update(await readFile(resolve(root, file))).update('\0');
   const cases = [];
@@ -370,23 +494,76 @@ export async function benchmark() {
       return {...proof, claim: row.tool === 'ev_benchmark' ? 'training' : row.tool, family: row.family, horizon: row.input.context.horizon};
     });
   }
+  const derivedCorpus = await competitiveCorpus(baseline, {mechanicsGate: {benchmark: 'PB13',
+    passed: cases.find(row => row.id === 'PB13')?.passed === true,
+    evidenceHash: cases.find(row => row.id === 'PB13')?.evidenceHash,
+    formats: profiles.filter(row => ['gen9ou', 'gen9nationaldex'].includes(row.id))}});
   const report = {schemaVersion: 2, versions: manifest.versions, inputDigest: inputDigest.digest('hex'), profile: manifest.profile, network: 'denied',
-    baseline, profiles, adapterIdentity: pins.adapter.identity, fixtureIdentity: pins.fixtures.identity, pinsIdentity: pins.pinsIdentity,
+    baseline, derivedCorpus, profiles, adapterIdentity: pins.adapter.identity, fixtureIdentity: pins.fixtures.identity, pinsIdentity: pins.pinsIdentity,
     review: manifest.review, deterministicPassed: cases.every(entry => entry.passed) && profiles.every(entry => entry.verified),
     ...gen9Readiness(manifest.review, cases, profiles),
-    blockers: ['Independent review of the benchmark expected-result references is pending.',
-      'Independent review of the clean-tree v1/v2 compatibility replay adapter is pending.',
-      'Complete threat-state evidence for certified numeric coverage is required; approved local profiles keep all scenario verdicts unknown because source fields are missing.'], cases};
+    blockers: [], cases};
+  const store = resolve(root, '.local/releases');
+  const paired = JSON.parse(await readFile(resolve(root, '.local/replay/v4-corpus/results.json'), 'utf8'));
+  assert.deepEqual(paired.report, derivedCorpus);
+  const review = await releaseReview();
+  const compatibility = await releaseCompatibility();
+  const prior = await priorSnapshot(store);
+  const checked = await verifyCorpusCaptures(derivedCorpus);
+  assert.deepEqual(checked.runs, paired.runs, 'Paired result rows differ from raw capture reconstruction');
+  const release = releaseCertification(report, {review, compatibility, prior,
+    rows: checked.runs.candidate[0], corpus: checked.corpus, rawVerified: true,
+    referenceOutcomes: Object.fromEntries(Object.entries(candidate).map(([id, proof]) => [id, proof.outcomes]))});
+  report.release = release;
+  report.profiles = release.profiles;
+  report.review = review.status;
+  report.releaseReady = release.releaseReady;
+  report.blockers = [...new Set(release.profiles.filter(row => ['gen9ou', 'gen9nationaldex'].includes(row.id)).flatMap(row => row.blockers))];
+  if (release.releaseReady) {
+    const runtime = derivedCorpus.runtimes.find(row => row.kind === 'candidate');
+    const artifacts = [{file: 'paired-results.json', source: resolve(root, '.local/replay/v4-corpus/results.json')},
+      {file: 'offline.mjs', source: resolve(root, 'test/offline.mjs')},
+      {file: 'controlled-corpus.json', source: resolve(root, derivedCorpus.corpusFile)}];
+    for (const runtime of derivedCorpus.runtimes) for (const [repeat, capture] of runtime.captures.entries()) {
+      artifacts.push({file: runtime.kind + '-' + repeat, source: capture.workspace});
+    }
+    report.admission = await admitSnapshot(store, {receipt: release, expectedRuntime: {...runtime, profiles}, expectedEvidence: {report: derivedCorpus, runs: checked.runs},
+      runtime: resolve(root, '.local/replay/v4-corpus/runtimes', runtime.sourceIdentity), artifacts});
+  } else report.admission = {status: 'unresolved', previous: prior?.id ?? null};
+  await writeFile(resolve(root, 'reports/release.json'), JSON.stringify({release, admission: report.admission}, null, 2));
   await writeFile(resolve(root, 'reports/pokebench.json'), `${JSON.stringify(report, null, 2)}\n`, {mode: 0o600});
   return report;
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+export async function runCorpusWorker(directory, corpusFile, output) {
+  const corpus = JSON.parse(await readFile(corpusFile, 'utf8'));
+  const {identity, ...materialized} = corpus;
+  assert.equal(createHash('sha256').update(JSON.stringify(materialized)).digest('hex'), identity, 'Materialized corpus changed');
+  const {Client} = await import('@modelcontextprotocol/sdk/client/index.js');
+  const {StdioClientTransport} = await import('@modelcontextprotocol/sdk/client/stdio.js');
+  const transport = new StdioClientTransport({command: process.execPath,
+    args: ['--preserve-symlinks', '--import', new URL('../test/offline.mjs', import.meta.url).href, resolve(directory, 'dist/server.js')],
+    cwd: directory, env: {...process.env, POKE_LAB_TOOL_PROFILE: 'full'}, stderr: 'pipe'});
+  let diagnostics = '';
+  transport.stderr.on('data', chunk => { diagnostics = (diagnostics + chunk).slice(-4000); });
+  const client = new Client({name: 'pokebench-controlled-corpus', version: '1'});
+  let rows;
+  const evidence = [];
+  const evidenceDirectory = resolve(dirname(output), 'evidence');
+  await mkdir(evidenceDirectory);
   try {
-    const args = process.argv.slice(2);
-    assert.ok(args.length === 0 || (args.length === 3 && args[0] === '--replay' && args[1] === '--v1-root'),
-      'Usage: node scripts/pokebench.mjs [--replay --v1-root <isolated-v1-archive>]');
-    const report = args.length ? await replay({v1Root: resolve(args[2])}) : await benchmark();
-    console.log(JSON.stringify(report, null, 2));
-    if (!(report.gen9DeterministicPassed ?? (report.deterministic && report.pinnedBaselineMatches))) process.exitCode = 1;
-  } catch (error) { console.error(error instanceof Error ? error.message : error); process.exitCode = 1; }
+    await client.connect(transport);
+    const status = await client.callTool({name: 'status', arguments: {}});
+    const runtimePins = status.structuredContent?.data?.engineProfiles;
+    rows = await executeControlledCorpus(corpus, {runtimePins, capture: async (id, output) => {
+      const bytes = Buffer.from(JSON.stringify(output));
+      const sha256 = createHash('sha256').update(bytes).digest('hex');
+      await writeFile(resolve(evidenceDirectory, id + '.json.gz'), gzipSync(bytes), {mode: 0o600});
+      evidence.push({id, sha256, bytes: bytes.length});
+    }, callTool: async (name, args) => {
+      const result = await client.callTool({name, arguments: args}, undefined, {timeout: 120_000});
+      return result.isError ? {isError: true, message: JSON.stringify(result.content)} : result.structuredContent;
+    }});
+  } catch (error) { throw new Error(error.message + '\n' + diagnostics); }
+  finally { await client.close(); }
+  await writeFile(output, JSON.stringify({corpusIdentity: identity, rows, evidence}) + '\n', {mode: 0o600});
 }

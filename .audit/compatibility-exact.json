@@ -1,0 +1,24 @@
+{
+  "exitCode": 0,
+  "files": [
+    "test/profile.test.mjs",
+    "test/calculation-context.test.mjs",
+    "test/verify.test.mjs",
+    "test/sandbox.test.mjs",
+    "test/slots.test.mjs",
+    "test/forum-publish.test.mjs",
+    "test/engine-profiles.test.mjs",
+    "test/mcp-skills.test.mjs",
+    "test/routing.test.mjs",
+    "test/skills.test.mjs",
+    "test/release-certification.test.mjs"
+  ],
+  "counts": {
+    "tests": 53,
+    "pass": 53,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  }
+}

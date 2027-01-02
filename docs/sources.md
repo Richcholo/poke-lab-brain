@@ -15,6 +15,34 @@ permission to republish copyrighted content.
 | [Smogon monthly stats](https://www.smogon.com/stats/) | Monthly `FORMAT-RATING.txt` tables; rank, species, usage percent, raw count. Live 2026-11 National Dex table verified | Aggregate statistics described as public domain by pkmn; attribute Smogon statistics project |
 | [Pinkacross: Teambuilding Guides](https://www.youtube.com/playlist?list=PL57P8Xu1wTD2I15pQyEEuHNNejvuRAex-) | Reviewed all 45 local machine transcripts and removed them after approval. The [coverage ledger](playlist-coverage.md) retains timestamped lessons, citations, exclusions and uncertainties. | Creator attribution and links with original lesson summaries only; raw transcripts/audio are not redistributed. No access-control circumvention |
 
+Replay-source feasibility was checked separately on 2027-01-02.
+[FullLifeGames ReplayScouter](https://fulllifegames.com/Tools/ReplayScouter/#/replayScouter?format=gen9ou)
+returned public game links for `gen9ou` and `gen9nationaldex`. A bounded, unweighted
+sample of 37 public replay JSON files was captured locally, 10 OU and 27 National Dex.
+The ignored `.local/replay/replay-scouter/selection.json` records the exact selection.
+Its `manifest.json` records each URL, acquisition time, byte count, SHA-256 identity,
+and unresolved status. Raw logs and extracted observations remain local.
+
+These logs provide observed event histories, not complete calculation inputs.
+Every captured log uses HP Percentage Mod and omits the original complete sets.
+ReplayScouter combines observations across games; its team export can list more than
+four moves for one member. Neither that export nor absent replay fields establish
+the source sets, hidden state, pinned runtime, or independent literal expectations.
+The approved sparse-stat interpretations in ADR 0003 do not establish hidden replay
+spreads. No captured replay has an established correspondence to a frozen corpus
+matchup. The original 560 scenarios and derived 1,680 matchups retain their identities
+and unresolved results. Replays can guide additional fixtures after explicit inputs,
+bounded histories, and independent expectations are established. Replay agreement
+alone cannot satisfy ADR 0002 or ADR 0003.
+
+[ADR 0004](adr/0004-author-controlled-corpus-benchmarks.md) defines a separate authored
+controlled benchmark. Its oracle uses `smogon/damage-calc` 0.12.0, commit
+`d7a69cf40616057ef40faf7623df7a628e58b535`, with its built-in Gen 9 data. The pin
+includes archive integrity, installed bytes and oracle implementation identity.
+Expected outcomes are generated without candidate or simulator imports or outputs.
+Calculator arithmetic lineage is shared. Unsupported state transitions remain unknown.
+This controlled evidence does not recover source histories or alter replay conclusions.
+
 Playlist review uses locally generated `Systran/faster-whisper-small.en` ASR,
 `faster-whisper` 1.2.1, CPU int8. Machine text is fallible: review does not establish
 visual coverage, exact names, or independent mechanics verification. Timestamp ranges

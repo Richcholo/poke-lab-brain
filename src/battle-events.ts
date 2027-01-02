@@ -20,6 +20,21 @@ const triggers = new Map([['dauntlessshield', 'shieldBoost'], ['intrepidsword', 
 const abilities = new Set(['synchronize', 'pressure', 'goodasgold', 'moldbreaker', 'teravolt', 'turboblaze',
   'regenerator', 'blaze', 'technician', 'overgrow', 'thickfat', ...triggers.keys()]);
 const actions = new Set(['tackle', 'nightslash', 'shadowclaw', 'thunderwave', 'defog', 'courtchange', 'tidyup']);
+const controlledAbilities = new Set(['baddreams', 'magicguard', 'magicbounce', 'quarkdrive', 'protosynthesis',
+  'waterabsorb', 'voltabsorb', 'levitate', 'flashfire', 'torrent', 'multiscale', 'shadowshield', 'vesselofruin',
+  'swordofruin', 'beadsofruin', 'tabletsofruin', 'contrary', 'unaware', 'filter', 'solidrock', 'prismarmor',
+  'hugepower', 'purepower', 'adaptability', 'sharpness', 'toughclaws', 'ironfist', 'strongjaw', 'megalauncher',
+  'shellarmor', 'battlearmor', 'soundproof', 'bulletproof', 'overcoat', 'innerfocus', 'sturdy', 'terashell',
+  'intimidate', 'static', 'flamebody']);
+const controlledItems = new Set(['blacksludge', 'heavydutyboots', 'choiceband', 'choicespecs', 'choicescarf',
+  'assaultvest', 'eviolite', 'earthplate', 'expertbelt', 'muscleband', 'wiseglasses', 'lightball', 'thickclub',
+  'charcoal', 'mysticwater', 'magnet', 'miracleseed', 'nevermeltice', 'blackbelt', 'poisonbarb', 'softsand',
+  'sharpbeak', 'twistedspoon', 'silverpowder', 'hardstone', 'spelltag', 'dragonfang', 'blackglasses', 'metalcoat',
+  'silkscarf', 'pixieplate', 'wellspringmask', 'lifeorb', 'rockyhelmet', 'focussash', 'airballoon']);
+const controlledActions = new Set(['pound', 'scratch', 'quickattack', 'extremespeed', 'bulletpunch', 'iceshard',
+  'machpunch', 'aquajet', 'shadowsneak', 'earthquake', 'stoneedge', 'powerwhip', 'aurasphere', 'dazzlinggleam',
+  'dragonpulse', 'psyshock', 'bodypress', 'foulplay', 'gyroball', 'electroball', 'heavyslam', 'hydropump',
+  'closecombat', 'headlongrush', 'makeitrain', 'superpower', 'dracometeor', 'overheat']);
 const championsActions = new Set(['earthquake', 'thunderwave', 'defog', 'courtchange']);
 const needRoll = Symbol('next damage roll');
 
@@ -29,16 +44,32 @@ export class Boundary extends Error {
 function requireState(value: unknown, message: string, code?: ContextFinding['code']): asserts value {
   if (!value) throw new Boundary(message, code);
 }
+function controlledWindow(input: Input) {
+  // shortcut: expanded mechanics use short clear action windows, widen with independent transition fixtures.
+  const context = input.context!;
+  return ['gen9ou', 'gen9nationaldex'].includes(context.format) && context.horizon.length <= 3 &&
+    context.horizon.every(event => event.event === 'action' && !event.activate) &&
+    !Object.values(input.field ?? {}).some(value => value && (typeof value !== 'object' || Object.values(value).some(Boolean))) &&
+    sides.every(side => {
+      const mon = input[side];
+      return !context[side]?.bench?.length && mon.health === 'full' && mon.status === '' &&
+        !Object.values(mon.boosts ?? {}).some(Boolean) && !mon.teraActive && !mon.isDynamaxed &&
+        new Set(context.horizon.filter(event => 'side' in event && event.side === side)
+          .map(event => event.event === 'action' ? event.move : '')).size <= 1;
+    });
+}
 
 function prepare(input: Input, side: Side) {
+  const controlled = controlledWindow(input);
   const past = input.context![side]!;
   const members: Member[] = [{combatant: input[side], history: past}, ...past.bench ?? []];
   const team = members.map(({combatant: mon, history}, index) => {
     const ability = id(mon.ability);
     const item = dex.items.get(mon.item);
     requireState(history.ability && history.item, side + ': ability condition and item history required.', 'missing_history');
-    requireState(abilities.has(ability) && !mon.abilityOn && !mon.alliesFainted, side + ': ability state outside tested event scope.');
-    requireState(!mon.item || getBerryResistType(item.name) || item.id === 'leftovers' || item.zMove || item.megaStone,
+    requireState((abilities.has(ability) || controlled && controlledAbilities.has(ability)) && !mon.abilityOn && !mon.alliesFainted, side + ': ability state outside tested event scope.');
+    requireState(!mon.item || getBerryResistType(item.name) || item.id === 'leftovers' || item.zMove || item.megaStone ||
+      controlled && controlledItems.has(item.id),
       side + ': unsupported item transitions.');
     requireState(!mon.status || ['brn', 'psn', 'par'].includes(mon.status), side + ': status needs more history.');
     const trigger = triggers.get(ability as 'dauntlessshield' | 'intrepidsword');
@@ -158,6 +189,7 @@ function replay(battle: Simulation, input: Input, gen: Generation, teams: Record
   const pair = {attacker: setup(battle, input, 'attacker', teams.attacker.members), defender: setup(battle, input, 'defender', teams.defender.members)};
   if (field.isMagicRoom) battle.field.addPseudoWeather('magicroom', battle.p1.active[0]);
   const supportedActions = gen.num === 0 ? championsActions : actions;
+  const controlled = controlledWindow(input);
   const attacker = numeric(gen, pair.attacker.current().mon);
   const defender = numeric(gen, pair.defender.current().mon);
   if ('attackerMove' in input || !('move' in input)) {
@@ -198,6 +230,20 @@ function replay(battle: Simulation, input: Input, gen: Generation, teams: Record
     if (typeof value === 'number') damage.push(value);
     return value;
   };
+  const selfDrops = battle.actions.selfDrops.bind(battle.actions);
+  battle.actions.selfDrops = (targets, source, move, moveData, isSecondary) => {
+    const previous = battle.random;
+    if (controlled && !isSecondary && moveData.self?.boosts &&
+        (moveData.self.chance === undefined || moveData.self.chance === 100)) {
+      // The simulator draws an unused roll even for guaranteed self-stage changes.
+      battle.random = (from, to) => {
+        battle.random = previous;
+        requireState(from === 100 && to === undefined, 'Unverified self-stage random effect.');
+        return 0;
+      };
+    }
+    try { selfDrops(targets, source, move, moveData, isSecondary); } finally { battle.random = previous; }
+  };
   let firstMove = true;
   for (const event of context.horizon) {
     if (event.event === 'residual') {
@@ -217,7 +263,7 @@ function replay(battle: Simulation, input: Input, gen: Generation, teams: Record
     if (!source.hp || !target.hp) { failure ??= 'A fainted combatant cannot continue the action sequence.'; continue; }
     requireState(source.isActive && target.isActive, 'An action requires two active members.', 'conflicting_context');
     const move = battle.dex.moves.get(event.move);
-    requireState(supportedActions.has(move.id), 'Move has no verified event coverage.');
+    requireState(supportedActions.has(move.id) || controlled && controlledActions.has(move.id), 'Move has no verified event coverage.');
     requireState(source.getMoveData(move)?.pp, 'Selected move is not present or has no PP.', 'missing_history');
     requireState(!firstMove || event.side === 'attacker' && move.id === id(input.move), 'First action disagrees with selected move.', 'conflicting_context');
     const kind = event.activate ?? (firstMove && input.useZ ? 'z' : undefined);
@@ -251,7 +297,8 @@ function replay(battle: Simulation, input: Input, gen: Generation, teams: Record
     battle.randomChance = (chance, total) => total === 100 && chance === move.accuracy ? true : rng();
     battle.actions.runMove(move, source, 1, {zMove});
     battle.clearActiveMove();
-    if (!source.moveThisTurnResult) { failure ??= 'Move blocked or ineffective: ' + move.name; continue; }
+    // Faint resolution clears moveThisTurnResult after a successful recoil/contact action.
+    if (!source.moveThisTurnResult && consumed === before) { failure ??= 'Move blocked or ineffective: ' + move.name; continue; }
     if (reference !== undefined) {
       requireState(Array.isArray(reference) && reference.length === 16 && typeof reference[0] === 'number' && consumed === before + 1 &&
         reference[tape[before]!] === damage[before], 'Calculator and simulator damage disagree.', 'missing_evidence');

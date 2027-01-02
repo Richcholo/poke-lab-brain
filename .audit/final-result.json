@@ -1,0 +1,432 @@
+{
+  "releaseReady": true,
+  "verification": {
+    "exitCode": 0,
+    "tests": {
+      "tests": 200,
+      "pass": 200,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "log": ".audit/verify-final.log"
+  },
+  "compatibility": {
+    "passed": true,
+    "exitCode": 0,
+    "tests": 53,
+    "files": [
+      "test/profile.test.mjs",
+      "test/calculation-context.test.mjs",
+      "test/verify.test.mjs",
+      "test/sandbox.test.mjs",
+      "test/slots.test.mjs",
+      "test/forum-publish.test.mjs",
+      "test/engine-profiles.test.mjs",
+      "test/mcp-skills.test.mjs",
+      "test/routing.test.mjs",
+      "test/skills.test.mjs",
+      "test/release-certification.test.mjs"
+    ],
+    "evidenceIdentity": "33b98eed1e0795149977d540a457511455b96fa91d14fcdf38bb4701932bc335",
+    "skills": [
+      {
+        "file": ".agents/skills/archetype.md",
+        "sha256": "080c6a28c95893baff5a8a82b3bf8910925624d3e9d7edcbb2e54b58b9ee6750",
+        "unchanged": true
+      },
+      {
+        "file": ".agents/skills/gameplan-and-sequencing.md",
+        "sha256": "525de508ba92b07d6aa562ecadbf1b49a686be099d2a61b367c9527bb4436c69",
+        "unchanged": true
+      },
+      {
+        "file": ".agents/skills/hazard-planning.md",
+        "sha256": "3c5c5f831a513ef98676eec3bae324f8f2422e33b7c939fcd0cb31328c3f4b3e",
+        "unchanged": true
+      },
+      {
+        "file": ".agents/skills/philosophy.md",
+        "sha256": "cd8368393bd30c540476b8d304aa15a6b74de936adb5e9bfb0f2f16844e8c502",
+        "unchanged": true
+      },
+      {
+        "file": ".agents/skills/set-optimization.md",
+        "sha256": "32dbd0927ade1a437f43216ec74e3949cde9808a6097f670bfdbd200c17a8350",
+        "unchanged": true
+      },
+      {
+        "file": ".agents/skills/stat-benchmarks.md",
+        "sha256": "ef4798f6c6fe297a3410499397e889f5a8afb722326e57fa15756e7a4406442f",
+        "unchanged": true
+      },
+      {
+        "file": ".agents/skills/synergy-and-cores.md",
+        "sha256": "1f2a91c5e5cb87c59b78a5cbd1d8a98e1f3337b16c475731c2198554f3974adf",
+        "unchanged": true
+      },
+      {
+        "file": ".agents/skills/threatlist-and-matchup-audit.md",
+        "sha256": "ba1fe88542bc406f7b2523f8529a870afb880c032dc40dededb680c8c4156fbe",
+        "unchanged": true
+      }
+    ],
+    "checks": [
+      "6 core / 14 full tools",
+      "legacy and compact contexts",
+      "gateway parity",
+      "sandbox evidence and promotion",
+      "forum refresh isolation",
+      "claim gate negative controls"
+    ],
+    "exactCounters": {
+      "tests": 53,
+      "pass": 53,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "rawCounterLog": ".audit/compatibility-exact.tap"
+  },
+  "repeats": {
+    "releaseReady": true,
+    "deterministic": true,
+    "counts": {
+      "baseline": [
+        {
+          "gen9ou": {
+            "passed": 0,
+            "failed": 0,
+            "unresolved": 822
+          },
+          "gen9nationaldex": {
+            "passed": 0,
+            "failed": 0,
+            "unresolved": 858
+          }
+        },
+        {
+          "gen9ou": {
+            "passed": 0,
+            "failed": 0,
+            "unresolved": 822
+          },
+          "gen9nationaldex": {
+            "passed": 0,
+            "failed": 0,
+            "unresolved": 858
+          }
+        }
+      ],
+      "candidate": [
+        {
+          "gen9ou": {
+            "passed": 100,
+            "failed": 0,
+            "unresolved": 722
+          },
+          "gen9nationaldex": {
+            "passed": 32,
+            "failed": 0,
+            "unresolved": 826
+          }
+        },
+        {
+          "gen9ou": {
+            "passed": 100,
+            "failed": 0,
+            "unresolved": 722
+          },
+          "gen9nationaldex": {
+            "passed": 32,
+            "failed": 0,
+            "unresolved": 826
+          }
+        }
+      ]
+    },
+    "equality": {
+      "baseline": {
+        "attemptsBytesEqual": true,
+        "attemptsStructurallyEqual": true,
+        "evidenceFiles": 4338,
+        "evidenceByteMismatches": 0,
+        "evidenceStructuralMismatches": 0
+      },
+      "candidate": {
+        "attemptsBytesEqual": true,
+        "attemptsStructurallyEqual": true,
+        "evidenceFiles": 4338,
+        "evidenceByteMismatches": 0,
+        "evidenceStructuralMismatches": 0
+      }
+    },
+    "rawReconstruction": true,
+    "formats": [
+      {
+        "format": "gen9ou",
+        "gain": {
+          "numerator": 100,
+          "denominator": 822
+        },
+        "unresolvedReasons": {
+          "missing_evidence": 0,
+          "missing_history": 0,
+          "conflicting_context": 0,
+          "unsupported_mechanics": 707,
+          "unavailable_format": 0,
+          "execution_limit": 0,
+          "budget_limit": 42,
+          "oracle_mismatch": 0
+        }
+      },
+      {
+        "format": "gen9nationaldex",
+        "gain": {
+          "numerator": 32,
+          "denominator": 858
+        },
+        "unresolvedReasons": {
+          "missing_evidence": 0,
+          "missing_history": 0,
+          "conflicting_context": 0,
+          "unsupported_mechanics": 826,
+          "unavailable_format": 0,
+          "execution_limit": 0,
+          "budget_limit": 35,
+          "oracle_mismatch": 0
+        }
+      }
+    ]
+  },
+  "review": {
+    "approved": true,
+    "status": "approved",
+    "identity": "824c2b34f0d2f1a9557a80cf73e48860e50307478bd8089bbffa887616392d59",
+    "reviewers": [
+      {
+        "id": "/root/review",
+        "verdict": "approved",
+        "independent": true,
+        "modelDiversity": "same-family",
+        "scope": "CLI/library separation, shared evidence helper, migrated callers and identities, and claim-scoped release code. The original 560 rows and unsupported controlled scopes remain unresolved; Champions readiness remains separate. Final release requires full verification and actual launcher checks."
+      }
+    ],
+    "reason": null
+  },
+  "admission": {
+    "id": "cf4e19212d531a5090c4a5af77bbbfdf5a7167c89dbdaf3fcaf5b83200abd102",
+    "previous": "a8c9736a8b29a5998e2ff53c731cf4f3588af6c698ff45838193ee9f6beee7d9",
+    "status": "admitted",
+    "directory": "D:\\cobbleverse-teambuilder\\.local\\releases\\cf4e19212d531a5090c4a5af77bbbfdf5a7167c89dbdaf3fcaf5b83200abd102"
+  },
+  "launcher": {
+    "snapshot": "cf4e19212d531a5090c4a5af77bbbfdf5a7167c89dbdaf3fcaf5b83200abd102",
+    "releaseReady": true,
+    "observations": [
+      {
+        "selection": "latest",
+        "profile": "full",
+        "tools": 14,
+        "independentLiteral": "gen9ou-tackle",
+        "gatewayParity": true
+      },
+      {
+        "selection": "latest",
+        "profile": "core",
+        "tools": 6,
+        "independentLiteral": "gen9ou-tackle",
+        "gatewayParity": true
+      },
+      {
+        "selection": "explicit",
+        "profile": "full",
+        "tools": 14,
+        "independentLiteral": "gen9ou-tackle",
+        "gatewayParity": true
+      },
+      {
+        "selection": "explicit",
+        "profile": "core",
+        "tools": 6,
+        "independentLiteral": "gen9ou-tackle",
+        "gatewayParity": true
+      }
+    ],
+    "copiedRuntimeVerified": true,
+    "priorDifferential": {
+      "passed": true,
+      "mandatoryAssessed": 94,
+      "matchupsAssessed": 132,
+      "regressions": []
+    },
+    "rejectedCandidatePreservedLatest": true,
+    "archivedGuardDeniedNetwork": true
+  },
+  "mandatoryBenchmarks": [
+    {
+      "id": "PB01",
+      "passed": true,
+      "deterministic": true
+    },
+    {
+      "id": "PB02",
+      "passed": true,
+      "deterministic": true
+    },
+    {
+      "id": "PB03",
+      "passed": true,
+      "deterministic": true
+    },
+    {
+      "id": "PB04",
+      "passed": true,
+      "deterministic": true
+    },
+    {
+      "id": "PB05",
+      "passed": true,
+      "deterministic": true
+    },
+    {
+      "id": "PB06",
+      "passed": true,
+      "deterministic": true
+    },
+    {
+      "id": "PB07",
+      "passed": true,
+      "deterministic": true
+    },
+    {
+      "id": "PB08",
+      "passed": true,
+      "deterministic": true
+    },
+    {
+      "id": "PB09",
+      "passed": true,
+      "deterministic": true
+    },
+    {
+      "id": "PB10",
+      "passed": true,
+      "deterministic": true
+    },
+    {
+      "id": "PB11",
+      "passed": true,
+      "deterministic": true
+    },
+    {
+      "id": "PB12",
+      "passed": true,
+      "deterministic": true
+    },
+    {
+      "id": "PB13",
+      "passed": true,
+      "deterministic": true
+    },
+    {
+      "id": "PB14",
+      "passed": true,
+      "deterministic": true
+    },
+    {
+      "id": "PB15",
+      "passed": true,
+      "deterministic": true
+    }
+  ],
+  "profiles": [
+    {
+      "id": "gen9ou",
+      "releaseReady": true,
+      "coverageStatus": "partial",
+      "blockers": []
+    },
+    {
+      "id": "gen9nationaldex",
+      "releaseReady": true,
+      "coverageStatus": "partial",
+      "blockers": []
+    },
+    {
+      "id": "gen9championsou",
+      "releaseReady": false,
+      "coverageStatus": "unresolved",
+      "blockers": [
+        "missing_mandatory_mechanics_evidence",
+        "missing_verified_controlled_corpus"
+      ]
+    },
+    {
+      "id": "gen9championsnationaldex",
+      "releaseReady": false,
+      "coverageStatus": "unresolved",
+      "blockers": [
+        "missing_verified_controlled_corpus"
+      ]
+    }
+  ],
+  "sourceCorpus": {
+    "basis": "Recorded incomplete corpus; not a current execution or independent mechanics certification.",
+    "total": {
+      "records": 36,
+      "scenarios": 560,
+      "complete": 0,
+      "evaluable": 0,
+      "incomplete": 560,
+      "certified": 0,
+      "unresolved": 560
+    },
+    "formats": [
+      {
+        "format": "gen9ou",
+        "records": 18,
+        "scenarios": 274,
+        "complete": 0,
+        "evaluable": 0,
+        "incomplete": 274,
+        "certified": 0,
+        "unresolved": 274,
+        "unresolvedReasons": {
+          "missing_evidence": 274,
+          "missing_history": 0,
+          "unsupported_mechanics": 0,
+          "unavailable_format": 0,
+          "execution_limit": 0
+        }
+      },
+      {
+        "format": "gen9nationaldex",
+        "records": 18,
+        "scenarios": 286,
+        "complete": 0,
+        "evaluable": 0,
+        "incomplete": 286,
+        "certified": 0,
+        "unresolved": 286,
+        "unresolvedReasons": {
+          "missing_evidence": 286,
+          "missing_history": 0,
+          "unsupported_mechanics": 0,
+          "unavailable_format": 0,
+          "execution_limit": 0
+        }
+      }
+    ]
+  },
+  "unresolvedMatchups": {
+    "count": 1548,
+    "file": ".audit/unresolved-matchups-final.json"
+  },
+  "skips": [
+    "Fresh live routing not run. Historical 8/8 OpenCode provenance only.",
+    "Cross-family review unavailable. Independent same-family review completed."
+  ]
+}

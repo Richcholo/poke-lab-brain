@@ -112,7 +112,7 @@ or explicitly link the already installed matching `node_modules` directory. From
 the v2 checkout, after `npm run build`, run:
 
 ```sh
-node scripts/pokebench.mjs --replay --v1-root /abs/isolated-v1
+node scripts/pokebench-cli.mjs --replay --v1-root /abs/isolated-v1
 ```
 
 The runner checks archived source bytes and every installed lockfile package version,
@@ -146,13 +146,84 @@ building; `--input` is relative to that root. A successful build replaces its kn
 index, so preserve existing source records before rebuilding. Team state is separate.
 Missing indexes still report unavailable. The user approved Level 100 only where a
 pokepast.es member omits level; those 36 assumptions are recorded, explicit levels are
-preserved, and other omitted fields stay missing. All 560 scenarios remain unknown rather
-than acquiring further defaults. Request a summary for both formats or select one format
+preserved, and other omitted fields stay missing in the original index. All 560 original
+scenarios remain incomplete. Request a summary for both formats or select one format
 for full detail under the 2 MB response limit.
+
+### Reproduce the derived V4 corpus
+
+[ADR 0003](../adr/0003-derive-a-separate-competitive-corpus.md) authorizes a separate
+corpus with omitted EV entries expanded to 0 and omitted IV entries to 31. Explicit
+values, including nonstandard IVs, stay unchanged. Each expansion names its source
+member, field and approval basis. No other missing set data or battle history is filled.
+The original manifest and six importables remain unchanged and are checked again after
+the paired attempts.
+
+With those authorized local inputs and the pinned baseline Git objects available,
+run the existing `npm run verify` (or `npm run benchmark` for PokeBench alone). The
+benchmark automatically materializes the separately pinned corpus under ignored
+`.local/replay/v4-corpus/`. `benchmarks/derived-corpus.json` pins its identity and the
+274 OU / 286 National Dex scenarios paired with all three same-format player rosters:
+822 OU / 858 National Dex matchups, including their source team.
+
+The existing runner copies pre-V4 revision `882705307c3600ba8ccdb8d3c65a21cda8bed069`
+and the current source into separate content-addressed runtime directories. It checks
+installed lockfile dependency versions and numeric-engine runtime pins, builds each
+snapshot, and attempts the identical corpus twice per runtime with networking denied
+and separate empty workspaces. Raw inputs and attempts stay local; the counts, runtime
+identities, exact gain fractions and limitations appear in ignored
+`reports/v4-corpus.json` and `reports/pokebench.json`.
+
+The original scenarios still lack battle history. [ADR 0004](../adr/0004-author-controlled-corpus-benchmarks.md)
+adds separate authored controlled definitions using calculator defaults and independent
+`@smogon/calc` built-in Gen 9 expectations. `benchmarks/controlled-corpus.json` pins
+those definitions, oracle version/commit, installed bytes and expected outcomes.
+Normal verification checks that pin before executing damage through each runtime's
+existing MCP tool. To deliberately regenerate the authored pin after reviewing a
+policy or oracle change, run `node scripts/pokebench-cli.mjs --author-controlled`.
+
+Each local worker retains full compressed tool evidence, including partial exact
+prefixes, and an identity manifest. PokeBench reports passed, failed and unresolved
+matchups separately. Unsupported transitions and exhausted budgets stay unresolved;
+oracle mismatches fail their matchups. Positive controlled gains must also pass
+the scoped release and immutable snapshot admission gate in [ADR 0005](../adr/0005-admit-verified-release-snapshots.md).
+
+After an adapter change, build and run `node --import ./test/offline.mjs
+scripts/refresh-event-evidence.mjs --write` to recheck the existing independent literal
+mechanics cases before refreshing their evidence hashes. Then run `npm run verify`
+to validate public tools, gateway parity and PokeBench. This command does not author
+new expected results or certify additional corpus states.
 
 The first real MCP check happens after connecting your client: see
 [connect a client](connect.md) and ask for `search_knowledge` with
 `{"kind":"pokemon","query":"Pikachu"}`.
+
+### Run a verified release snapshot
+
+`npm run verify` writes `reports/release.json` with per-format readiness, certified
+scopes, partial coverage, unresolved reasons, source denominators and evidence pins.
+It admits a snapshot only after the independent review, compatibility checks and
+differential comparison with the prior verified snapshot pass. The original 560
+incomplete scenarios remain incomplete even when verified Gen 9 scopes are ready.
+
+Use `npm run start:verified` to start the latest admitted runtime. Use
+`npm run start:verified -- <snapshot-id>` to select a specific prior admitted runtime.
+The launcher checks archived bytes and denies network access. Configure the MCP
+client to run this command in the checkout when it needs verified release selection.
+`npm start` continues to run the current developer build. Its engine status describes
+claim evidence and does not replace the scoped release receipt.
+
+For the first release, preserve a completed paired mechanics report and its local
+results, then run `node --import ./test/offline.mjs scripts/release-certification.mjs
+--anchor <report.json> <paired-results.json>`. This checks the frozen corpus and raw
+captures, reruns all Gen 9 literal cases and archives the prior runtime with its
+dependencies. The anchor keeps `releaseReady: false`. Later candidate updates compare
+against the latest admitted snapshot. Unverified candidates leave that runtime usable.
+
+An independent reviewer records the exact reviewed input hashes and verdict in
+`benchmarks/release-review.json`. Any change to those inputs closes the release gate
+until the reviewer checks the new bytes. Detailed team data and raw captures remain
+local under `.local/releases/`; keep that directory to reproduce old evaluations.
 
 ## Upgrade
 

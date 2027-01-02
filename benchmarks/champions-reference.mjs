@@ -34,7 +34,9 @@ for (const format of ['gen9championsou', 'gen9championsnationaldex']) {
     {attackerSpeed: national ? 259 : 132, defenderSpeed: national ? 257 : 131, order: 'attacker'},
     'At 66 total points and 32 Speed, base 80 reaches 132 at level 50 and 259 at level 100. One less point gives 131 and 257.');
   add('numeric', 'outspeed', {tool: 'ev_benchmark', target: 'outspeed', stat: 'spe', attacker: trained(0), defender: trained(31)},
-    {minimumStatPoints: 32}, 'Equal base Speed and priority tie at 31 points. Point 32 wins and uses the final point of the 66-point budget.');
+    {minimumStatPoints: 32, evaluation: {attackerSpeed: national ? 259 : 132, defenderSpeed: national ? 257 : 131,
+      margin: national ? 2 : 1, attackerPriority: 0, defenderPriority: 0, order: 'attacker'}},
+    'Equal base Speed and priority tie at 31 points. Point 32 wins and uses the final point of the 66-point budget.');
 
   const past = {attacker: unused};
   add('resource', 'mega', {attacker: {...venusaur, item: 'Venusaurite'}, past, horizon: [{...action, activate: 'mega'}]},

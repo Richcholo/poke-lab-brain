@@ -1,0 +1,328 @@
+TAP version 13
+# Subtest: explicit calculation history remains unresolved until independently proved execution exists
+ok 1 - explicit calculation history remains unresolved until independently proved execution exists
+  ---
+  duration_ms: 1727.7192
+  type: 'test'
+  ...
+# Subtest: calculation context distinguishes current stages, item state and spent resources from history
+ok 2 - calculation context distinguishes current stages, item state and spent resources from history
+  ---
+  duration_ms: 768.0339
+  type: 'test'
+  ...
+# Subtest: stale Champions evidence or mod pins cannot invalidate the other admitted profiles
+ok 3 - stale Champions evidence or mod pins cannot invalidate the other admitted profiles
+  ---
+  duration_ms: 1615.503
+  type: 'test'
+  ...
+# Subtest: status separates pinned formats from certification and checks both Champions rulesets
+ok 4 - status separates pinned formats from certification and checks both Champions rulesets
+  ---
+  duration_ms: 1511.9359
+  type: 'test'
+  ...
+# Subtest: offline replay survives file order changes and later captures reflect edits and removals
+ok 5 - offline replay survives file order changes and later captures reflect edits and removals
+  ---
+  duration_ms: 1555.3512
+  type: 'test'
+  ...
+# Subtest: failed builds leave the last good forum index and the V2 index byte-identical
+ok 6 - failed builds leave the last good forum index and the V2 index byte-identical
+  ---
+  duration_ms: 3430.5235
+  type: 'test'
+  ...
+# Subtest: forum-only refresh leaves V2 data, context, pending verification and engine outputs unchanged
+ok 7 - forum-only refresh leaves V2 data, context, pending verification and engine outputs unchanged
+  ---
+  duration_ms: 6467.0014
+  type: 'test'
+  ...
+# Subtest: an interrupted forum build leaves the last good forum index byte-identical
+ok 8 - an interrupted forum build leaves the last good forum index byte-identical
+  ---
+  duration_ms: 1335.6905
+  type: 'test'
+  ...
+# Subtest: MCP resources and prompts expose all eight skills byte-for-byte from outside the repo
+ok 9 - MCP resources and prompts expose all eight skills byte-for-byte from outside the repo
+  ---
+  duration_ms: 381.8501
+  type: 'test'
+  ...
+# Subtest: unknown skill resources and prompts return clean errors
+ok 10 - unknown skill resources and prompts return clean errors
+  ---
+  duration_ms: 311.205
+  type: 'test'
+  ...
+# Subtest: core and full discovery expose only registered canonical tools, never legacy aliases
+ok 11 - core and full discovery expose only registered canonical tools, never legacy aliases
+  ---
+  duration_ms: 1021.3341
+  type: 'test'
+  ...
+# Subtest: status reports installed engines and live challenge state without creating team state
+ok 12 - status reports installed engines and live challenge state without creating team state
+  ---
+  duration_ms: 2114.9603
+  type: 'test'
+  ...
+# Subtest: gateway discovery and calls share schemas, results, and validation with direct tools
+ok 13 - gateway discovery and calls share schemas, results, and validation with direct tools
+  ---
+  duration_ms: 2141.8354
+  type: 'test'
+  ...
+# Subtest: canonical sandbox operations agree through direct full and core gateway calls
+ok 14 - canonical sandbox operations agree through direct full and core gateway calls
+  ---
+  duration_ms: 1530.85
+  type: 'test'
+  ...
+# Subtest: missing index never drops exact filters or silently turns indexed requests into live research
+ok 15 - missing index never drops exact filters or silently turns indexed requests into live research
+  ---
+  duration_ms: 343.7683
+  type: 'test'
+  ...
+# Subtest: canonical contracts reject unknown, oversized, cross-kind, and nested invalid inputs through both paths
+ok 16 - canonical contracts reject unknown, oversized, cross-kind, and nested invalid inputs through both paths
+  ---
+  duration_ms: 330.8778
+  type: 'test'
+  ...
+# Subtest: direct and gateway research enforce the response cap and preserve attributed results
+ok 17 - direct and gateway research enforce the response cap and preserve attributed results
+  ---
+  duration_ms: 418.9118
+  type: 'test'
+  ...
+# Subtest: an invalid tool profile fails startup rather than silently selecting a profile
+ok 18 - an invalid tool profile fails startup rather than silently selecting a profile
+  ---
+  duration_ms: 341.0376
+  type: 'test'
+  ...
+# Subtest: release readiness certifies listed scopes while retaining incomplete sources, unknowns and separate Champions readiness
+ok 19 - release readiness certifies listed scopes while retaining incomplete sources, unknowns and separate Champions readiness
+  ---
+  duration_ms: 1.9086
+  type: 'test'
+  ...
+# Subtest: missing evidence, known mismatches and prior-snapshot regressions prevent affected release certification
+ok 20 - missing evidence, known mismatches and prior-snapshot regressions prevent affected release certification
+  ---
+  duration_ms: 1.2047
+  type: 'test'
+  ...
+# Subtest: immutable admission retains the prior runtime after failed, stale or tampered candidate updates
+ok 21 - immutable admission retains the prior runtime after failed, stale or tampered candidate updates
+  ---
+  duration_ms: 19.6403
+  type: 'test'
+  ...
+# Subtest: archived runtime and dependency bytes survive changes to the installed candidate
+ok 22 - archived runtime and dependency bytes survive changes to the installed candidate
+  ---
+  duration_ms: 28.1189
+  type: 'test'
+  ...
+# Subtest: independent review is bound to the reviewed fixture, checker and runner bytes
+ok 23 - independent review is bound to the reviewed fixture, checker and runner bytes
+  ---
+  duration_ms: 41.6484
+  type: 'test'
+  ...
+# Subtest: admission rejects runtime bytes changed after paired validation and keeps the prior snapshot
+ok 24 - admission rejects runtime bytes changed after paired validation and keeps the prior snapshot
+  ---
+  duration_ms: 27.2171
+  type: 'test'
+  ...
+# Subtest: admission rejects changed offline guard bytes and preserves the prior snapshot
+ok 25 - admission rejects changed offline guard bytes and preserves the prior snapshot
+  ---
+  duration_ms: 23.1108
+  type: 'test'
+  ...
+# Subtest: routing grades observed skill loads and completed tools, not answer text
+ok 26 - routing grades observed skill loads and completed tools, not answer text
+  ---
+  duration_ms: 4.7479
+  type: 'test'
+  ...
+# Subtest: core calculator routing requires successful list, matching describe, then call
+ok 27 - core calculator routing requires successful list, matching describe, then call
+  ---
+  duration_ms: 0.2348
+  type: 'test'
+  ...
+# Subtest: summaries separate the eight-case live target from fixtures and unrun sessions
+ok 28 - summaries separate the eight-case live target from fixtures and unrun sessions
+  ---
+  duration_ms: 1.4699
+  type: 'test'
+  ...
+# Subtest: routing provenance accepts multi-segment OpenCode model IDs
+ok 29 - routing provenance accepts multi-segment OpenCode model IDs
+  ---
+  duration_ms: 0.0979
+  type: 'test'
+  ...
+# Subtest: routing provenance rejects impossible UTC recording dates
+ok 30 - routing provenance rejects impossible UTC recording dates
+  ---
+  duration_ms: 0.1859
+  type: 'test'
+  ...
+# Subtest: the CLI keeps a complete fixture run separate from the attested live gate
+ok 31 - the CLI keeps a complete fixture run separate from the attested live gate
+  ---
+  duration_ms: 129.1806
+  type: 'test'
+  ...
+# Subtest: observation boundaries reject raw data, missing model/core pins and reused sessions
+ok 32 - observation boundaries reject raw data, missing model/core pins and reused sessions
+  ---
+  duration_ms: 0.3971
+  type: 'test'
+  ...
+# Subtest: the rendered session input contains context but no skill-selection answer key
+ok 33 - the rendered session input contains context but no skill-selection answer key
+  ---
+  duration_ms: 1.298
+  type: 'test'
+  ...
+# Subtest: what-if proposals are independent, deduplicated, fully evaluated and read-only
+ok 34 - what-if proposals are independent, deduplicated, fully evaluated and read-only
+  ---
+  duration_ms: 907.0608
+  type: 'test'
+  ...
+# Subtest: PB12: what-if budget excludes baseline and never reports partial candidates
+ok 35 - PB12: what-if budget excludes baseline and never reports partial candidates
+  ---
+  duration_ms: 979.2793
+  type: 'test'
+  ...
+# Subtest: PB12: ablation singles and pairs are diagnostic, deduplicated and read-only
+ok 36 - PB12: ablation singles and pairs are diagnostic, deduplicated and read-only
+  ---
+  duration_ms: 960.1892
+  type: 'test'
+  ...
+# Subtest: PB12: optimizer stops on unresolved evidence instead of guessing a winner
+ok 37 - PB12: optimizer stops on unresolved evidence instead of guessing a winner
+  ---
+  duration_ms: 924.9475
+  type: 'test'
+  ...
+# Subtest: what-if complete EV edits report literal Speed threshold crossings without filling omitted state
+ok 38 - what-if complete EV edits report literal Speed threshold crossings without filling omitted state
+  ---
+  duration_ms: 3445.6712
+  type: 'test'
+  ...
+# Subtest: PB12: redundant answers have a literal minus-30 pair interaction, not a weakest-member claim
+ok 39 - PB12: redundant answers have a literal minus-30 pair interaction, not a weakest-member claim
+  ---
+  duration_ms: 6335.2585
+  type: 'test'
+  ...
+# Subtest: member ablation does not compare surviving members with the removed member after reindexing
+ok 40 - member ablation does not compare surviving members with the removed member after reindexing
+  ---
+  duration_ms: 2846.2574
+  type: 'test'
+  ...
+# Subtest: PB12: optimizer ties are deterministic and budgets count distinct candidates
+ok 41 - PB12: optimizer ties are deterministic and budgets count distinct candidates
+  ---
+  duration_ms: 10620.0707
+  type: 'test'
+  ...
+# Subtest: PB12: optimizer accepts two cumulative best-improvement steps then stops at a local optimum
+ok 42 - PB12: optimizer accepts two cumulative best-improvement steps then stops at a local optimum
+  ---
+  duration_ms: 8804.6326
+  type: 'test'
+  ...
+# Subtest: exactly eight reasoning skills are directly discoverable without duplicate bodies
+ok 43 - exactly eight reasoning skills are directly discoverable without duplicate bodies
+  ---
+  duration_ms: 5.2126
+  type: 'test'
+  ...
+# Subtest: each inventoried video reaches a substantive lesson review and a distilled skill
+ok 44 - each inventoried video reaches a substantive lesson review and a distilled skill
+  ---
+  duration_ms: 13.1315
+  type: 'test'
+  ...
+# Subtest: published skill and lesson references resolve without raw transcripts
+ok 45 - published skill and lesson references resolve without raw transcripts
+  ---
+  duration_ms: 21.5689
+  type: 'test'
+  ...
+# Subtest: published JSON client examples parse
+ok 46 - published JSON client examples parse
+  ---
+  duration_ms: 1.1823
+  type: 'test'
+  ...
+# Subtest: slot reads do not create state; history and independent checkpoints survive restart
+ok 47 - slot reads do not create state; history and independent checkpoints survive restart
+  ---
+  duration_ms: 778.1771
+  type: 'test'
+  ...
+# Subtest: two server processes race with mandatory expected heads; rejected writes roll back
+ok 48 - two server processes race with mandatory expected heads; rejected writes roll back
+  ---
+  duration_ms: 780.1404
+  type: 'test'
+  ...
+# Subtest: state refuses symlinked storage and never writes the target workspace
+ok 49 - state refuses symlinked storage and never writes the target workspace
+  ---
+  duration_ms: 317.3213
+  type: 'test'
+  ...
+# Subtest: slot storage directly preserves omitted fields and rolls back failed promotion
+ok 50 - slot storage directly preserves omitted fields and rolls back failed promotion
+  ---
+  duration_ms: 466.6202
+  type: 'test'
+  ...
+# Subtest: PB10: verified preview is read-only and explicit promotion appends main across restart
+ok 51 - PB10: verified preview is read-only and explicit promotion appends main across restart
+  ---
+  duration_ms: 6285.8
+  type: 'test'
+  ...
+# Subtest: PB11: coverage gain creating an exposure outside the displayed top five rejects and survives restart unchanged
+ok 52 - PB11: coverage gain creating an exposure outside the displayed top five rejects and survives restart unchanged
+  ---
+  duration_ms: 2717.5839
+  type: 'test'
+  ...
+# Subtest: verify refuses missing evidence, unpinned application and stale context without mutation
+ok 53 - verify refuses missing evidence, unpinned application and stale context without mutation
+  ---
+  duration_ms: 1307.6077
+  type: 'test'
+  ...
+1..53
+# tests 53
+# suites 0
+# pass 53
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 78055.6388
